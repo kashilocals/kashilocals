@@ -4,6 +4,7 @@ import ghats from "@/content/ghats.json";
 import { PhotoCredit } from "@/components/site/Credits";
 import { img } from "@/components/site/format";
 import { JumpNav } from "@/components/site/guide/JumpNav";
+import { PhotoViewer } from "@/components/site/guide/PhotoViewer";
 
 export const metadata: Metadata = {
   title: ghats.metaTitle,
@@ -36,9 +37,16 @@ export default function GhatsPage() {
 
       <div className="plates">
         {list.map((g, i) => (
-          <article className="plate" id={g.id} key={g.id} aria-labelledby={`h-${g.id}`}>
+          <article className="plate" id={g.id} key={g.id} aria-labelledby={`h-${g.id}`} data-reveal="up">
             <figure>
               <img src={img(g.image)} alt={g.name} loading={i > 1 ? "lazy" : undefined} />
+              <button type="button" className="zoom" data-view={i} aria-label={`${ghats.viewer.open}: ${g.name}`}>
+                <span aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+                  </svg>
+                </span>
+              </button>
               <span className="num">
                 {i + 1} of {list.length}
               </span>
@@ -101,6 +109,7 @@ export default function GhatsPage() {
         ))}
       </div>
       <p className="fine srcnote">{ghats.sourceNote}</p>
+      <PhotoViewer photos={list.map((g) => ({ image: g.image, title: g.name }))} copy={ghats.viewer} />
     </main>
   );
 }

@@ -1,0 +1,421 @@
+/* Motion for the visitor site: scroll reveal, page enter, hero entrance and parallax, the photo
+   viewer, and small interactions. Loaded after the page styles so it can add to them.
+
+   Visitors who ask their system for reduced motion get none of it: base.css switches off every
+   animation and transition under .kl, and Motion.tsx then never hides anything. Without
+   JavaScript nothing is hidden either, because the hiding rules need the .motion class. */
+
+.kl {
+  /* lets <details> (and anything else) animate to and from height: auto where supported */
+  interpolate-size: allow-keywords;
+}
+
+/* ---- scroll reveal (see components/site/Motion.tsx) ---- */
+
+/* screen only, so a printed page never has blank sections */
+@media screen {
+  .kl.motion [data-reveal="up"]:not(.in, .shown),
+  .kl.motion [data-reveal="stagger"]:not(.in, .shown) > * {
+    opacity: 0;
+  }
+}
+.kl.motion [data-reveal="up"].in,
+.kl.motion [data-reveal="stagger"].in > * {
+  animation: kl-reveal 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+.kl.motion [data-reveal="stagger"].in > :nth-child(2) { animation-delay: 70ms; }
+.kl.motion [data-reveal="stagger"].in > :nth-child(3) { animation-delay: 140ms; }
+.kl.motion [data-reveal="stagger"].in > :nth-child(4) { animation-delay: 210ms; }
+.kl.motion [data-reveal="stagger"].in > :nth-child(5) { animation-delay: 280ms; }
+.kl.motion [data-reveal="stagger"].in > :nth-child(6) { animation-delay: 350ms; }
+.kl.motion [data-reveal="stagger"].in > :nth-child(7) { animation-delay: 420ms; }
+.kl.motion [data-reveal="stagger"].in > :nth-child(8) { animation-delay: 490ms; }
+.kl.motion [data-reveal="stagger"].in > :nth-child(n + 9) { animation-delay: 560ms; }
+
+@keyframes kl-reveal {
+  from {
+    opacity: 0;
+    translate: 0 28px;
+  }
+}
+
+/* ---- page enter: the new page fades in after a client-side navigation ---- */
+
+.kl main.enter {
+  animation: kl-fade 0.45s ease-out;
+}
+
+@keyframes kl-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---- home hero: the words rise in one after another on arrival ---- */
+
+.kl .p-home .hin > * {
+  animation: kl-rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+.kl .p-home .hin > :nth-child(2) { animation-delay: 0.12s; }
+.kl .p-home .hin > :nth-child(3) { animation-delay: 0.24s; }
+.kl .p-home .hin > :nth-child(4) { animation-delay: 0.36s; }
+
+@keyframes kl-rise {
+  from {
+    opacity: 0;
+    translate: 0 22px;
+  }
+}
+
+/* the gold dot on the hero badge breathes */
+.kl .p-home .soon::before {
+  animation: kl-breathe 2.6s ease-in-out infinite;
+}
+@keyframes kl-breathe {
+  50% {
+    box-shadow: 0 0 0 7px rgba(245, 165, 36, 0.08);
+  }
+}
+
+/* ---- parallax: driven by the scroll position itself, no JavaScript. Only on larger screens in
+   browsers that support scroll-driven animations (Chrome, Edge, Safari 26); elsewhere the page
+   simply scrolls normally. `translate` and `scale` are used so the existing hover transforms
+   keep working on top. Written as separate properties rather than the `animation` shorthand,
+   because the shorthand resets animation-timeline and a minifier may reorder the two. ---- */
+
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) and (min-width: 761px) {
+    .kl .p-home .hero .stage,
+    .kl .p-home .hero .hin,
+    .kl .p-home .mosaic figure,
+    .kl .p-explore .banner img,
+    .kl .p-ghats .plate figure img {
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+    }
+
+    /* the hero photo scrolls slower than the page, and the words drift up and fade */
+    .kl .p-home .hero .stage {
+      animation-name: kl-par-photo;
+      animation-timeline: scroll(root);
+      animation-range: 0 100vh;
+    }
+    .kl .p-home .hero .hin {
+      animation-name: kl-par-words;
+      animation-timeline: scroll(root);
+      animation-range: 0 90vh;
+    }
+
+    /* "Follow Kashi": the middle column of photos drifts against the outer two */
+    .kl .p-home .mosaic figure {
+      animation-name: kl-drift;
+      animation-timeline: view();
+      animation-range: cover;
+    }
+    .kl .p-home .mosaic figure:nth-child(3n + 2) {
+      animation-name: kl-drift-back;
+    }
+
+    /* a slow pan inside the Explore banner and each ghat photo */
+    .kl .p-explore .banner img,
+    .kl .p-ghats .plate figure img {
+      scale: 1.12;
+      animation-name: kl-pan;
+      animation-timeline: view();
+      animation-range: cover;
+    }
+  }
+}
+
+@keyframes kl-par-photo {
+  to {
+    translate: 0 30vh;
+  }
+}
+@keyframes kl-par-words {
+  to {
+    translate: 0 -10vh;
+    opacity: 0.2;
+  }
+}
+@keyframes kl-drift {
+  from {
+    translate: 0 26px;
+  }
+  to {
+    translate: 0 -26px;
+  }
+}
+@keyframes kl-drift-back {
+  from {
+    translate: 0 -26px;
+  }
+  to {
+    translate: 0 26px;
+  }
+}
+@keyframes kl-pan {
+  from {
+    translate: 0 -5%;
+  }
+  to {
+    translate: 0 5%;
+  }
+}
+
+/* ---- questions and other <details>: open and close smoothly (Chrome and Edge animate the height;
+   other browsers open instantly, as before) ---- */
+
+@supports selector(::details-content) {
+  .kl details::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition:
+      block-size 0.35s cubic-bezier(0.2, 0.7, 0.2, 1),
+      content-visibility 0.35s allow-discrete;
+  }
+  .kl details[open]::details-content {
+    block-size: auto;
+  }
+}
+
+/* ---- small interactions ---- */
+
+/* buttons give a little when pressed */
+.kl .btn:active:not(:disabled) {
+  transform: translateY(1px) scale(0.97);
+}
+
+/* the number in a + / − stepper ticks when it changes (RidesFlow keys it by value) */
+.kl .qty output span {
+  display: inline-block;
+  animation: kl-tick 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@keyframes kl-tick {
+  from {
+    opacity: 0.2;
+    scale: 1.6;
+  }
+}
+
+/* a chosen vehicle card pulses once with a marigold ring */
+.kl .car.sel {
+  animation: kl-pick 0.55s ease-out;
+}
+@keyframes kl-pick {
+  0% {
+    box-shadow: 0 0 0 0 rgba(245, 165, 36, 0.7);
+  }
+  60% {
+    box-shadow: 0 0 0 10px rgba(245, 165, 36, 0.12);
+  }
+}
+
+/* the "N vehicles · Continue" bar slides up when the first vehicle is added */
+.kl .tray {
+  animation: kl-rise 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* an accepted document: the box turns green and the file name ticks in */
+.kl .file {
+  transition: border-color 0.3s, background 0.3s;
+}
+.kl .file.has {
+  background: #f4faf5;
+}
+.kl .file .picked {
+  animation: kl-rise 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* request sent: a tick draws itself */
+.kl .done .tick {
+  width: 60px;
+  height: 60px;
+  fill: none;
+  stroke: var(--wa);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.kl .done .tick circle {
+  stroke-width: 3;
+  stroke-dasharray: 151;
+  stroke-dashoffset: 151;
+  animation: kl-draw 0.6s ease-out forwards;
+}
+.kl .done .tick path {
+  stroke-width: 4;
+  stroke-dasharray: 36;
+  stroke-dashoffset: 36;
+  animation: kl-draw 0.35s 0.45s ease-out forwards;
+}
+@keyframes kl-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kl .done .tick circle,
+  .kl .done .tick path {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* ---- ghats: open a photo full screen ---- */
+
+.kl .p-ghats .zoom {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: zoom-in;
+}
+.kl .p-ghats .zoom span {
+  position: absolute;
+  right: 14px;
+  top: 14px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--ink);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+  transition: transform 0.25s, background 0.25s;
+}
+.kl .p-ghats .zoom:hover span {
+  transform: scale(1.12);
+  background: #fff;
+}
+.kl .p-ghats .zoom:focus-visible {
+  outline-offset: -5px;
+}
+
+.kl dialog.viewer {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: rgba(14, 11, 9, 0.95);
+  color: #fff;
+  overflow: hidden;
+}
+.kl dialog.viewer[open] {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  animation: kl-fade 0.25s ease-out;
+}
+.kl dialog.viewer::backdrop {
+  background: transparent;
+}
+.kl .viewer .vstage {
+  min-height: 0;
+  padding: 60px clamp(12px, 7vw, 96px) 8px;
+  touch-action: pan-y;
+  user-select: none;
+}
+.kl .viewer .vstage img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  animation: kl-zoom 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@keyframes kl-zoom {
+  from {
+    opacity: 0;
+    scale: 0.96;
+  }
+}
+.kl .viewer .vbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 16px;
+  padding: 12px clamp(16px, 7vw, 96px) 22px;
+}
+.kl .viewer .vbar p {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+.kl .viewer .vbar b {
+  font: 400 clamp(22px, 2.4vw, 28px) / 1.1 var(--disp);
+}
+.kl .viewer .vbar span {
+  font-size: 14px;
+  opacity: 0.7;
+  font-variant-numeric: tabular-nums;
+}
+.kl .viewer .cr {
+  position: static;
+  max-width: 100%;
+}
+.kl .viewer .vnav,
+.kl .viewer .vx {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  font: 400 34px/1 var(--body);
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+}
+.kl .viewer .vnav:hover,
+.kl .viewer .vx:hover {
+  background: rgba(255, 255, 255, 0.26);
+}
+.kl .viewer .vnav {
+  top: 50%;
+  translate: 0 -50%;
+}
+.kl .viewer .vnav.prev {
+  left: 16px;
+}
+.kl .viewer .vnav.next {
+  right: 16px;
+}
+.kl .viewer .vnav:active {
+  transform: scale(0.92);
+}
+.kl .viewer .vx {
+  top: 12px;
+  right: 12px;
+  width: 46px;
+  height: 46px;
+  font-size: 30px;
+}
+.kl .viewer .vx:hover {
+  transform: rotate(90deg);
+}
+
+@media (max-width: 600px) {
+  .kl .viewer .vstage {
+    padding: 64px 0 8px;
+  }
+  .kl .viewer .vnav {
+    top: auto;
+    bottom: 14px;
+    translate: none;
+    width: 44px;
+    height: 44px;
+    font-size: 28px;
+  }
+  .kl .viewer .vbar {
+    padding: 12px 70px 20px;
+    justify-content: center;
+    text-align: center;
+  }
+}

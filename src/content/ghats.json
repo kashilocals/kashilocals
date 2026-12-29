@@ -8,6 +8,13 @@
     "text": "Cafés and stalls open, move and close often, so check a map on the day. In the July to September floods the riverside walk between ghats is under water and boats may be suspended."
   },
   "jumpLabel": "Jump to a ghat",
+  "viewer": {
+    "open": "View photo full screen",
+    "label": "Photos of the ghats",
+    "close": "Close",
+    "prev": "Previous photo",
+    "next": "Next photo"
+  },
   "headings": {
     "explore": "What to explore",
     "food": "Cafés and food nearby",

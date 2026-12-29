@@ -4,8 +4,10 @@ import "@/styles/site/rides.css";
 import "@/styles/site/ghats.css";
 import "@/styles/site/explore.css";
 import "@/styles/site/account.css";
+import "@/styles/site/motion.css";
 import { Suspense } from "react";
 import { DbStatus } from "@/components/site/DbStatus";
+import { Motion } from "@/components/site/Motion";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { SiteHeader } from "@/components/site/SiteHeader";
 
@@ -20,6 +22,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
       <SiteHeader />
       {children}
       <SiteFooter />
+      <Motion />
     </div>
   );
 }

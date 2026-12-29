@@ -37,11 +37,11 @@ export default function ExplorePage() {
 
       <section className="band" id="temples" aria-labelledby="temples-h">
         <div className="wrap">
-          <div className="hd">
+          <div className="hd" data-reveal="up">
             <h2 id="temples-h">{temples.title}</h2>
             <p className="lede">{temples.lede}</p>
           </div>
-          <div className="grid4">
+          <div className="grid4" data-reveal="stagger">
             {temples.items.map((t) => (
               <article className="card" key={t.name}>
                 <h3>{t.name}</h3>
@@ -58,7 +58,7 @@ export default function ExplorePage() {
 
       <section className="band" id="experiences" aria-labelledby="xp-h">
         <div className="wrap">
-          <div className="hd">
+          <div className="hd" data-reveal="up">
             <h2 id="xp-h">{experiences.title}</h2>
             <p className="lede">{experiences.lede}</p>
           </div>
@@ -68,8 +68,10 @@ export default function ExplorePage() {
 
       <section className="band" id="food" aria-labelledby="food-h">
         <div className="wrap board">
-          <h2 id="food-h">{food.title}</h2>
-          <p className="lede">{food.lede}</p>
+          <div data-reveal="up">
+            <h2 id="food-h">{food.title}</h2>
+            <p className="lede">{food.lede}</p>
+          </div>
           <Suspense fallback={<FoodMenu month={null} />}>
             <LiveFoodMenu />
           </Suspense>
@@ -78,11 +80,11 @@ export default function ExplorePage() {
 
       <section className="band" id="trips" aria-labelledby="trips-h">
         <div className="wrap">
-          <div className="hd">
+          <div className="hd" data-reveal="up">
             <h2 id="trips-h">{trips.title}</h2>
             <p className="lede">{trips.lede}</p>
           </div>
-          <div className="routes">
+          <div className="routes" data-reveal="stagger">
             {trips.routes.map((r) => (
               <article className="route" key={r.title}>
                 <div className="rh">
@@ -98,7 +100,7 @@ export default function ExplorePage() {
               </article>
             ))}
           </div>
-          <div className="tbl">
+          <div className="tbl" data-reveal="up">
             <table className="stack">
               <thead>
                 <tr>
@@ -133,7 +135,7 @@ export default function ExplorePage() {
 
       <section className="band" id="plan" aria-labelledby="plan-h">
         <div className="wrap">
-          <div className="hd">
+          <div className="hd" data-reveal="up">
             <h2 id="plan-h">{plan.title}</h2>
             <p className="lede">{plan.lede}</p>
           </div>
@@ -148,7 +150,7 @@ export default function ExplorePage() {
               </span>
             ))}
           </div>
-          <div className="fest">
+          <div className="fest" data-reveal="stagger">
             {plan.festivals.map((f) => (
               <div key={f.name}>
                 <b>{f.name}</b>
@@ -158,7 +160,7 @@ export default function ExplorePage() {
               </div>
             ))}
           </div>
-          <div className="plan3">
+          <div className="plan3" data-reveal="stagger">
             {plan.cards.map((c) => (
               <div className="card" key={c.title}>
                 <h3>{c.title}</h3>
@@ -174,7 +176,7 @@ export default function ExplorePage() {
       </section>
 
       <section className="band" aria-labelledby="cta-h">
-        <div className="wrap cta">
+        <div className="wrap cta" data-reveal="up">
           <div>
             <h2 id="cta-h">{cta.title}</h2>
             <p className="lede">{cta.text}</p>
@@ -217,7 +219,7 @@ function FoodMenu({ month }: { month: number | null }) {
   const { food } = explore;
   const winter = month !== null && food.winterMonths.includes(month);
   return (
-    <div className="menu">
+    <div className="menu" data-reveal="stagger">
       {food.items.map((f) => {
         const seasonal = "winterOnly" in f && f.winterOnly;
         const cls = seasonal && month !== null ? (winter ? "live" : "off") : undefined;
@@ -238,7 +240,7 @@ function FoodMenu({ month }: { month: number | null }) {
 
 function Months({ month }: { month: number | null }) {
   return (
-    <div className="months">
+    <div className="months" data-reveal="stagger">
       {explore.plan.months.map((m, i) => (
         <div key={m.name} className={`mo c${m.rating}${i === month ? " now" : ""}`} aria-current={i === month ? "date" : undefined}>
           <b>{m.name}</b>

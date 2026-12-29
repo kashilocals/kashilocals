@@ -747,7 +747,9 @@ function QtyStepper({
       <button type="button" aria-label={fill(L.fewer, { name })} onClick={() => onSet(qty - 1)}>
         −
       </button>
-      <output aria-live="polite">{qty}</output>
+      <output aria-live="polite">
+        <span key={qty}>{qty}</span>
+      </output>
       <button type="button" aria-label={fill(L.more, { name })} disabled={!canAddMore || qty >= 10} onClick={() => onSet(qty + 1)}>
         +
       </button>
@@ -846,6 +848,10 @@ function Done({
   const lines = result.lines ?? [];
   return (
     <div className="done" role="status">
+      <svg className="tick" viewBox="0 0 52 52" aria-hidden="true">
+        <circle cx="26" cy="26" r="24" />
+        <path d="M15 27l7 7 15-15" />
+      </svg>
       <h2>{DONE.title}</h2>
       {lines.length > 1 ? (
         <div>

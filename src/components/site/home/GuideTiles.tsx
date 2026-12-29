@@ -48,7 +48,7 @@ export function GuideTiles({ explore }: { explore: Explore }) {
 
   return (
     <>
-      <div className="bento">
+      <div className="bento" data-reveal="stagger">
         {explore.tiles.map((t, i) => (
           <button key={t.image} type="button" className="tile" aria-haspopup="dialog" onClick={(e) => show(i, e.currentTarget)}>
             <img src={img(t.image)} alt="" loading="lazy" />

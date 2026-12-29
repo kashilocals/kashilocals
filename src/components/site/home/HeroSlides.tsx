@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-img-element -- plain <img> by choice: the photos in public/img are already sized for the web */
 "use client";
 
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type TouchEvent } from "react";
 import { PhotoCredit } from "../Credits";
 import { img } from "../format";
 import { useReducedMotion } from "../hooks";
@@ -11,10 +11,12 @@ type Hero = { badge: string; title: string; text: string; dotsLabel: string; sli
 
 // Full-bleed photo slideshow with a slow zoom (CSS) and progress dots. It stops moving when the
 // visitor prefers reduced motion and pauses while the tab is hidden, as on the static site.
+// On a phone, a sideways swipe moves to the next or previous photo.
 export function HeroSlides({ hero, slides }: { hero: Hero; slides: Slide[] }) {
   const [cur, setCur] = useState(0);
   const [round, setRound] = useState(0);
   const reduced = useReducedMotion();
+  const touchRef = useRef<{ x: number; y: number } | null>(null);
   const ms = hero.slideMs;
 
   useEffect(() => {
@@ -38,8 +40,23 @@ export function HeroSlides({ hero, slides }: { hero: Hero; slides: Slide[] }) {
     setRound((r) => r + 1);
   };
 
+  const onTouchStart = (e: TouchEvent) => {
+    const t = e.touches[0];
+    touchRef.current = t ? { x: t.clientX, y: t.clientY } : null;
+  };
+  const onTouchEnd = (e: TouchEvent) => {
+    const s = touchRef.current;
+    const t = e.changedTouches[0];
+    touchRef.current = null;
+    if (!s || !t || slides.length < 2) return;
+    const dx = t.clientX - s.x;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(t.clientY - s.y) * 1.5) {
+      choose((cur + (dx < 0 ? 1 : -1) + slides.length) % slides.length);
+    }
+  };
+
   return (
-    <section className="hero" aria-labelledby="hero-h1">
+    <section className="hero" aria-labelledby="hero-h1" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
       <div className="stage">
         {slides.map((s, i) => (
           <div key={s.image} className={`slide${i === cur ? " on" : ""}`}>

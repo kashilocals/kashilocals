@@ -28,13 +28,13 @@ export default function HomePage() {
 
       <section className="band" id="how" aria-labelledby="how-h">
         <div className="wrap">
-          <div className="hd">
+          <div className="hd" data-reveal="up">
             <div>
               <h2 id="how-h">{home.steps.title}</h2>
               <p className="lede">{home.steps.lede}</p>
             </div>
           </div>
-          <ol className="steps">
+          <ol className="steps" data-reveal="stagger">
             {home.steps.items.map((s) => (
               <li key={s.title}>
                 <div className="ic">{STEP_ICONS[s.icon]}</div>
@@ -51,7 +51,7 @@ export default function HomePage() {
 
       <section className="band wat" id="explore" aria-labelledby="explore-h">
         <div className="wrap">
-          <div className="hd">
+          <div className="hd" data-reveal="up">
             <div>
               <h2 id="explore-h">{home.explore.title}</h2>
               <p className="lede">{home.explore.lede}</p>
@@ -66,14 +66,14 @@ export default function HomePage() {
 
       <section className="band wat2" id="follow" aria-labelledby="follow-h">
         <div className="wrap social">
-          <div>
+          <div data-reveal="up">
             <h2 id="follow-h">{home.follow.title}</h2>
             <p className="lede">{home.follow.lede}</p>
             <Suspense fallback={<SocialCards contact={EMPTY_CONTACT} />}>
               <LiveSocialCards />
             </Suspense>
           </div>
-          <div className="mosaic">
+          <div className="mosaic" data-reveal="up">
             {home.follow.mosaic.map((k) => (
               <figure key={k}>
                 <img src={img(k)} alt="" loading="lazy" />
@@ -85,11 +85,11 @@ export default function HomePage() {
 
       <section className="band faqband" id="faq" aria-labelledby="faq-h">
         <div className="wrap faq">
-          <div>
+          <div data-reveal="up">
             <h2 id="faq-h">{home.faq.title}</h2>
             <p className="lede">{home.faq.lede}</p>
           </div>
-          <div>
+          <div data-reveal="stagger">
             {home.faq.items.map((f, i) => (
               <details key={f.q} className="q" open={i === 0}>
                 <summary>{f.q}</summary>
