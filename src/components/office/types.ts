@@ -45,6 +45,24 @@ export type Booking = {
   offer_expires_at: string | null;
   vehicles: string[];
   overdue: boolean;
+  request_id: number | null;
+  documents_required: boolean;
+  documents_verified: number;
+  documents_rejected: number;
+};
+
+export type DocumentKind = "aadhaar" | "driving_licence";
+export type DocumentStatus = "pending" | "verified" | "rejected";
+export type RequestDocument = {
+  kind: DocumentKind;
+  file_name: string;
+  mime_type?: string;
+  size_bytes?: number;
+  status: DocumentStatus;
+  reject_reason: string | null;
+  reviewed_at?: string | null;
+  reviewed_by_name?: string | null;
+  uploaded_at: string;
 };
 
 export type Todo = {
@@ -116,6 +134,8 @@ export type BookingDetail = {
   history: { at: string; actor: string; action: string; detail: Record<string, unknown>; user_name: string | null }[];
   payments: { kind: string; amount: number; method: string; reference: string | null; received_at: string }[];
   settlement: { id: number; partner_share: number; commission: number; status: "due" | "paid"; paid_on: string | null; reference: string | null } | null;
+  documents: RequestDocument[];
+  siblings: { id: number; code: string; status: BookingStatus; quantity: number; model_name: string }[];
   confirmationUrl: string | null;
 };
 

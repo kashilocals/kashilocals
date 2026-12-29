@@ -98,7 +98,7 @@
   }
   .trip {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1.3fr) minmax(0, 0.7fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1.3fr);
     gap: 10px 12px;
     align-items: end;
     background: var(--card);
@@ -371,6 +371,143 @@
     margin-top: 16px;
   }
 
+  /* choosing several: how many of one model */
+  .qty {
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1fr) 48px;
+    align-items: center;
+    border: 1px solid var(--acc);
+    border-radius: 999px;
+    overflow: hidden;
+    background: var(--bg);
+  }
+  .qty button {
+    min-height: 46px;
+    border: 0;
+    background: transparent;
+    font: 600 22px/1 var(--body);
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .qty button:hover:not(:disabled) {
+    background: var(--butter);
+  }
+  .qty button:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+  .qty output {
+    text-align: center;
+    font-weight: 700;
+    font-size: 15px;
+  }
+  .qty.sm {
+    grid-template-columns: 38px 34px 38px;
+  }
+  .qty.sm button {
+    min-height: 36px;
+    font-size: 19px;
+  }
+  .over {
+    font-size: 13px;
+    color: var(--acc-t);
+  }
+
+  /* the bar that follows the list while vehicles are chosen */
+  .tray {
+    position: sticky;
+    bottom: 12px;
+    z-index: 5;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 16px;
+    margin-top: 18px;
+    padding: 10px 10px 10px 18px;
+    border-radius: 18px;
+    background: var(--ink);
+    color: #fff;
+    box-shadow: 0 12px 28px rgba(29, 23, 18, 0.25);
+  }
+  .tray b {
+    font-size: 16px;
+  }
+  .tray span {
+    opacity: 0.8;
+    font-size: 14px;
+  }
+
+  /* the chosen vehicles, in the details step */
+  .basket {
+    list-style: none;
+    margin: 10px 0 0;
+    padding: 0;
+  }
+  .basket li {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr) auto;
+    gap: 6px 12px;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .pick .basket img {
+    width: 64px;
+    height: 48px;
+    aspect-ratio: auto;
+    object-fit: cover;
+    border-radius: 10px;
+  }
+  .basket h3 {
+    font-size: 17px;
+  }
+  .basket .spec {
+    font-size: 13.5px;
+  }
+  .basket .side {
+    display: grid;
+    gap: 4px;
+    justify-items: end;
+    font-size: 14px;
+  }
+  .basket .over {
+    grid-column: 1 / -1;
+  }
+
+  /* ID documents */
+  .docs {
+    display: grid;
+    gap: 10px;
+  }
+  .docs > p {
+    margin: 0;
+  }
+  .file {
+    display: grid;
+    gap: 6px;
+    padding: 12px 14px;
+    border: 1px dashed var(--line);
+    border-radius: 14px;
+    background: var(--bg);
+  }
+  .file.has {
+    border-style: solid;
+    border-color: var(--sage2, #b9d8be);
+  }
+  .file input[type="file"] {
+    min-height: 0;
+    padding: 8px;
+    background: var(--card);
+    font-size: 14px;
+  }
+  .file .picked {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #2f6b3f;
+    overflow-wrap: anywhere;
+  }
+
   /* details */
   .det {
     background: var(--sage);
@@ -514,6 +651,20 @@
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
+  }
+  .done .codes {
+    list-style: none;
+    margin: 6px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 6px;
+    font-size: 15px;
+  }
+  .done .codes li {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 12px;
   }
 }
 

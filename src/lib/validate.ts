@@ -37,10 +37,20 @@ export const emailAddress = z
   .toLowerCase()
   .pipe(z.email("Enter a valid email address"));
 
-export const bookingInput = z
+// A website request for one or more vehicles: each line is a model and how many of it. The ID
+// documents travel as files next to this JSON (see POST /api/bookings).
+const requestLine = z.object({
+  model: z.string().min(1).max(40),
+  quantity: z.coerce.number().int().min(1, "Choose at least 1").max(10, "At most 10 of one model"),
+});
+
+export const requestInput = z
   .object({
-    ...tripFields,
-    model: z.string().min(1).max(40),
+    from: tripFields.from,
+    to: tripFields.to,
+    area: tripFields.area,
+    delivery: tripFields.delivery,
+    lines: z.array(requestLine).min(1, "Choose at least one vehicle").max(10, "Choose at most 10 models"),
     name: z.string().trim().min(2, "Enter your name").max(80),
     // When logged in via phone, the verified phone is always used.
     // When logged in via email only, WhatsApp is required here.
@@ -56,7 +66,20 @@ export const bookingInput = z
     if (v.delivery === "delivery" && v.address.length < 5) {
       ctx.addIssue({ code: "custom", path: ["address"], message: "Add the full address for delivery" });
     }
+    const models = v.lines.map((l) => l.model);
+    if (new Set(models).size !== models.length) {
+      ctx.addIssue({ code: "custom", path: ["lines"], message: "Each model can be chosen once; change its number instead" });
+    }
+    if (v.lines.reduce((n, l) => n + l.quantity, 0) > 10) {
+      ctx.addIssue({ code: "custom", path: ["lines"], message: "For more than 10 vehicles, message us on WhatsApp" });
+    }
   });
+export type RequestInput = z.infer<typeof requestInput>;
+
+export const documentReviewInput = z.object({
+  status: z.enum(["verified", "rejected"]),
+  reason: z.string().trim().max(200).optional(),
+});
 
 // Visitor login by one-time code: phone/WhatsApp or email (accepts legacy {phone} too).
 const phoneCodeRequest = z

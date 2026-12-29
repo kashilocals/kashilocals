@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, inr, minutesLeft, shortDate, timeAgo } from "./api";
+import { DocumentChecks } from "./DocumentChecks";
 import { STATUS_LABEL, type BookingDetail } from "./types";
 
 const ACTION_LABEL: Record<string, string> = {
@@ -17,6 +18,9 @@ const ACTION_LABEL: Record<string, string> = {
   cancelled: "Cancelled",
   waitlisted: "Waitlisted",
   email_resent: "Email sent to visitor",
+  document_verified: "Document verified",
+  document_rejected: "Document rejected",
+  document_uploaded: "Visitor uploaded a document",
 };
 
 // One booking: what was asked for, who can take it, what to do next, and everything that happened.
@@ -119,6 +123,19 @@ export default function BookingDrawer({
                 {b.quantity} × {b.model_name}
                 {b.vehicles.length > 0 && <span className="o-mut"> · {b.vehicles.join(", ")}</span>}
               </dd>
+              {d.siblings.length > 0 && (
+                <>
+                  <dt>Same request</dt>
+                  <dd>
+                    {d.siblings.map((s, i) => (
+                      <span key={s.id}>
+                        {i > 0 && ", "}
+                        {s.code}: {s.quantity} × {s.model_name} <span className="o-mut">({STATUS_LABEL[s.status]})</span>
+                      </span>
+                    ))}
+                  </dd>
+                </>
+              )}
               <dt>Dates</dt>
               <dd>
                 {shortDate(b.pickup_date)} to {shortDate(b.return_date)} · {b.days} day{b.days > 1 ? "s" : ""}
@@ -201,11 +218,27 @@ export default function BookingDrawer({
               </p>
             )}
 
+            {b.request_id && b.documents_required && (
+              <DocumentChecks
+                base={`/api/admin/requests/${b.request_id}/documents`}
+                docs={d.documents}
+                onChanged={() => Promise.all([load(), onChanged()]).then(() => undefined)}
+                toast={toast}
+              />
+            )}
+
             {b.status === "accepted" && (
-              <div className="o-acts">
-                <button className="o-btn pri" disabled={busy} onClick={() => act(`${base}/confirm`, {}, "Confirmed. Now send it on WhatsApp")}>
+              <div className="o-acts" style={{ flexWrap: "wrap" }}>
+                <button
+                  className="o-btn pri"
+                  disabled={busy || (b.documents_required && b.documents_verified < 2)}
+                  onClick={() => act(`${base}/confirm`, {}, "Confirmed. Now send it on WhatsApp")}
+                >
                   Confirm to the visitor
                 </button>
+                {b.documents_required && b.documents_verified < 2 && (
+                  <span className="o-small o-mut">Verify the Aadhaar card and driving licence first.</span>
+                )}
               </div>
             )}
 

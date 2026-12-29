@@ -13,19 +13,49 @@ function check(ok: boolean, label: string, extra?: unknown) {
   if (!ok) failed++;
 }
 
-type Res = { status: number; body: any; cookie?: string };
-async function call(method: string, path: string, body?: unknown, cookie?: string, origin?: string): Promise<Res> {
-  const headers: Record<string, string> = { "content-type": "application/json" };
-  if (cookie) headers.cookie = cookie;
-  if (origin) headers.origin = origin;
-  const r = await fetch(BASE + path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+type Res = { status: number; body: any; cookie?: string; type?: string | null };
+async function toRes(r: Response): Promise<Res> {
   const text = await r.text();
   let parsed: any = text;
   try {
     parsed = JSON.parse(text);
   } catch {}
   const set = r.headers.get("set-cookie");
-  return { status: r.status, body: parsed, cookie: set ? set.split(";")[0] : undefined };
+  return { status: r.status, body: parsed, cookie: set ? set.split(";")[0] : undefined, type: r.headers.get("content-type") };
+}
+async function call(method: string, path: string, body?: unknown, cookie?: string, origin?: string): Promise<Res> {
+  const headers: Record<string, string> = { "content-type": "application/json" };
+  if (cookie) headers.cookie = cookie;
+  if (origin) headers.origin = origin;
+  return toRes(await fetch(BASE + path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) }));
+}
+async function postForm(path: string, form: FormData, cookie?: string, origin?: string): Promise<Res> {
+  const headers: Record<string, string> = {};
+  if (cookie) headers.cookie = cookie;
+  if (origin) headers.origin = origin;
+  return toRes(await fetch(BASE + path, { method: "POST", headers, body: form }));
+}
+
+// Tiny but real file starts: the server checks the bytes, not the name or the claimed type.
+const PDF = () => new Blob([new TextEncoder().encode("%PDF-1.4\n% Kashi Local test document\n%%EOF\n")], { type: "application/pdf" });
+const JPEG = () => new Blob([new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 16, 0x4a, 0x46, 0x49, 0x46, 0, 1, 1, 0, 0xff, 0xd9])], { type: "image/jpeg" });
+
+// POST /api/bookings as the website sends it: the request as JSON plus the two ID documents.
+// {model, quantity} becomes one line; pass `lines` for several models.
+async function book(
+  input: Record<string, any>,
+  cookie?: string,
+  origin?: string,
+  files: { aadhaar?: Blob | null; driving_licence?: Blob | null } = {},
+): Promise<Res> {
+  const { model, quantity = 1, lines, ...rest } = input;
+  const form = new FormData();
+  form.append("payload", JSON.stringify({ ...rest, lines: lines ?? [{ model, quantity }] }));
+  const aadhaar = files.aadhaar === undefined ? PDF() : files.aadhaar;
+  const licence = files.driving_licence === undefined ? JPEG() : files.driving_licence;
+  if (aadhaar) form.append("aadhaar", aadhaar, "aadhaar.pdf");
+  if (licence) form.append("driving_licence", licence, "licence.jpg");
+  return postForm("/api/bookings", form, cookie, origin);
 }
 
 const day = (n: number) => {
@@ -55,7 +85,7 @@ async function main() {
 
   // The WhatsApp number in the body is ignored: a booking goes to the logged-in visitor's number.
   const visitor = { name: "Test Visitor", whatsapp: "91111 22222", address: "Room 4, guest house on Assi Ghat Road", notes: "Test booking" };
-  const anonBooking = await call("POST", "/api/bookings", { ...trip, model: "activa", ...visitor });
+  const anonBooking = await book({ ...trip, model: "activa", ...visitor });
   check(anonBooking.status === 401 && /log in/i.test(anonBooking.body.error), "a request without logging in is refused", anonBooking);
 
   // ---------------------------------------------------------------- visitor login by one-time code
@@ -81,10 +111,10 @@ async function main() {
   const office = await call("GET", "/api/admin/overview", undefined, me);
   check(office.status === 401, "a visitor login doesn't open the dashboard", office.status);
 
-  const noAddr = await call("POST", "/api/bookings", { ...trip, model: "activa", ...visitor, address: "" }, me);
+  const noAddr = await book({ ...trip, model: "activa", ...visitor, address: "" }, me);
   check(noAddr.status === 400 && /address/i.test(noAddr.body.error), "delivery without an address is refused", noAddr.body);
 
-  const created = await call("POST", "/api/bookings", { ...trip, model: "activa", ...visitor }, me);
+  const created = await book({ ...trip, model: "activa", ...visitor }, me);
   check(created.status === 201 && /^KL-\d+$/.test(created.body.code) && created.body.status === "requested", "visitor request saved", created.body);
   check(created.body.total === 599 * 2, "total is the model price x 2 days (Assi delivery is free)", created.body.total);
   const code = created.body.code;
@@ -95,7 +125,7 @@ async function main() {
   check(!!listed && !!listed.model_name && !!listed.area_name && listed.total === 599 * 2 && typeof listed.status === "string", "My bookings lists the request with model, area and status", listed);
   check(noPartner(mine.body) && !JSON.stringify(mine.body).includes("91111"), "My bookings never mentions partners and uses the verified number", mine.body);
 
-  const evil = await call("POST", "/api/bookings", { ...trip, model: "activa", ...visitor }, me, "https://evil.example");
+  const evil = await book({ ...trip, model: "activa", ...visitor }, me, "https://evil.example");
   check(evil.status === 403, "a request from another website is refused", evil.status);
 
   // ---------------------------------------------------------------- logins
@@ -151,6 +181,24 @@ async function main() {
 
   const acc = await call("POST", `/api/partner/offers/${offer.id}/accept`, {}, wp);
   check(acc.status === 200, "partner accepts", acc.body);
+
+  // The visitor's Aadhaar and licence are checked before the ride is confirmed.
+  const reqId = det.body.booking.request_id;
+  const docsUrl = `/api/partner/requests/${reqId}/documents`;
+  check(!!reqId && det.body.documents?.length === 2 && det.body.documents.every((d: any) => d.status === "pending"), "both ID documents are waiting to be checked", det.body.documents);
+  const tooEarly = await call("POST", `/api/admin/bookings/${row.id}/confirm`, {}, admin);
+  check(tooEarly.status === 409 && /verify/i.test(tooEarly.body.error), "can't confirm before the documents are verified", tooEarly.body);
+  const peek = await call("GET", `${docsUrl}/aadhaar`, undefined, other);
+  check(peek.status === 404, "another partner can't open the visitor's documents", peek.status);
+  const view = await call("GET", `${docsUrl}/aadhaar`, undefined, wp);
+  check(view.status === 200 && view.type === "application/pdf", "the accepting partner can open the Aadhaar file", { status: view.status, type: view.type });
+  const pv = await call("POST", `${docsUrl}/aadhaar`, { status: "verified" }, wp);
+  check(pv.status === 200, "the partner verifies the Aadhaar card", pv.body);
+  const noReason = await call("POST", `/api/admin/requests/${reqId}/documents/driving_licence`, { status: "rejected" }, admin);
+  check(noReason.status === 400, "rejecting needs a reason", noReason.body);
+  const av = await call("POST", `/api/admin/requests/${reqId}/documents/driving_licence`, { status: "verified" }, admin);
+  check(av.status === 200 && av.body.documents.every((d: any) => d.status === "verified"), "the team verifies the licence", av.body);
+
   const conf = await call("POST", `/api/admin/bookings/${row.id}/confirm`, {}, admin);
   check(conf.status === 200 && conf.body.status === "confirmed", "admin confirms", conf.body);
   const det2 = await call("GET", `/api/admin/bookings/${row.id}`, undefined, admin);
@@ -193,7 +241,7 @@ async function main() {
   const j3 = (await call("POST", "/api/availability", jupiterTrip)).body.models.find((m: any) => m.model_id === "jupiter").free;
   check(j2 === j1 - 1 && j3 === j1, "one tap in the partner app changes the website count", { j1, j2, j3 });
 
-  const second = await call("POST", "/api/bookings", { ...jupiterTrip, model: "jupiter", ...visitor, address: "" }, me);
+  const second = await book({ ...jupiterTrip, model: "jupiter", ...visitor, address: "" }, me);
   const ov3 = await call("GET", "/api/admin/overview", undefined, admin);
   const r2 = ov3.body.bookings.find((b: any) => b.code === second.body.code);
   const o2 = await call("POST", `/api/admin/bookings/${r2.id}/offer`, { partnerId: 2 }, admin);
@@ -219,6 +267,35 @@ async function main() {
   const s = await call("PATCH", "/api/admin/settings", { auto_offer: false }, admin);
   check(s.body.settings.auto_offer === false, "auto-offer switched back off");
 
+  // ---------------------------------------------------------------- several vehicles, and documents
+  const multiTrip = { from: day(15), to: day(16), area: "godowlia", delivery: "pickup", ...visitor, address: "" };
+  const multi = await book({ ...multiTrip, lines: [{ model: "jupiter", quantity: 1 }, { model: "activa", quantity: 2 }] }, me);
+  const ml = multi.body.lines ?? [];
+  check(multi.status === 201 && ml.length === 2 && ml.every((l: any) => /^KL-\d+$/.test(l.code)), "one request for two models makes two booking lines", multi.body);
+  const dup = await book({ ...multiTrip, lines: [{ model: "jupiter", quantity: 1 }, { model: "jupiter", quantity: 1 }] }, me);
+  check(dup.status === 400, "the same model twice in one request is refused", dup.body);
+  const noDoc = await book({ ...multiTrip, model: "jupiter" }, me, undefined, { driving_licence: null });
+  check(noDoc.status === 400 && /licence/i.test(noDoc.body.error), "a request without the driving licence is refused", noDoc.body);
+  const notDoc = await book({ ...multiTrip, model: "jupiter" }, me, undefined, { aadhaar: new Blob(["just text"], { type: "image/png" }) });
+  check(notDoc.status === 400 && /Aadhaar/i.test(notDoc.body.error), "a file that isn't a PDF or photo is refused, whatever it claims", notDoc.body);
+
+  const ovM = await call("GET", "/api/admin/overview", undefined, admin);
+  const mRow = ovM.body.bookings?.find((b: any) => b.code === ml[0]?.code);
+  const mSib = ovM.body.bookings?.find((b: any) => b.code === ml[1]?.code);
+  check(!!mRow && mRow.request_id === mSib?.request_id && mRow.documents_required, "both lines share one request and its documents", { mRow, mSib });
+  const rej = await call("POST", `/api/admin/requests/${mRow.request_id}/documents/aadhaar`, { status: "rejected", reason: "Photo is blurry" }, admin);
+  const vDocs = await call("GET", `/api/account/bookings/${ml[1].code}/documents`, undefined, me);
+  check(rej.status === 200 && vDocs.body.documents?.find((d: any) => d.kind === "aadhaar")?.reject_reason === "Photo is blurry", "the visitor sees why a document was rejected", vDocs.body);
+  const reForm = new FormData();
+  reForm.append("kind", "aadhaar");
+  reForm.append("file", JPEG(), "aadhaar-clear.jpg");
+  const re = await postForm(`/api/account/bookings/${ml[0].code}/documents`, reForm, me);
+  check(re.status === 200 && re.body.documents?.find((d: any) => d.kind === "aadhaar")?.status === "pending", "the visitor uploads it again and it's back to be checked", re.body);
+  for (const l of ml) {
+    const r = ovM.body.bookings.find((b: any) => b.code === l.code);
+    if (r) await call("POST", `/api/admin/bookings/${r.id}/cancel`, { reason: "Test" }, admin);
+  }
+
   const out = await call("POST", "/api/auth/logout", {}, admin);
   const after = await call("GET", "/api/admin/overview", undefined, admin);
   check(out.status === 200 && after.status === 401, "logging out ends the session");
@@ -227,7 +304,7 @@ async function main() {
   check(confirmedForVisitor?.stage === "done" && noPartner(confirmedForVisitor), "the visitor sees the finished ride as completed", confirmedForVisitor);
   const vOut = await call("POST", "/api/account/logout", {}, me);
   const vAfter = await call("GET", "/api/account/me", undefined, me);
-  const vBook = await call("POST", "/api/bookings", { ...trip, model: "activa", ...visitor }, me);
+  const vBook = await book({ ...trip, model: "activa", ...visitor }, me);
   check(vOut.status === 200 && vAfter.body.customer === null && vBook.status === 401, "visitor log out ends their session");
 
   console.log(failed ? `\n${failed} check(s) failed` : "\nAll API checks passed");

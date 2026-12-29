@@ -2,7 +2,28 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { api, inr, minutesLeft, shortDate } from "./api";
+import { DOC_LABELS_EN, DocumentChecks, type DocLabels } from "./DocumentChecks";
+import type { RequestDocument } from "./types";
 import { useToast } from "./useToast";
+
+const DOC_LABELS_HI: DocLabels = {
+  title: "ग्राहक के कागज़ात",
+  kinds: { aadhaar: "आधार कार्ड", driving_licence: "ड्राइविंग लाइसेंस" },
+  status: { pending: "जाँचना है", verified: "सही है", rejected: "वापस किया" },
+  missing: "अपलोड नहीं हुआ",
+  view: "देखें",
+  verify: "सही है",
+  reject: "वापस करें",
+  reasonLabel: "क्यों? ग्राहक को यह दिखेगा",
+  reasonPlaceholder: "फ़ोटो साफ़ नहीं, नाम नहीं मिलता, लाइसेंस की तारीख निकल गई…",
+  sendReject: "वापस करें",
+  cancel: "रहने दें",
+  verified: "सही माना",
+  rejected: "वापस किया। ग्राहक नया अपलोड कर सकता है",
+  allVerified: "दोनों सही हैं: Kashi Local अब बुकिंग पक्की कर सकता है।",
+  needed: "बुकिंग पक्की होने से पहले दोनों जाँचें।",
+  uploaded: "अपलोड",
+};
 
 type Vehicle = {
   id: number;
@@ -53,6 +74,9 @@ type PBooking = {
   overdue: boolean;
   vehicles: string[];
   your_share: number;
+  request_id: number | null;
+  documents_required: boolean;
+  documents: RequestDocument[];
 };
 export type PartnerData = {
   user: { name: string };
@@ -283,6 +307,16 @@ export default function PartnerApp({ initial }: { initial: PartnerData }) {
         <span>{t.share}</span>
         <b>{inr(b.your_share)}</b>
       </div>
+      {b.request_id && b.documents_required && (
+        <DocumentChecks
+          base={`/api/partner/requests/${b.request_id}/documents`}
+          docs={b.documents}
+          labels={lang === "hi" ? DOC_LABELS_HI : DOC_LABELS_EN}
+          locale={loc}
+          onChanged={refresh}
+          toast={show}
+        />
+      )}
       {b.status === "accepted" && <p className="o-mut o-small" style={{ margin: 0 }}>{t.wait}</p>}
       {b.status === "confirmed" && (
         <button className="o-btn ok" disabled={busy === `b${b.id}`} onClick={() => act(`b${b.id}`, `/api/partner/bookings/${b.id}/handover`, "POST", {}, t.give)}>

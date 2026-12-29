@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { BookingReceipt } from "@/components/site/account/BookingReceipt";
+import { DocumentsPanel } from "@/components/site/account/DocumentsPanel";
 import site from "@/content/site.json";
-import { one } from "@/lib/db";
+import { one, q } from "@/lib/db";
+import { requestDocuments } from "@/lib/documents";
 import { currentVisitor } from "@/lib/visitor-auth";
 
 export const metadata: Metadata = { title: "Booking receipt" };
@@ -43,10 +45,12 @@ export default async function BookingReceiptPage({ params }: { params: Promise<{
     total_amount: number;
     deposit_amount: number;
     created_at: string;
+    request_id: number | null;
+    documents_required: boolean;
   }>(
     `select b.code, b.status::text as status, m.name as model_name, b.quantity, b.pickup_date, b.return_date,
             b.days, b.delivery, a.name as area_name, b.address, b.notes, b.price_per_day, b.rental_amount,
-            b.delivery_fee, b.total_amount, b.deposit_amount, b.created_at
+            b.delivery_fee, b.total_amount, b.deposit_amount, b.created_at, b.request_id, b.documents_required
        from bookings b
        join vehicle_models m on m.id = b.model_id
        join areas a on a.id = b.area_id
@@ -54,6 +58,16 @@ export default async function BookingReceiptPage({ params }: { params: Promise<{
     [code.trim(), visitor.id],
   );
   if (!row) notFound();
+
+  // Several vehicles in one request: the other booking codes, which one carries the delivery fee,
+  // and the ID documents they share.
+  const siblings = row.request_id
+    ? await q<{ code: string; delivery_fee: number }>(
+        "select code, delivery_fee from bookings where request_id = $1 and code <> $2 order by id",
+        [row.request_id, row.code],
+      )
+    : [];
+  const documents = row.documents_required ? await requestDocuments(row.request_id) : [];
 
   const stage = STAGE_MAP[row.status] ?? "checking";
   return (
@@ -81,8 +95,24 @@ export default async function BookingReceiptPage({ params }: { params: Promise<{
           customerName: visitor.name,
           customerPhone: visitor.whatsapp,
           customerEmail: visitor.email,
+          sameRequest: siblings.map((s) => s.code),
+          feeOn: siblings.find((s) => s.delivery_fee > 0)?.code ?? null,
         }}
-      />
+      >
+        {row.documents_required && (
+          <DocumentsPanel
+            code={row.code}
+            initial={documents.map((d) => ({
+              kind: d.kind,
+              file_name: d.file_name,
+              status: d.status,
+              reject_reason: d.reject_reason,
+              uploaded_at: String(d.uploaded_at),
+            }))}
+            closed={["returned", "settled", "cancelled"].includes(row.status)}
+          />
+        )}
+      </BookingReceipt>
     </main>
   );
 }

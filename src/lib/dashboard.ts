@@ -54,7 +54,13 @@ export async function adminOverview() {
     todos.push({ kind: "waitlist", bookingId: b.id, text: `${b.code} is waitlisted: tell ${b.customer_name} on WhatsApp, or try again` });
   }
   for (const b of bookings.filter((x) => x.status === "accepted")) {
-    todos.push({ kind: "confirm", bookingId: b.id, text: `${b.partner_name} accepted ${b.code}. Send the confirmation` });
+    let text = `${b.partner_name} accepted ${b.code}. Send the confirmation`;
+    if (b.documents_required && b.documents_verified < 2) {
+      text = b.documents_rejected
+        ? `${b.partner_name} accepted ${b.code}. Waiting for the visitor to upload a document again`
+        : `${b.partner_name} accepted ${b.code}. Check the visitor's Aadhaar and driving licence, then confirm`;
+    }
+    todos.push({ kind: "confirm", bookingId: b.id, text });
   }
   for (const b of bookings.filter((x) => x.overdue)) {
     todos.push({ kind: "overdue", bookingId: b.id, text: `${b.code} was due back on ${b.return_date} and isn't returned yet` });

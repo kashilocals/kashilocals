@@ -68,7 +68,12 @@ export async function partnerHome(partnerId: number) {
               where b.booking_id = k.id and b.kind = 'booking' and b.released_at is null) as vehicles,
             (select coalesce(sum(v.net_rate_per_day), 0)::int * k.days
                from vehicle_blocks b join vehicles v on v.id = b.vehicle_id
-              where b.booking_id = k.id and b.kind = 'booking' and b.released_at is null) as your_share
+              where b.booking_id = k.id and b.kind = 'booking' and b.released_at is null) as your_share,
+            -- The visitor's ID documents, for the partner who accepted to check (never the files here).
+            k.request_id, k.documents_required,
+            (select coalesce(json_agg(json_build_object('kind', d.kind, 'file_name', d.file_name, 'status', d.status,
+                     'reject_reason', d.reject_reason, 'uploaded_at', d.uploaded_at) order by d.kind), '[]')
+               from request_documents d where d.request_id = k.request_id) as documents
        from bookings k
        join areas a on a.id = k.area_id
        join vehicle_models m on m.id = k.model_id

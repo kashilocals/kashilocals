@@ -8,7 +8,7 @@
   ],
   "stepsLabel": "Booking steps",
   "title": "Choose your ride",
-  "lede": "Prices are per day, set by each vehicle's model and condition. Change your trip here and the totals update.",
+  "lede": "Prices are per day, set by each vehicle's model and condition. Choose one vehicle or several, even different models, in one request. Change your trip here and the totals update.",
   "trip": {
     "label": "Your trip",
     "from": "Pick-up date",
@@ -25,25 +25,6 @@
       }
     ],
     "area": "Staying near",
-    "qty": "Vehicles",
-    "quantities": [
-      {
-        "value": 1,
-        "label": "1"
-      },
-      {
-        "value": 2,
-        "label": "2"
-      },
-      {
-        "value": 3,
-        "label": "3"
-      },
-      {
-        "value": 4,
-        "label": "4 or more"
-      }
-    ],
     "errorOrder": "The return date is before the pick-up date.",
     "errorPast": "The pick-up date is in the past."
   },
@@ -68,12 +49,10 @@
     "addDatesHint": "Prices are shown below; the totals appear once your dates are in.",
     "checking": "Checking what's free for your dates…",
     "freeTitle": "{n} free for {when}.",
-    "freeText": "Choose one and add your details; we confirm on WhatsApp.",
+    "freeText": "Add one or more, then add your details; we confirm on WhatsApp.",
     "noneTitle": "All our {kind} are booked for {when} right now.",
-    "noneText": "Choose the one you'd like and send a request: we'll WhatsApp you as soon as one is free.",
-    "fewTitle": "Not enough of one model free for {qty} vehicles, {when}.",
-    "fewText": "Choose the one you'd like and send a request: we'll WhatsApp you with what we can arrange.",
-    "loadError": "We couldn't check availability just now. You can still choose a ride and send a request.",
+    "noneText": "Add the ones you'd like and send a request: we'll WhatsApp you as soon as they're free.",
+    "loadError": "We couldn't check availability just now. You can still choose your rides and send a request.",
     "photoNote": "Photos show the model; the vehicle you get may differ in colour. Every vehicle is checked before handover and comes with two helmets.",
     "perDay": "a day",
     "addDatesForTotal": "Add dates for the total",
@@ -81,9 +60,13 @@
     "condition": "Condition",
     "scooter": "Scooter",
     "motorcycle": "Motorcycle",
-    "choose": "Choose",
-    "chosen": "Chosen ✓",
+    "choose": "Add",
     "requestThis": "Request this one",
+    "fewer": "One fewer {name}",
+    "more": "One more {name}",
+    "howMany": "How many {name}",
+    "overStock": "Only {n} free for these dates: we'll WhatsApp you about the rest.",
+    "maxTotal": "Up to 10 vehicles in one request. For more, message us on WhatsApp.",
     "outOfStock": "Out of stock",
     "available": "Available",
     "left": "{n} left",
@@ -100,13 +83,15 @@
     "dayMany": "days",
     "modelOne": "model",
     "modelMany": "models",
-    "fixTrip": "Change your trip above to see what's free."
+    "fixTrip": "Change your trip above to see what's free.",
+    "tray": "{n} {vehicles} chosen",
+    "trayContinue": "Continue to your details"
   },
   "details": {
     "title": "Your details",
     "yourRide": "Your ride",
+    "yourRides": "Your rides",
     "lines": {
-      "price": "Price a day",
       "days": "Days",
       "vehicles": "Vehicles",
       "delivery": "Delivery",
@@ -115,11 +100,11 @@
       "rental": "Rental",
       "total": "Total",
       "deposit": "Deposit",
-      "addDates": "Add dates above"
+      "addDates": "Add dates above",
+      "perDay": "{price} a day"
     },
     "depositNote": "Nothing is paid on this website; we confirm the total and any deposit on WhatsApp.",
-    "outOfStockNote": "Not free for these dates right now: send the request and we'll WhatsApp you as soon as one is free, or with alternatives.",
-    "chooseAnother": "Choose another",
+    "chooseAnother": "Add another vehicle",
     "name": "Your name",
     "whatsapp": "WhatsApp number",
     "whatsappPlaceholder": "98765 43210",
@@ -132,24 +117,39 @@
     "addressPlaceholder": "Hotel or house name, street, and a landmark",
     "noteToggle": "Add a note (optional)",
     "notePlaceholder": "Arrival time, a second helmet size, anything we should know",
-    "licence": "I have a valid driving licence for this vehicle ({kind}).",
+    "docs": {
+      "title": "Your ID documents",
+      "intro": "Upload a clear photo or PDF of each. We check them before confirming your ride. Only the Kashi Local team and the shop handing over your vehicle can see them.",
+      "aadhaar": "Aadhaar card",
+      "driving_licence": "Driving licence",
+      "hint": "PDF or photo (JPG, PNG, HEIC…), up to 5 MB",
+      "picked": "Ready to send: {name}"
+    },
+    "licence": "I have a valid driving licence for {these} ({kind}).",
+    "licenceThis": "this vehicle",
+    "licenceThese": "these vehicles",
     "submit": "Send request",
     "sending": "Sending…",
-    "fine": "Free to ask, nothing to pay on this website. We confirm the vehicle, total, any deposit and the delivery time on WhatsApp.",
+    "fine": "Free to ask, nothing to pay on this website. We confirm the vehicles, total, any deposit and the delivery time on WhatsApp.",
     "errors": {
-      "choose": "Please choose a ride first.",
+      "choose": "Please add at least one vehicle first.",
       "dates": "Please add your pick-up and return dates at the top.",
       "name": "Please add your name.",
       "whatsapp": "Please enter a valid WhatsApp number (10 digits, or with your country code).",
       "email": "Please enter a valid email address, or leave it empty.",
       "address": "Please add your delivery address: hotel or house, street and a landmark.",
-      "licence": "Please confirm you have a valid licence for this vehicle.",
+      "aadhaar": "Please upload your Aadhaar card (a PDF or a photo).",
+      "driving_licence": "Please upload your driving licence (a PDF or a photo).",
+      "fileType": "{doc}: please upload a PDF or a photo.",
+      "fileSize": "{doc} is over 5 MB. Please upload a smaller photo or PDF.",
+      "licence": "Please confirm you have a valid licence for these vehicles.",
       "network": "We couldn't send your request. Check your connection and try again.",
       "login": "Please log in with your mobile number or email first."
     },
     "licenceKinds": {
       "scooter": "gearless",
-      "motorcycle": "geared"
+      "motorcycle": "geared",
+      "both": "gearless and geared"
     },
     "honeypot": "Leave this empty",
     "login": {
@@ -165,16 +165,20 @@
   "done": {
     "title": "Request sent",
     "codeLabel": "Your request code",
-    "confirmLine": "We confirm the vehicle, total, any deposit and the delivery time on WhatsApp.",
-    "requested": "We have your request and are checking the vehicle for your dates.",
-    "waitlisted": "Nothing is free for those dates right now, so your request is on our waiting list. We'll WhatsApp you with alternatives.",
+    "codesLabel": "Your booking codes",
+    "confirmLine": "We confirm the vehicles, total, any deposit and the delivery time on WhatsApp.",
+    "requested": "We have your request and are checking the vehicles for your dates.",
+    "waitlisted": "Some of what you asked for isn't free for those dates right now, so it's on our waiting list. We'll WhatsApp you with alternatives.",
+    "lineWaitlisted": "Waiting list",
+    "lineRequested": "Checking",
     "totalLabel": "Total shown",
     "nextTitle": "What happens next",
     "next": [
-      "We check this model for your dates.",
-      "You get the vehicle, total and delivery time on WhatsApp.",
-      "You confirm, and it's brought to you or ready to collect."
+      "We check the vehicles for your dates, and your Aadhaar card and driving licence.",
+      "You get the vehicles, total and delivery time on WhatsApp.",
+      "You confirm, and they're brought to you or ready to collect."
     ],
+    "docsNote": "If a document needs a clearer copy, we'll tell you and you can upload it again from My bookings.",
     "sendWhatsapp": "Send on WhatsApp",
     "sendWhatsappNote": "Opens WhatsApp with your request filled in. Nothing is paid now.",
     "messageTitle": "Your request",

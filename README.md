@@ -86,12 +86,13 @@ Before sending a ride request, a visitor logs in with their mobile / WhatsApp nu
 ## How a booking moves
 
 1. **Visitor checks availability** (`POST /api/availability`). The search is logged in `availability_searches`, so you can count demand even when nothing is free.
-2. **Visitor logs in with a code and sends a request** (`POST /api/bookings`). The request goes to the number they verified. Status `requested`, or `waitlisted` if nothing is free.
+2. **Visitor logs in with a code and sends a request** (`POST /api/bookings`, multipart). They can pick one vehicle or several, also of different models; each model becomes its own booking line (`bookings.request_id` links them to one row in `requests`), so every line is offered and accepted on its own and different partners can take different lines. The delivery fee is charged once, on the first line. With the request they upload their **Aadhaar card** and **driving licence** (PDF or a photo: JPG, PNG, HEIC, WEBP and similar, up to 5 MB each; the type is checked from the file's bytes). The request goes to the number they verified. Each line is `requested`, or `waitlisted` if nothing is free.
 3. **Admin offers it to a partner** (or auto-offer does). The partner's vehicles are held for the answer window, 15 minutes by default (`vehicle_blocks`, kind `hold`).
 4. **Partner accepts or declines** in the partner app. A decline or a timeout frees the hold and the request goes back to the admin (or to the next partner, with auto-offer on).
-5. **Admin confirms** and sends the visitor the WhatsApp confirmation. The confirmation never names the partner.
-6. **Partner hands over and takes back** the vehicle. The visitor pays Kashi Local at handover (UPI to Kashi Local's QR).
-7. **Return creates a payout** (`partner_settlements`): what Kashi Local owes the partner. Admin marks it paid and the booking becomes `settled`.
+5. **The documents are checked.** The team (booking drawer) or the partner who accepted a line (partner app) opens each file and marks it verified, or rejected with a reason. The visitor sees the reason on their booking page and can upload a new copy. Files live in `request_documents` and are only served to the team and to that partner, never on a public URL.
+6. **Admin confirms** and sends the visitor the WhatsApp confirmation. A booking that came with documents can't be confirmed until both are verified. The confirmation never names the partner.
+7. **Partner hands over and takes back** the vehicle. The visitor pays Kashi Local at handover (UPI to Kashi Local's QR).
+8. **Return creates a payout** (`partner_settlements`): what Kashi Local owes the partner. Admin marks it paid and the booking becomes `settled`.
 
 A partner can switch a vehicle off, or block dates (repair, rented at the shop), at any time. The website's free counts change at once.
 
@@ -130,7 +131,7 @@ A partner can switch a vehicle off, or block dates (repair, rented at the shop),
 | `GET` | `/api/health` | DB health / readiness check |
 | `GET` | `/api/catalog` | Areas, vehicle models & public contact |
 | `POST` | `/api/availability` | Live availability check (logs searches) |
-| `POST` | `/api/bookings` | Create booking request *(requires visitor login)* |
+| `POST` | `/api/bookings` | Create a request for one or more vehicles, with the Aadhaar card and driving licence files (multipart: `payload`, `aadhaar`, `driving_licence`) *(requires visitor login)* |
 
 #### Visitor account & OTP (`kl_visitor` cookie)
 
@@ -141,6 +142,7 @@ A partner can switch a vehicle off, or block dates (repair, rented at the shop),
 | `POST` | `/api/account/logout` | Log out visitor |
 | `GET`, `PATCH` | `/api/account/me` | Get visitor + bookings / update name & unverified contact |
 | `POST` | `/api/account/bookings/[code]/cancel` | Cancel own booking before handover |
+| `GET`, `POST` | `/api/account/bookings/[code]/documents` | Review status of own ID documents / upload one again (multipart: `kind`, `file`) |
 
 #### Staff & vendor auth (`kl_session` cookie)
 
@@ -166,6 +168,7 @@ A partner can switch a vehicle off, or block dates (repair, rented at the shop),
 | `GET` | `/api/admin/bookings/[id]` | Booking detail, candidates, history, payments & settlement |
 | `POST` | `/api/admin/bookings/[id]/[action]` | `offer`, `confirm`, `handover`, `return`, `cancel`, `waitlist`, `requeue` |
 | `POST` | `/api/admin/bookings/[id]/email` | Resend confirmation / status email to visitor |
+| `GET`, `POST` | `/api/admin/requests/[id]/documents/[kind]` | Open a visitor's `aadhaar` / `driving_licence` file / mark it `verified` or `rejected` (with reason) |
 | `PATCH` | `/api/admin/partners/[id]` | Pause or resume partner |
 | `POST` | `/api/admin/settlements/[id]/paid` | Mark partner payout as paid |
 | `GET`, `POST` | `/api/admin/vendors` | List / register vendors |
@@ -183,13 +186,14 @@ A partner can switch a vehicle off, or block dates (repair, rented at the shop),
 | `GET` | `/api/partner/me` | Partner home data (vehicles, offers, bookings, earnings) |
 | `POST` | `/api/partner/offers/[id]/[action]` | `accept` or `decline` an offer |
 | `POST` | `/api/partner/bookings/[id]/[action]` | `handover` or `return` |
+| `GET`, `POST` | `/api/partner/requests/[id]/documents/[kind]` | Open / verify / reject the visitor's documents, only for a request this partner accepted a line of |
 | `PATCH` | `/api/partner/vehicles/[id]` | Toggle vehicle `available` / `unavailable` |
 | `POST` | `/api/partner/vehicles/[id]/blocks` | Block dates (shop rental, repair, personal) |
 | `DELETE` | `/api/partner/blocks/[id]` | Remove a date block |
 
 ## Database
 
-Schema: `db/migrations/001_schema.sql` (tables) and `002_functions.sql` (availability functions and views).
+Schema: `db/migrations/001_schema.sql` (tables) and `002_functions.sql` (availability functions and views); later files add to them (`005_requests_documents.sql`: multi-vehicle requests and visitor ID documents).
 
 | Table | Holds |
 |---|---|

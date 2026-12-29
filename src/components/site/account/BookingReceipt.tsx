@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import type { ReactNode } from "react";
 import site from "@/content/site.json";
 import { displayPhone, inr, shortDate } from "../format";
 
@@ -26,9 +27,12 @@ export type ReceiptData = {
   customerName: string | null;
   customerPhone: string | null;
   customerEmail: string | null;
+  // Other bookings sent in the same request (several vehicles), and the one that carries the delivery fee.
+  sameRequest?: string[];
+  feeOn?: string | null;
 };
 
-export function BookingReceipt({ r }: { r: ReceiptData }) {
+export function BookingReceipt({ r, children }: { r: ReceiptData; children?: ReactNode }) {
   const L = site.account.lines;
   return (
     <section className="band">
@@ -89,6 +93,12 @@ export function BookingReceipt({ r }: { r: ReceiptData }) {
                 <dd>{r.notes}</dd>
               </div>
             )}
+            {r.sameRequest && r.sameRequest.length > 0 && (
+              <div>
+                <dt>Same request</dt>
+                <dd>{r.sameRequest.join(", ")}</dd>
+              </div>
+            )}
             <div>
               <dt>{L.requested}</dt>
               <dd>
@@ -113,7 +123,7 @@ export function BookingReceipt({ r }: { r: ReceiptData }) {
             {r.delivery === "delivery" && (
               <div>
                 <dt>Delivery fee</dt>
-                <dd>{r.deliveryFee ? inr(r.deliveryFee) : "Free"}</dd>
+                <dd>{r.deliveryFee ? inr(r.deliveryFee) : r.feeOn ? `Charged once, on ${r.feeOn}` : "Free"}</dd>
               </div>
             )}
             <div className="sum">
@@ -130,6 +140,7 @@ export function BookingReceipt({ r }: { r: ReceiptData }) {
             Please carry a valid driving licence at handover. Two helmets are included with every booking. Nothing is charged online.
           </p>
         </article>
+        {children}
       </div>
     </section>
   );

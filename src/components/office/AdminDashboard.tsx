@@ -292,6 +292,15 @@ export default function AdminDashboard({ initial, adminName }: { initial: Overvi
                           {b.quantity > 1 ? `${b.quantity} × ` : ""}
                           {b.model_name}
                           <div className="o-mut o-small">{inr(b.total_amount)}</div>
+                          {b.documents_required && (
+                            <div className="o-small" style={{ color: b.documents_verified >= 2 ? "var(--good)" : b.documents_rejected ? "var(--bad)" : undefined }}>
+                              {b.documents_verified >= 2
+                                ? "ID verified"
+                                : b.documents_rejected
+                                  ? "ID rejected: re-upload awaited"
+                                  : `ID to check (${b.documents_verified}/2)`}
+                            </div>
+                          )}
                         </td>
                         <td>
                           {shortDate(b.pickup_date)} – {shortDate(b.return_date)}

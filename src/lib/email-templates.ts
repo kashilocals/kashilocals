@@ -148,10 +148,15 @@ export type BookingEmailData = {
   depositAmount: number;
   status: "requested" | "waitlisted";
   accountUrl: string;
+  // A request for several models: "2 × Honda Activa 6G, 1 × Bajaj Pulsar 150". Defaults to quantity × model.
+  rideLabel?: string;
 };
+
+const rideOf = (b: { quantity: number; modelName: string; rideLabel?: string }) => b.rideLabel ?? `${b.quantity} × ${b.modelName}`;
 
 export function bookingReceivedEmailTemplate(b: BookingEmailData) {
   const waitlisted = b.status === "waitlisted";
+  const ride = rideOf(b);
   const firstName = b.customerName.trim().split(/\s+/)[0] || "there";
   const subject = waitlisted
     ? `Request waitlisted (${b.code}) · Kashi Local`
@@ -163,10 +168,10 @@ export function bookingReceivedEmailTemplate(b: BookingEmailData) {
     `Namaste ${firstName},`,
     "",
     waitlisted
-      ? `We received your request ${b.code}, but all ${b.modelName} units are booked for those dates right now. You're on our waitlist and we'll reach out with options.`
+      ? `We received your request ${b.code}, but not everything you asked for is free for those dates right now. You're on our waitlist and we'll reach out with options.`
       : `We received your booking request ${b.code} and are checking availability for your dates.`,
     "",
-    `Ride: ${b.quantity} × ${b.modelName}`,
+    `Ride: ${ride}`,
     `Dates: ${dmy(b.pickupDate)} to ${dmy(b.returnDate)} (${dayLabel})`,
     `Location: ${where}`,
     `Rental: ${inr(b.rentalAmount)}`,
@@ -176,6 +181,7 @@ export function bookingReceivedEmailTemplate(b: BookingEmailData) {
     b.notes ? `Note: ${b.notes}` : "",
     "",
     "Nothing is paid online. Payment is taken at handover once confirmed.",
+    "We check your Aadhaar card and driving licence before confirming. If one needs a clearer copy, you can upload it again from your bookings page.",
     `Track your booking: ${b.accountUrl}`,
     "",
     "— Kashi Local, Varanasi",
@@ -185,7 +191,7 @@ export function bookingReceivedEmailTemplate(b: BookingEmailData) {
 
   const rows = [
     { label: "Request code", value: b.code, bold: true },
-    { label: "Ride", value: `${b.quantity} × ${b.modelName}` },
+    { label: "Ride", value: ride },
     { label: "Dates", value: `${dmy(b.pickupDate)} to ${dmy(b.returnDate)} (${dayLabel})` },
     { label: b.delivery === "delivery" ? "Deliver to" : "Collect near", value: b.delivery === "delivery" ? `${b.address}, ${b.areaName}` : b.areaName },
     { label: "Rental", value: inr(b.rentalAmount) },
@@ -203,6 +209,7 @@ export function bookingReceivedEmailTemplate(b: BookingEmailData) {
         : `We've received your request <strong>${esc(b.code)}</strong> and are checking vehicle availability for your dates. We'll send you a confirmation shortly.`
     }</p>
     ${detailsTable(rows)}
+    <p style="margin:0 0 12px;font-size:14px;color:#5c5042;">We check your Aadhaar card and driving licence before confirming. If one needs a clearer copy, you can upload it again from your bookings page.</p>
     <p style="margin:0;font-size:14px;color:#5c5042;">Nothing is charged on the website. Payment is made at handover once we confirm your booking.</p>
   `;
 
@@ -210,7 +217,7 @@ export function bookingReceivedEmailTemplate(b: BookingEmailData) {
     subject,
     text,
     html: layout({
-      preheader: `${b.code} · ${b.quantity} × ${b.modelName} (${dmy(b.pickupDate)} – ${dmy(b.returnDate)})`,
+      preheader: `${b.code} · ${ride} (${dmy(b.pickupDate)} – ${dmy(b.returnDate)})`,
       heading: waitlisted ? "You're on our waitlist" : "Booking request received",
       badge: waitlisted ? "Waitlisted" : "Checking availability",
       bodyHtml,
@@ -222,7 +229,8 @@ export function bookingReceivedEmailTemplate(b: BookingEmailData) {
 // ---------------------------------------------------------------- New booking alert (to admin team)
 
 export function adminNewBookingEmailTemplate(b: BookingEmailData & { customerPhone: string | null; customerEmail: string | null; adminUrl: string }) {
-  const subject = `[New booking] ${b.code} · ${b.quantity} × ${b.modelName} (${b.status})`;
+  const ride = rideOf(b);
+  const subject = `[New booking] ${b.code} · ${ride} (${b.status})`;
   const where = b.delivery === "delivery" ? `${b.address}, ${b.areaName}` : `Pickup near ${b.areaName}`;
 
   const text = [
@@ -230,7 +238,7 @@ export function adminNewBookingEmailTemplate(b: BookingEmailData & { customerPho
     `Visitor: ${b.customerName}`,
     b.customerPhone ? `Phone/WhatsApp: ${displayPhone(b.customerPhone)}` : "",
     b.customerEmail ? `Email: ${b.customerEmail}` : "",
-    `Ride: ${b.quantity} × ${b.modelName}`,
+    `Ride: ${ride}`,
     `Dates: ${dmy(b.pickupDate)} to ${dmy(b.returnDate)} (${b.days} day${b.days > 1 ? "s" : ""})`,
     `Area/Address: ${where}`,
     `Total: ${inr(b.totalAmount)} (deposit ${inr(b.depositAmount)})`,
@@ -247,7 +255,8 @@ export function adminNewBookingEmailTemplate(b: BookingEmailData & { customerPho
     { label: "Visitor", value: b.customerName },
     ...(b.customerPhone ? [{ label: "WhatsApp / Phone", value: displayPhone(b.customerPhone) }] : []),
     ...(b.customerEmail ? [{ label: "Email", value: b.customerEmail }] : []),
-    { label: "Ride", value: `${b.quantity} × ${b.modelName}` },
+    { label: "Ride", value: ride },
+    { label: "Documents", value: "Aadhaar and driving licence uploaded: verify them before confirming" },
     { label: "Dates", value: `${dmy(b.pickupDate)} to ${dmy(b.returnDate)} (${b.days} day${b.days > 1 ? "s" : ""})` },
     { label: b.delivery === "delivery" ? "Deliver to" : "Pickup near", value: where },
     { label: "Total", value: `${inr(b.totalAmount)} (deposit ${inr(b.depositAmount)})`, bold: true },
@@ -258,7 +267,7 @@ export function adminNewBookingEmailTemplate(b: BookingEmailData & { customerPho
     subject,
     text,
     html: layout({
-      preheader: `${b.code} from ${b.customerName} — ${b.quantity} × ${b.modelName}`,
+      preheader: `${b.code} from ${b.customerName} — ${ride}`,
       heading: `New booking: ${b.code}`,
       badge: b.status === "waitlisted" ? "Waitlisted" : "Needs partner",
       bodyHtml: `<p style="margin:0 0 12px;">A new request arrived from the website.</p>${detailsTable(rows)}`,

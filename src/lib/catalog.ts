@@ -61,13 +61,15 @@ export async function availability(input: {
     input.area,
     input.delivery,
   ]);
-  // What the website gets: how many are free and whether the request can be met.
-  // How stock is split between partners stays in the back office.
+  // What the website gets: how many are free and whether the request can be met. `max` is the most
+  // one line of a request can have (one partner hands over a line), so a visitor choosing several
+  // models can see per model whether their number fits. Which partner has them stays in the back office.
   const models = rows
     .filter((m) => !input.type || m.type === input.type)
     .map(({ free_count, max_from_one_partner, ...m }) => ({
       ...m,
       free: free_count,
+      max: max_from_one_partner,
       enough: max_from_one_partner >= input.quantity,
     }));
   // Every search is logged: searches that found nothing measure demand as much as bookings do.

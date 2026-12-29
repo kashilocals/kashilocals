@@ -2,7 +2,7 @@
 "use client";
 
 import Link from "next/link";
-import { Fragment, useEffect, useId, useMemo, useRef, useState, type FormEvent } from "react";
+import { Fragment, useEffect, useId, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import copy from "@/content/rides.json";
 import { LoginBox } from "../account/LoginBox";
 import { useVisitor } from "../account/useVisitor";
@@ -27,29 +27,51 @@ import { store, useStored, useToday } from "../hooks";
 import { InfoIcon } from "../icons";
 
 type Filter = "all" | VehicleType;
-type Stock = { free: number; enough: boolean };
+// free: all free vehicles of the model; max: the most one line of a request can have.
+type Stock = { free: number; max: number };
 type AvailModel = CatalogModel & { stock: Stock | null };
-type AvailResponse = { days: number; area: Area; models: (Omit<CatalogModel, "id"> & { model_id: string } & Stock)[] };
+type AvailResponse = {
+  days: number;
+  area: Area;
+  models: (Omit<CatalogModel, "id"> & { model_id: string; free: number; max?: number; enough: boolean })[];
+};
 type Lookup = { key: string; data?: AvailResponse; error?: string };
+type DocKind = "aadhaar" | "driving_licence";
+type LineStatus = "requested" | "waitlisted";
 type BookingResult = {
   code: string;
-  status: "requested" | "waitlisted";
+  status: LineStatus;
   total: number;
   days: number;
   whatsappUrl: string | null;
   message: string;
+  lines: { code: string; status: LineStatus; model: string; quantity: number; total: number }[];
 };
+type Chosen = { m: CatalogModel; qty: number; stock: Stock | null };
 
 const L = copy.list;
 const D = copy.details;
 const DONE = copy.done;
 const DAY = 86_400_000;
+const MAX_TOTAL = 10; // vehicles in one request, as the server allows
+const MAX_FILE = 5 * 1024 * 1024;
+const DOC_KINDS: DocKind[] = ["aadhaar", "driving_licence"];
+// Some phones hand over HEIC photos with no type, so the extension counts too. The server checks the bytes.
+const DOC_EXT = /\.(pdf|jpe?g|png|gif|webp|heic|heif|avif|bmp|tiff?)$/i;
 
 const tripDays = (from: string, to: string) => Math.max(1, Math.round((Date.parse(to) - Date.parse(from)) / DAY));
 const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
 
-// Step 2 and 3 of booking: models with live stock for the trip (POST /api/availability), then the
-// visitor's details (POST /api/bookings), then the request code. Nothing is paid on the website.
+function fileProblem(f: File, label: string) {
+  const typeOk = f.type === "application/pdf" || (f.type.startsWith("image/") && f.type !== "image/svg+xml") || (!f.type && DOC_EXT.test(f.name));
+  if (!typeOk) return fill(D.errors.fileType, { doc: label });
+  if (f.size > MAX_FILE) return fill(D.errors.fileSize, { doc: label });
+  return "";
+}
+
+// Step 2 and 3 of booking: models with live stock for the trip (POST /api/availability), where the
+// visitor can add one vehicle or several (also of different models), then the visitor's details and
+// ID documents (POST /api/bookings), then the request codes. Nothing is paid on the website.
 // `live` is false for the loading shell, so it never fires a search of its own.
 export function RidesFlow({
   areas,
@@ -112,17 +134,17 @@ export function RidesFlow({
     remember(trip, f);
   };
 
-  // ---- live stock for the trip
-  const key = ok && trip.area ? JSON.stringify([trip.from, trip.to, trip.area, trip.delivery, trip.qty]) : "";
+  // ---- live stock for the trip (per model, so it doesn't change as vehicles are added)
+  const key = ok && trip.area ? JSON.stringify([trip.from, trip.to, trip.area, trip.delivery]) : "";
   const [lookup, setLookup] = useState<Lookup | null>(null);
   useEffect(() => {
     if (!live || !key) return;
-    const [from, to, areaId, delivery, quantity] = JSON.parse(key) as [string, string, string, Delivery, number];
+    const [from, to, areaId, delivery] = JSON.parse(key) as [string, string, string, Delivery];
     const ctrl = new AbortController();
     fetch("/api/availability", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ from, to, area: areaId, delivery, quantity }),
+      body: JSON.stringify({ from, to, area: areaId, delivery, quantity: 1 }),
       signal: ctrl.signal,
     })
       .then(async (res) => {
@@ -138,15 +160,18 @@ export function RidesFlow({
 
   const current = lookup && lookup.key === key ? lookup : null;
   const checking = !!key && !current;
-  const stockById = new Map((current?.data?.models ?? []).map((m) => [m.model_id, { free: m.free, enough: m.enough }]));
-  const list: AvailModel[] = models
-    .filter((m) => filter === "all" || m.type === filter)
-    .map((m) => ({ ...m, stock: current?.data ? (stockById.get(m.id) ?? { free: 0, enough: false }) : null }));
+  const stockById = new Map<string, Stock>(
+    (current?.data?.models ?? []).map((m) => [m.model_id, { free: m.free, max: m.max ?? (m.enough ? m.free : 0) }]),
+  );
+  const stockOf = (id: string): Stock | null => (current?.data ? (stockById.get(id) ?? { free: 0, max: 0 }) : null);
+  const list: AvailModel[] = models.filter((m) => filter === "all" || m.type === filter).map((m) => ({ ...m, stock: stockOf(m.id) }));
 
-  // ---- choosing a ride and sending the request
-  const [chosenId, setChosenId] = useState<string | null>(null);
-  const chosen = models.find((m) => m.id === chosenId) ?? null;
-  const chosenStock = chosen && current?.data ? (stockById.get(chosen.id) ?? { free: 0, enough: false }) : null;
+  // ---- the vehicles chosen: model id -> how many
+  const [basket, setBasket] = useState<Record<string, number>>({});
+  const chosen: Chosen[] = models.filter((m) => (basket[m.id] ?? 0) > 0).map((m) => ({ m, qty: basket[m.id], stock: stockOf(m.id) }));
+  const totalQty = chosen.reduce((n, l) => n + l.qty, 0);
+  const canAddMore = totalQty < MAX_TOTAL;
+
   // The visitor logs in with a one-time code before sending; the request goes to that number.
   const visitor = useVisitor(live);
   const customer = visitor.customer;
@@ -168,6 +193,8 @@ export function RidesFlow({
     licence: false,
     website: "",
   });
+  const [files, setFiles] = useState<Record<DocKind, File | null>>({ aadhaar: null, driving_licence: null });
+  const [fileKey, setFileKey] = useState(0); // remounts the file inputs after a request is sent
   const name = form.name ?? customer?.name ?? "";
   const whatsappVal = customer?.phone ?? form.whatsapp ?? "";
   const emailVal = customer?.email ?? form.email ?? "";
@@ -178,55 +205,77 @@ export function RidesFlow({
   const detailsRef = useRef<HTMLElement>(null);
   const listRef = useRef<HTMLElement>(null);
   const slipRef = useRef<HTMLDivElement>(null);
-  const scrollNext = useRef(false);
+  const scrollNext = useRef<"details" | "slip" | null>(null);
+  const [scrollTick, setScrollTick] = useState(0);
 
   useEffect(() => {
-    if (!scrollNext.current) return;
-    scrollNext.current = false;
+    const target = scrollNext.current === "slip" ? slipRef.current : scrollNext.current === "details" ? detailsRef.current : null;
+    scrollNext.current = null;
+    if (!target) return;
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    // After choosing a ride, show the details step; after sending, show the request code.
-    const target = done ? slipRef.current : detailsRef.current;
-    target?.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
-  }, [chosenId, done]);
+    target.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+  }, [scrollTick]);
+  const scrollTo = (where: "details" | "slip") => {
+    scrollNext.current = where;
+    setScrollTick((t) => t + 1);
+  };
 
-  const choose = (id: string) => {
-    setChosenId(id);
+  const setQty = (id: string, n: number) => {
+    setBasket((b) => {
+      const others = Object.entries(b).reduce((sum, [k, v]) => (k === id ? sum : sum + v), 0);
+      const next = Math.max(0, Math.min(n, 10, MAX_TOTAL - others));
+      const out = { ...b };
+      if (next > 0) out[id] = next;
+      else delete out[id];
+      return out;
+    });
     setDone(null);
     setFormError("");
-    scrollNext.current = true;
   };
   const backToList = () => {
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     listRef.current?.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
   };
 
+  const pickFile = (kind: DocKind, e: ChangeEvent<HTMLInputElement>) => {
+    const f = e.target.files?.[0] ?? null;
+    const problem = f ? fileProblem(f, D.docs[kind]) : "";
+    if (problem) e.target.value = "";
+    setFormError(problem);
+    setFiles((cur) => ({ ...cur, [kind]: problem ? null : f }));
+  };
+
   const delivery = trip.delivery === "delivery";
   const fee = delivery ? (area?.delivery_fee ?? 0) : 0;
-  const rental = chosen && ok ? chosen.price_per_day * days * trip.qty : 0;
+  const rental = ok ? chosen.reduce((n, l) => n + l.m.price_per_day * days * l.qty, 0) : 0;
+  const deposit = chosen.reduce((n, l) => n + l.m.deposit * l.qty, 0);
+  const types = new Set(chosen.map((l) => l.m.type));
+  const licenceKind = types.size > 1 ? D.licenceKinds.both : D.licenceKinds[chosen[0]?.m.type ?? "scooter"];
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     let err = "";
     const waDigits = whatsappVal.replace(/\D/g, "");
     const emailTrim = emailVal.trim();
-    if (!chosen) err = D.errors.choose;
+    if (!chosen.length) err = D.errors.choose;
     else if (!customer) err = D.errors.login;
     else if (!ok) err = tripError || D.errors.dates;
     else if (name.trim().length < 2) err = D.errors.name;
     else if (!customer.phone && (waDigits.length < 10 || waDigits.length > 15)) err = D.errors.whatsapp;
     else if (!customer.email && emailTrim && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailTrim)) err = D.errors.email;
     else if (delivery && form.address.trim().length < 5) err = D.errors.address;
+    else if (!files.aadhaar) err = D.errors.aadhaar;
+    else if (!files.driving_licence) err = D.errors.driving_licence;
     else if (!form.licence) err = D.errors.licence;
     setFormError(err);
-    if (err || !chosen || !customer) return;
+    if (err || !chosen.length || !customer || !files.aadhaar || !files.driving_licence) return;
     setSending(true);
     try {
-      const res = await fetch("/api/bookings", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          model: chosen.id,
-          quantity: trip.qty,
+      const body = new FormData();
+      body.append(
+        "payload",
+        JSON.stringify({
+          lines: chosen.map((l) => ({ model: l.m.id, quantity: l.qty })),
           from: trip.from,
           to: trip.to,
           delivery: trip.delivery,
@@ -238,26 +287,27 @@ export function RidesFlow({
           email: customer.email ? "" : emailTrim,
           website: form.website,
         }),
-      });
-      const body = await res.json().catch(() => ({}));
+      );
+      body.append("aadhaar", files.aadhaar);
+      body.append("driving_licence", files.driving_licence);
+      const res = await fetch("/api/bookings", { method: "POST", body });
+      const result = await res.json().catch(() => ({}));
       if (!res.ok) {
         // Logged out meanwhile (session ended): show the login box again, keeping the form.
         if (res.status === 401) visitor.setCustomer(null);
-        setFormError((body as { error?: string }).error || D.errors.network);
+        setFormError((result as { error?: string }).error || D.errors.network);
         return;
       }
-      if (customer) {
-        visitor.setCustomer({
-          ...customer,
-          name: name.trim(),
-          phone: customer.phone ?? (waDigits.length === 10 && /^[6-9]/.test(waDigits) ? `91${waDigits}` : waDigits || null),
-          email: customer.email ?? (emailTrim || null),
-        });
-      }
+      visitor.setCustomer({
+        ...customer,
+        name: name.trim(),
+        phone: customer.phone ?? (waDigits.length === 10 && /^[6-9]/.test(waDigits) ? `91${waDigits}` : waDigits || null),
+        email: customer.email ?? (emailTrim || null),
+      });
       store(STORE_KEY, { ...trip, type: filter === "all" ? "" : filter });
       setCopied("");
-      scrollNext.current = true;
-      setDone(body as BookingResult);
+      setDone(result as BookingResult);
+      scrollTo("slip");
     } catch {
       setFormError(D.errors.network);
     } finally {
@@ -276,7 +326,9 @@ export function RidesFlow({
 
   const startAgain = () => {
     setDone(null);
-    setChosenId(null);
+    setBasket({});
+    setFiles({ aadhaar: null, driving_licence: null });
+    setFileKey((k) => k + 1);
     setForm((f) => ({ ...f, address: "", notes: "", licence: false }));
     visitor.reload();
     backToList();
@@ -285,24 +337,23 @@ export function RidesFlow({
   // ---- the notice above the cards
   const kind = L.kinds[filter];
   const totalFree = list.reduce((a, m) => a + (m.stock?.free ?? 0), 0);
-  const anyEnough = list.some((m) => m.stock?.enough);
   let notice: { ok: boolean; title: string; text: string };
   if (tripError) notice = { ok: false, title: L.fixTrip, text: "" };
   else if (!ok || !key) notice = { ok: false, title: L.addDates, text: L.addDatesHint };
   else if (checking) notice = { ok: true, title: L.checking, text: "" };
   else if (current?.error === L.loadError) notice = { ok: false, title: L.loadError, text: "" };
   else if (current?.error) notice = { ok: false, title: L.fixTrip, text: "" };
-  else if (anyEnough)
+  else if (totalFree > 0)
     notice = {
       ok: true,
       title: fill(L.freeTitle, { n: `${totalFree} ${plural(totalFree, L.vehicleOne, L.vehicleMany)}`, when }),
       text: L.freeText,
     };
-  else if (totalFree > 0) notice = { ok: false, title: fill(L.fewTitle, { qty: trip.qty, when }), text: L.fewText };
   else notice = { ok: false, title: fill(L.noneTitle, { kind, when }), text: L.noneText };
 
-  const step2 = chosen ? "done" : "cur";
-  const step3 = done ? "done" : chosen ? "cur" : "";
+  const step2 = chosen.length ? "done" : "cur";
+  const step3 = done ? "done" : chosen.length ? "cur" : "";
+  const several = totalQty > 1;
 
   return (
     <>
@@ -364,16 +415,6 @@ export function RidesFlow({
                 ))}
               </select>
             </label>
-            <label>
-              {copy.trip.qty}
-              <select value={trip.qty} onChange={(e) => update({ qty: Number(e.target.value) })}>
-                {copy.trip.quantities.map((q) => (
-                  <option key={q.value} value={q.value}>
-                    {q.label}
-                  </option>
-                ))}
-              </select>
-            </label>
             <p className="err" role="alert">
               {tripError || (current?.error && current.error !== L.loadError ? current.error : "")}
             </p>
@@ -417,41 +458,70 @@ export function RidesFlow({
                 key={m.id}
                 m={m}
                 days={days}
-                qty={trip.qty}
-                selected={chosenId === m.id}
-                onChoose={() => choose(m.id)}
+                qty={basket[m.id] ?? 0}
+                canAddMore={canAddMore}
+                onSet={(n) => setQty(m.id, n)}
               />
             ))}
           </div>
           <p className="fine photo-note">{L.photoNote}</p>
+          {chosen.length > 0 && !done && (
+            <div className="tray" aria-live="polite">
+              <div>
+                <b>{fill(L.tray, { n: totalQty, vehicles: plural(totalQty, L.vehicleOne, L.vehicleMany) })}</b>
+                {ok && <span> · {inr(rental + fee)}</span>}
+                {!canAddMore && (
+                  <>
+                    <br />
+                    <span>{L.maxTotal}</span>
+                  </>
+                )}
+              </div>
+              <button type="button" className="btn" onClick={() => scrollTo("details")}>
+                {L.trayContinue}
+              </button>
+            </div>
+          )}
         </div>
       </section>
 
-      {chosen && (
+      {chosen.length > 0 && (
         <section className="band det" ref={detailsRef} aria-label={D.title}>
           <div className="wrap dgrid">
             <div className="pick">
-              {chosen.image && <img src={img(chosen.image)} alt={chosen.name} />}
               <div className="bd">
-                <div className="lab">{D.yourRide}</div>
-                <h3>{chosen.name}</h3>
-                <p className="spec">
-                  {chosen.spec}
-                  {chosen.model_year ? ` · ${chosen.model_year}` : ""} · {L.condition.toLowerCase()}{" "}
-                  {CONDITION_LABEL[chosen.condition].toLowerCase()}
-                </p>
+                <div className="lab">{chosen.length > 1 || several ? D.yourRides : D.yourRide}</div>
+                <ul className="basket">
+                  {chosen.map(({ m, qty, stock }) => (
+                    <li key={m.id}>
+                      {m.image ? <img src={img(m.image)} alt="" /> : <span />}
+                      <div>
+                        <h3>{m.name}</h3>
+                        <p className="spec">
+                          {m.spec} · {CONDITION_LABEL[m.condition].toLowerCase()} ·{" "}
+                          {fill(D.lines.perDay, { price: inr(m.price_per_day) })}
+                        </p>
+                      </div>
+                      <div className="side">
+                        {done ? (
+                          <b>× {qty}</b>
+                        ) : (
+                          <QtyStepper name={m.name} qty={qty} canAddMore={canAddMore} onSet={(n) => setQty(m.id, n)} small />
+                        )}
+                        {ok && <b>{inr(m.price_per_day * days * qty)}</b>}
+                      </div>
+                      {stock && qty > stock.max && <p className="over">{fill(L.overStock, { n: stock.max })}</p>}
+                    </li>
+                  ))}
+                </ul>
                 <div className="lines">
-                  <div>
-                    <span>{D.lines.price}</span>
-                    <b>{inr(chosen.price_per_day)}</b>
-                  </div>
                   <div>
                     <span>{D.lines.days}</span>
                     <b>{ok ? `${days} (${when})` : D.lines.addDates}</b>
                   </div>
                   <div>
                     <span>{D.lines.vehicles}</span>
-                    <b>{trip.qty}</b>
+                    <b>{totalQty}</b>
                   </div>
                   <div>
                     <span>{D.lines.delivery}</span>
@@ -475,17 +545,12 @@ export function RidesFlow({
                   </div>
                   <div>
                     <span>{D.lines.deposit}</span>
-                    <b>{inr(chosen.deposit * trip.qty)}</b>
+                    <b>{inr(deposit)}</b>
                   </div>
                 </div>
                 <p className="fine" style={{ marginTop: 10 }}>
                   {D.depositNote}
                 </p>
-                {chosenStock && !chosenStock.enough && (
-                  <p className="fine" style={{ marginTop: 12 }}>
-                    {D.outOfStockNote}
-                  </p>
-                )}
                 {!done && (
                   <button type="button" className="btn ghost" style={{ marginTop: 14 }} onClick={backToList}>
                     {D.chooseAnother}
@@ -597,13 +662,37 @@ export function RidesFlow({
                         onChange={(e) => setForm({ ...form, notes: e.target.value })}
                       />
                     </details>
+                    <fieldset className="docs full" style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
+                      <legend className="lab">{D.docs.title}</legend>
+                      <p className="fine">{D.docs.intro}</p>
+                      {DOC_KINDS.map((k) => {
+                        const f = files[k];
+                        return (
+                          <div key={k} className={`file${f ? " has" : ""}`}>
+                            <label>
+                              {D.docs[k]}
+                              <input
+                                key={`${k}-${fileKey}`}
+                                type="file"
+                                accept="application/pdf,image/*"
+                                aria-describedby={`${uid}-${k}`}
+                                onChange={(e) => pickFile(k, e)}
+                              />
+                            </label>
+                            <span className={f ? "picked" : "fine"} id={`${uid}-${k}`}>
+                              {f ? fill(D.docs.picked, { name: f.name }) : D.docs.hint}
+                            </span>
+                          </div>
+                        );
+                      })}
+                    </fieldset>
                     <label className="cb full">
                       <input
                         type="checkbox"
                         checked={form.licence}
                         onChange={(e) => setForm({ ...form, licence: e.target.checked })}
                       />
-                      <span>{fill(D.licence, { kind: D.licenceKinds[chosen.type] })}</span>
+                      <span>{fill(D.licence, { these: several ? D.licenceThese : D.licenceThis, kind: licenceKind })}</span>
                     </label>
                     <div className="hp" aria-hidden="true">
                       <label>
@@ -639,28 +728,56 @@ export function RidesFlow({
   );
 }
 
+// How many of one model: − n +. Going below 1 takes the model out of the request.
+function QtyStepper({
+  name,
+  qty,
+  canAddMore,
+  onSet,
+  small,
+}: {
+  name: string;
+  qty: number;
+  canAddMore: boolean;
+  onSet: (n: number) => void;
+  small?: boolean;
+}) {
+  return (
+    <div className={`qty${small ? " sm" : ""}`} role="group" aria-label={fill(L.howMany, { name })}>
+      <button type="button" aria-label={fill(L.fewer, { name })} onClick={() => onSet(qty - 1)}>
+        −
+      </button>
+      <output aria-live="polite">{qty}</output>
+      <button type="button" aria-label={fill(L.more, { name })} disabled={!canAddMore || qty >= 10} onClick={() => onSet(qty + 1)}>
+        +
+      </button>
+    </div>
+  );
+}
+
 function ModelCard({
   m,
   days,
   qty,
-  selected,
-  onChoose,
+  canAddMore,
+  onSet,
 }: {
   m: AvailModel;
   days: number;
   qty: number;
-  selected: boolean;
-  onChoose: () => void;
+  canAddMore: boolean;
+  onSet: (n: number) => void;
 }) {
   const s = m.stock;
   const out = !!s && s.free === 0;
-  const short = !!s && !s.enough;
+  const short = !!s && s.max < Math.max(qty, 1);
   let badge = "";
   if (s) {
     if (s.free === 0) badge = L.outOfStock;
-    else if (s.enough) badge = s.free <= 5 ? fill(L.left, { n: s.free }) : L.available;
-    else badge = fill(L.onlyFree, { n: s.free });
+    else if (!short) badge = s.free <= 5 ? fill(L.left, { n: s.free }) : L.available;
+    else badge = fill(L.onlyFree, { n: s.max });
   }
+  const selected = qty > 0;
   return (
     <article className={`car${out ? " oos" : ""}${selected ? " sel" : ""}`}>
       <figure>
@@ -692,7 +809,7 @@ function ModelCard({
           <div className="tot">
             {days ? (
               <>
-                <strong>{inr(m.price_per_day * days * qty)}</strong>
+                <strong>{inr(m.price_per_day * days * Math.max(qty, 1))}</strong>
                 {fill(L.forDays, { n: days, days: plural(days, L.dayOne, L.dayMany) })}
                 {qty > 1 ? ` × ${qty}` : ""}
               </>
@@ -701,9 +818,14 @@ function ModelCard({
             )}
           </div>
         </div>
-        <button type="button" className={`btn${short && !selected ? " ghost" : ""}`} onClick={onChoose}>
-          {selected ? L.chosen : short ? L.requestThis : L.choose}
-        </button>
+        {selected ? (
+          <QtyStepper name={m.name} qty={qty} canAddMore={canAddMore} onSet={onSet} />
+        ) : (
+          <button type="button" className={`btn${short ? " ghost" : ""}`} disabled={!canAddMore} onClick={() => onSet(1)}>
+            {short ? L.requestThis : L.choose}
+          </button>
+        )}
+        {selected && s && qty > s.max && <p className="over">{fill(L.overStock, { n: s.max })}</p>}
       </div>
     </article>
   );
@@ -721,13 +843,30 @@ function Done({
   onAgain: () => void;
 }) {
   const waitlisted = result.status === "waitlisted";
+  const lines = result.lines ?? [];
   return (
     <div className="done" role="status">
       <h2>{DONE.title}</h2>
-      <div>
-        <div className="lab">{DONE.codeLabel}</div>
-        <span className="code">{result.code}</span>
-      </div>
+      {lines.length > 1 ? (
+        <div>
+          <div className="lab">{DONE.codesLabel}</div>
+          <ul className="codes">
+            {lines.map((l) => (
+              <li key={l.code}>
+                <span>
+                  <b>{l.code}</b> · {l.quantity} × {l.model}
+                </span>
+                <span className="fine">{l.status === "waitlisted" ? DONE.lineWaitlisted : DONE.lineRequested}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : (
+        <div>
+          <div className="lab">{DONE.codeLabel}</div>
+          <span className="code">{result.code}</span>
+        </div>
+      )}
       <p className={`status${waitlisted ? " wait" : ""}`}>{waitlisted ? DONE.waitlisted : DONE.requested}</p>
       <p>
         <b>{DONE.confirmLine}</b>
@@ -743,6 +882,7 @@ function Done({
           ))}
         </ol>
       </div>
+      <p className="fine">{DONE.docsNote}</p>
       {result.whatsappUrl ? (
         <>
           <div className="row">

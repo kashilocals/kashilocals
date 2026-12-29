@@ -7,6 +7,7 @@ import {
   bookingReceivedEmailTemplate,
   bookingStatusEmailTemplate,
 } from "./email-templates";
+import { DOCUMENT_LABEL, documentsVerified, requestDocuments, saveDocument, type UploadedDocument } from "./documents";
 import { bookingHistory, logEvent, VISITOR, type Actor } from "./events";
 import { ApiError, bad, conflict, notFound } from "./http";
 import { adminNotifyEmail, appBaseUrl, sendMailSafe } from "./mail";
@@ -48,6 +49,10 @@ export type BookingRow = {
   offer_expires_at: string | null;
   vehicles: string[];
   overdue: boolean;
+  request_id: number | null;
+  documents_required: boolean;
+  documents_verified: number;
+  documents_rejected: number;
 };
 
 const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
@@ -56,10 +61,14 @@ const dmy = (d: string) =>
 
 // ---------------------------------------------------------------- new requests from the website
 
-export async function createBooking(input: {
+type Model = { id: string; name: string; price_per_day: number; deposit: number };
+
+// A visitor's request from the website: one or more models (each with how many), one trip, and
+// their Aadhaar card and driving licence. Every model becomes its own booking line, so each line is
+// offered, accepted and paid out as before, and different partners can take different lines.
+export async function createRequest(input: {
   visitorId?: number;
-  model: string;
-  quantity: number;
+  lines: { model: string; quantity: number }[];
   from: string;
   to: string;
   delivery: "delivery" | "pickup";
@@ -69,16 +78,18 @@ export async function createBooking(input: {
   name: string;
   whatsapp: string;
   email?: string;
+  documents: { aadhaar: UploadedDocument; driving_licence: UploadedDocument };
 }) {
   checkTripDates(input.from, input.to);
   const created = await tx(async (c) => {
     await c.query("select release_expired_holds()");
-    const model = await one<{ id: string; name: string; price_per_day: number; deposit: number }>(
-      "select id, name, price_per_day, deposit from vehicle_models where id = $1 and is_active",
-      [input.model],
+    const models = await q<Model>(
+      "select id, name, price_per_day, deposit from vehicle_models where id = any($1::text[]) and is_active",
+      [input.lines.map((l) => l.model)],
       c,
     );
-    if (!model) throw bad("Choose a scooter or motorcycle from the list.");
+    const modelById = new Map(models.map((m) => [m.id, m]));
+    if (input.lines.some((l) => !modelById.has(l.model))) throw bad("Choose your scooters or motorcycles from the list.");
     const area = await one<{ id: string; name: string; delivery_fee: number }>(
       "select id, name, delivery_fee from areas where id = $1 and is_active",
       [input.area],
@@ -126,62 +137,99 @@ export async function createBooking(input: {
       );
     }
 
-    // Requests for something nobody has free still come in: the team waitlists them and tells
-    // the visitor on WhatsApp, and the request still counts as demand.
-    const stock = await one<{ max_from_one_partner: number }>(
-      "select max_from_one_partner from model_availability($1, $2, $3, $4) where model_id = $5",
-      [input.from, input.to, input.area, input.delivery, input.model],
-      c,
-    );
-    const status: "requested" | "waitlisted" = (stock?.max_from_one_partner ?? 0) >= input.quantity ? "requested" : "waitlisted";
+    // The documents belong to the whole request: one Aadhaar and one licence, whatever the lines.
+    const request = await one<{ id: number }>("insert into requests (customer_id) values ($1) returning id", [customer!.id], c);
+    await saveDocument(c, request!.id, "aadhaar", input.documents.aadhaar);
+    await saveDocument(c, request!.id, "driving_licence", input.documents.driving_licence);
+
+    // The visitor pays one delivery fee for the trip: it goes on the first line.
     const deliveryFee = input.delivery === "delivery" ? area.delivery_fee : 0;
-    const b = await one<{ id: number; code: string; rental_amount: number; total_amount: number; days: number }>(
-      `insert into bookings (customer_id, model_id, quantity, pickup_date, return_date, delivery, area_id, address,
-         notes, status, price_per_day, delivery_fee, deposit_amount, source)
-       values ($1, $2, $3, $4, $5, $6, $7, nullif($8, ''), nullif($9, ''), $10, $11, $12, $13, 'website')
-       returning id, code, rental_amount, total_amount, days`,
-      [
-        customer!.id,
-        model.id,
-        input.quantity,
-        input.from,
-        input.to,
-        input.delivery,
-        area.id,
-        input.delivery === "delivery" ? input.address : "",
-        input.notes,
-        status,
-        model.price_per_day,
-        deliveryFee,
-        model.deposit * input.quantity,
-      ],
-      c,
-    );
-    await logEvent(c, VISITOR, "booking", b!.id, "requested", { source: "website", in_stock: status === "requested" });
-    return { ...b!, status, model, area, deliveryFee, customer: customer! };
+    const lines: {
+      id: number;
+      code: string;
+      rental_amount: number;
+      total_amount: number;
+      days: number;
+      status: "requested" | "waitlisted";
+      model: Model;
+      quantity: number;
+      deposit: number;
+    }[] = [];
+    for (const [i, line] of input.lines.entries()) {
+      const model = modelById.get(line.model)!;
+      // Requests for something nobody has free still come in: the team waitlists them and tells
+      // the visitor on WhatsApp, and the request still counts as demand.
+      const stock = await one<{ max_from_one_partner: number }>(
+        "select max_from_one_partner from model_availability($1, $2, $3, $4) where model_id = $5",
+        [input.from, input.to, input.area, input.delivery, model.id],
+        c,
+      );
+      const status: "requested" | "waitlisted" = (stock?.max_from_one_partner ?? 0) >= line.quantity ? "requested" : "waitlisted";
+      const deposit = model.deposit * line.quantity;
+      const b = await one<{ id: number; code: string; rental_amount: number; total_amount: number; days: number }>(
+        `insert into bookings (customer_id, model_id, quantity, pickup_date, return_date, delivery, area_id, address,
+           notes, status, price_per_day, delivery_fee, deposit_amount, source, request_id, documents_required)
+         values ($1, $2, $3, $4, $5, $6, $7, nullif($8, ''), nullif($9, ''), $10, $11, $12, $13, 'website', $14, true)
+         returning id, code, rental_amount, total_amount, days`,
+        [
+          customer!.id,
+          model.id,
+          line.quantity,
+          input.from,
+          input.to,
+          input.delivery,
+          area.id,
+          input.delivery === "delivery" ? input.address : "",
+          input.notes,
+          status,
+          model.price_per_day,
+          i === 0 ? deliveryFee : 0,
+          deposit,
+          request!.id,
+        ],
+        c,
+      );
+      await logEvent(c, VISITOR, "booking", b!.id, "requested", {
+        source: "website",
+        in_stock: status === "requested",
+        ...(input.lines.length > 1 ? { lines: input.lines.length } : {}),
+      });
+      lines.push({ ...b!, status, model, quantity: line.quantity, deposit });
+    }
+    return { lines, area, deliveryFee, customer: customer! };
   });
 
-  if (created.status === "requested") await autoOffer([created.id]);
+  const requested = created.lines.filter((l) => l.status === "requested").map((l) => l.id);
+  if (requested.length) await autoOffer(requested);
+
+  const codes = created.lines.map((l) => l.code).join(", ");
+  const status: "requested" | "waitlisted" = created.lines.some((l) => l.status === "waitlisted") ? "waitlisted" : "requested";
+  const rideLabel = created.lines.map((l) => `${l.quantity} × ${l.model.name}`).join(", ");
+  const rental = created.lines.reduce((n, l) => n + l.rental_amount, 0);
+  const total = created.lines.reduce((n, l) => n + l.total_amount, 0);
+  const deposit = created.lines.reduce((n, l) => n + l.deposit, 0);
+  const days = created.lines[0].days;
 
   // Send booking request email(s) via Gmail SMTP (best-effort so mail issues never break bookings).
   const base = appBaseUrl();
   const emailData = {
-    code: created.code,
+    code: codes,
     customerName: input.name,
-    modelName: created.model.name,
-    quantity: input.quantity,
+    modelName: created.lines[0].model.name,
+    quantity: created.lines.reduce((n, l) => n + l.quantity, 0),
+    rideLabel,
     pickupDate: input.from,
     returnDate: input.to,
-    days: created.days,
+    days,
     delivery: input.delivery,
     areaName: created.area.name,
     address: input.delivery === "delivery" ? input.address : null,
     notes: input.notes || null,
-    rentalAmount: created.rental_amount,
+    rentalAmount: rental,
     deliveryFee: created.deliveryFee,
-    totalAmount: created.total_amount,
-    depositAmount: created.model.deposit * input.quantity,
-    status: created.status,
+    totalAmount: total,
+    depositAmount: deposit,
+    status,
     accountUrl: `${base}/account`,
   };
   if (created.customer.email) {
@@ -200,21 +248,32 @@ export async function createBooking(input: {
   }
 
   const settings = await getSettings();
+  const several = created.lines.length > 1 || created.lines[0].quantity > 1;
   const message = [
-    `Hello Kashi Local, I'd like to book (request ${created.code}):`,
-    `${input.quantity} × ${created.model.name}`,
-    `${dmy(input.from)} to ${dmy(input.to)} (${created.days} day${created.days > 1 ? "s" : ""})`,
-    input.delivery === "delivery" ? `Bring it to: ${input.address}, ${created.area.name}` : `I'll collect it, staying near ${created.area.name}`,
+    `Hello Kashi Local, I'd like to book (request ${codes}):`,
+    ...created.lines.map((l) => `${l.quantity} × ${l.model.name}`),
+    `${dmy(input.from)} to ${dmy(input.to)} (${days} day${days > 1 ? "s" : ""})`,
+    input.delivery === "delivery"
+      ? `Bring ${several ? "them" : "it"} to: ${input.address}, ${created.area.name}`
+      : `I'll collect ${several ? "them" : "it"}, staying near ${created.area.name}`,
     `Name: ${input.name}`,
+    `My Aadhaar card and driving licence are uploaded with the request.`,
     input.notes ? `Note: ${input.notes}` : "",
   ]
     .filter(Boolean)
     .join("\n");
   return {
-    code: created.code,
-    status: created.status,
-    total: created.total_amount,
-    days: created.days,
+    code: codes,
+    status,
+    lines: created.lines.map((l) => ({
+      code: l.code,
+      status: l.status,
+      model: l.model.name,
+      quantity: l.quantity,
+      total: l.total_amount,
+    })),
+    total,
+    days,
     emailSent: Boolean(created.customer.email),
     whatsappUrl: settings.contact.whatsapp ? `https://wa.me/${settings.contact.whatsapp}?text=${encodeURIComponent(message)}` : null,
     message,
@@ -249,12 +308,24 @@ export async function bookingDetail(id: number) {
   const history = await bookingHistory(id);
   const payments = await q("select kind, amount, method, reference, received_at from payments where booking_id = $1 order by received_at", [id]);
   const settlement = await one("select id, partner_share, commission, status, paid_on, reference from partner_settlements where booking_id = $1", [id]);
+  const documents = await requestDocuments(booking.request_id);
+  // The other vehicles the visitor asked for in the same request (each is its own booking).
+  const siblings = booking.request_id
+    ? await q<{ id: number; code: string; status: string; quantity: number; model_name: string }>(
+        `select k.id, k.code, k.status, k.quantity, m.name as model_name
+           from bookings k join vehicle_models m on m.id = k.model_id
+          where k.request_id = $1 and k.id <> $2 order by k.id`,
+        [booking.request_id, id],
+      )
+    : [];
   return {
     booking,
     candidates,
     history,
     payments,
     settlement,
+    documents,
+    siblings,
     confirmationUrl: ["accepted", "confirmed"].includes(booking.status) ? confirmationLink(booking) : null,
   };
 }
@@ -300,8 +371,16 @@ export async function moveBooking(
   opts: { reason?: string; paid?: boolean; method?: string; reference?: string } = {},
 ) {
   const out = await tx(async (c: PoolClient) => {
-    const b = await one<{ status: string; partner_id: number | null; rental_amount: number; days: number; total_amount: number }>(
-      "select status, partner_id, rental_amount, days, total_amount from bookings where id = $1 for update",
+    const b = await one<{
+      status: string;
+      partner_id: number | null;
+      rental_amount: number;
+      days: number;
+      total_amount: number;
+      request_id: number | null;
+      documents_required: boolean;
+    }>(
+      "select status, partner_id, rental_amount, days, total_amount, request_id, documents_required from bookings where id = $1 for update",
       [id],
       c,
     );
@@ -309,6 +388,10 @@ export async function moveBooking(
     if (actor.partnerId && b.partner_id !== actor.partnerId) throw notFound("Booking not found");
     if (!FROM[step].includes(b.status)) {
       throw conflict(`This booking is ${b.status.replace("_", " ")}, so it can't be marked ${TO[step].replace("_", " ")}.`);
+    }
+    // The visitor's ID is checked before the ride is promised to them.
+    if (step === "confirm" && b.documents_required && !(await documentsVerified(b.request_id, c))) {
+      throw conflict(`Verify the visitor's ${DOCUMENT_LABEL.aadhaar} and ${DOCUMENT_LABEL.driving_licence.toLowerCase()} before confirming.`);
     }
 
     const stamp = { confirm: "confirmed_at", handover: "handed_over_at", return: "returned_at", cancel: "cancelled_at" } as Record<string, string>;
