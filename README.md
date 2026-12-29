@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Kashi Local
 
 The Kashi Local website, admin dashboard and partner app in one Next.js project, backed by PostgreSQL on this laptop. Sample data is loaded from JSON files in `db/seed`.
@@ -229,3 +230,21 @@ public/img         website photos
 ```
 
 Built with Next.js 16 (App Router), React 19, TypeScript, PostgreSQL 18 (`pg`), and zod for input checks.
+=======
+## Hi there 👋
+
+<!--
+**kashilocals/kashilocals** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
+
+Here are some ideas to get you started:
+
+- 🔭 I’m currently working on ...
+- 🌱 I’m currently learning ...
+- 👯 I’m looking to collaborate on ...
+- 🤔 I’m looking for help with ...
+- 💬 Ask me about ...
+- 📫 How to reach me: ...
+- 😄 Pronouns: ...
+- ⚡ Fun fact: ...
+-->
+>>>>>>> origin/main
