@@ -58,14 +58,12 @@ export function handle<C>(fn: Handler<C>): Handler<C> {
         return Response.json({ error: "That vehicle is already taken for some of those days." }, { status: 409 });
       }
       // Missing table, column or type: the code is newer than the database (a migration hasn't run).
+      // Say so in the server log only; visitors get the usual message.
       if (code === "42P01" || code === "42703" || code === "42704") {
         console.error("Database is missing a migration. Run: npm run db:migrate", err);
-        return Response.json(
-          { error: "The database needs updating before this works. Run npm run db:migrate (or restart with npm run start:prod)." },
-          { status: 503 },
-        );
+      } else {
+        console.error(err);
       }
-      console.error(err);
       return Response.json({ error: "Something went wrong on our side." }, { status: 500 });
     }
   };
