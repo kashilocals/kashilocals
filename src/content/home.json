@@ -1,0 +1,140 @@
+{
+  "hero": {
+    "badge": "Opening soon in Varanasi",
+    "title": "Explore Kashi. Your way.",
+    "text": "Rent a scooter or motorcycle, brought to where you're staying or ready to collect, with a local on WhatsApp from booking to drop-off.",
+    "dotsLabel": "Choose a photo",
+    "slideMs": 6500
+  },
+  "slides": [
+    { "image": "hero-dawn", "title": "Dawn on the Ganga", "position": "62% 60%" },
+    { "image": "hero-fire", "title": "Evening aarti" },
+    { "image": "hero-river", "title": "Ghats from Assi to Namo" }
+  ],
+  "booking": {
+    "formLabel": "Check availability",
+    "vehicleLabel": "Vehicle",
+    "vehicles": [
+      { "value": "scooter", "label": "Scooter · gearless" },
+      { "value": "motorcycle", "label": "Motorcycle · geared" }
+    ],
+    "fromLabel": "Pick-up date",
+    "toLabel": "Return date",
+    "deliveryLabel": "How do you want it?",
+    "deliveries": [
+      { "value": "delivery", "label": "Bring it to me" },
+      { "value": "pickup", "label": "I'll collect it" }
+    ],
+    "areaLabel": "Staying near",
+    "areaLoading": "Loading areas…",
+    "qtyLabel": "Vehicles",
+    "quantities": [
+      { "value": 1, "label": "1" },
+      { "value": 2, "label": "2" },
+      { "value": 3, "label": "3" },
+      { "value": 4, "label": "4 or more" }
+    ],
+    "submit": "Check availability",
+    "errorDates": "Please choose your pick-up and return dates.",
+    "errorOrder": "The return date is before the pick-up date.",
+    "errorPast": "The pick-up date is in the past.",
+    "errorArea": "Please choose where you're staying.",
+    "trust": "Free to ask, nothing to pay online. We confirm on WhatsApp."
+  },
+  "steps": {
+    "title": "Booked in three steps",
+    "lede": "No calling rental shops one by one. Tell us once, and we sort it out on WhatsApp.",
+    "items": [
+      { "icon": "calendar", "title": "Check availability", "text": "Your dates and where you're staying." },
+      { "icon": "scooter", "title": "Choose your ride", "text": "Scooter or motorcycle, by model and condition." },
+      { "icon": "chat", "title": "Ride Kashi", "text": "We confirm on WhatsApp, then bring it to you or have it ready to collect." }
+    ]
+  },
+  "help": {
+    "title": "Local help on WhatsApp",
+    "text": "One number for bookings and changes, breakdowns and punctures, and \"where should we eat?\", answered by people who live here.",
+    "noteWithoutNumber": "Our WhatsApp number comes with your booking confirmation.",
+    "noteWithNumber": "Or book a ride above and we will reply there.",
+    "bookButton": "Book a ride",
+    "chatButton": "Chat on WhatsApp"
+  },
+  "explore": {
+    "title": "More of Kashi",
+    "lede": "Aarti, temples, food and day trips, in short guides made for two wheels.",
+    "moreLabel": "All guides",
+    "moreHref": "/explore",
+    "openGuide": "Open the guide",
+    "close": "Close",
+    "tiles": [
+      {
+        "image": "x-aarti",
+        "title": "Aarti and the river",
+        "subtitle": "Dawn and dusk on the ghats",
+        "href": "/explore#experiences",
+        "note": "Timings are approximate; check locally.",
+        "items": [
+          { "name": "Evening Ganga Aarti", "text": "Fire, bells and chants at Dashashwamedh. Watch from the steps or a boat.", "meta": "Around sunset · Free; boat seats extra" },
+          { "name": "Subah-e-Banaras", "text": "Dawn aarti, chanting, classical music and yoga on the Assi Ghat stage, every morning.", "meta": "Before sunrise · Free" },
+          { "name": "Sunrise boat ride", "text": "Row from Assi or Dashashwamedh as the ghats light up. The best hour in Varanasi.", "meta": "From about 5:30 am · Shared ₹80–150 a seat; private ₹400–700 an hour" }
+        ]
+      },
+      {
+        "image": "hero-temples",
+        "title": "Temples",
+        "subtitle": "Where to go, and when",
+        "href": "/explore#temples",
+        "note": "Timings are approximate; check locally.",
+        "items": [
+          { "name": "Shri Kashi Vishwanath", "text": "Jyotirlinga of Shiva and the heart of the city, reached through the wide Vishwanath Dham corridor from the river.", "meta": "About 3 am to 11 pm; Mangala Aarti 3 to 4 am (ticketed)" },
+          { "name": "Kaal Bhairav", "text": "The fierce guardian, the \"kotwal\" of Kashi. Tradition says you visit him to ask permission to stay.", "meta": "About 5 am to 1:30 pm, 4:30 to 9:30 pm" },
+          { "name": "Sankat Mochan", "text": "Hanuman temple founded by Tulsidas, in a shaded grove. Known for besan laddoos and its April music festival.", "meta": "About 5 am to 10 pm" },
+          { "name": "New Vishwanath (BHU)", "text": "Tall white temple inside the BHU campus, open to all; a calm alternative to the old-city crowds.", "meta": "About 4 am to noon, 1 to 9 pm" }
+        ]
+      },
+      {
+        "image": "hero-chai",
+        "title": "Food",
+        "subtitle": "What to eat, and when",
+        "href": "/explore#food",
+        "note": "Some dishes are made only in their season.",
+        "items": [
+          { "name": "Kachori-sabzi and jalebi", "text": "Classic breakfast; Ram Bhandar in Thatheri Bazar and stalls around Chowk.", "meta": "Mornings" },
+          { "name": "Malaiyyo", "text": "Saffron milk foam set by the winter dew, in clay cups around Chowk.", "meta": "Winter only" },
+          { "name": "Tamatar chaat", "text": "Spiced tomato mash in a kulhad; Kashi Chaat Bhandar at Godowlia.", "meta": "Evenings" },
+          { "name": "Lassi", "text": "Thick and malai-topped; Blue Lassi near Manikarnika, and Pahalwan Lassi at Lanka.", "meta": "All day" }
+        ]
+      },
+      {
+        "image": "hero-trips",
+        "title": "Day trips",
+        "subtitle": "Sarnath, forts and waterfalls on two wheels",
+        "href": "/explore#trips",
+        "note": "Distances and times are one way, by road.",
+        "items": [
+          { "name": "Sarnath", "text": "First sermon site, stupas, museum.", "meta": "12 km · 30–40 min · Scooter" },
+          { "name": "Ramnagar Fort", "text": "Royal fort and museum across the river.", "meta": "14 km · 35–45 min · Scooter" },
+          { "name": "Chunar Fort", "text": "Clifftop fort on a Ganga bend.", "meta": "40 km · 1 hr 15 min · Motorcycle" },
+          { "name": "Lakhaniya Dari falls", "text": "Tall forest waterfall near Ahraura.", "meta": "52 km · 1.5–2 hrs · Motorcycle" }
+        ]
+      }
+    ]
+  },
+  "follow": {
+    "title": "Follow Kashi on two wheels",
+    "lede": "Rides, ghats, food stops and day trips. Our Instagram, Facebook and email are on their way.",
+    "mosaic": ["k-lane-kashi", "k-malaiyyo", "k-lane-shiva", "k-sunset", "k-falls", "k-stupa"]
+  },
+  "faq": {
+    "title": "Good to know",
+    "lede": "Anything else, ask us on WhatsApp once you've sent a request.",
+    "items": [
+      { "q": "Can I book and pay here?", "a": "Requests are free and non-binding. We confirm the vehicle, price and delivery time on WhatsApp; nothing is paid on this website." },
+      { "q": "What does it cost?", "a": "Scooters start at ₹399 a day and motorcycles at ₹599. Each vehicle’s price depends on its model and condition, and you see it before you choose. A day is 24 hours from pick-up." },
+      { "q": "What documents do I need?", "a": "A driving licence for the vehicle type (gearless or geared) and a photo ID. Foreign visitors should carry their passport, visa, home licence and an International Driving Permit." },
+      { "q": "Can it be brought to my hotel or homestay?", "a": "Choose \"Bring it to me\" and add your address when you send your details. We confirm the time, and any delivery charge, on WhatsApp." },
+      { "q": "Do I get the exact vehicle in the photo?", "a": "You choose the model. The colour may differ from the photo." },
+      { "q": "What if it breaks down?", "a": "Message us on WhatsApp with your location and we’ll help you sort it out." }
+    ]
+  },
+  "phoneBar": "Book a ride"
+}

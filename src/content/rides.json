@@ -1,0 +1,191 @@
+{
+  "metaTitle": "Choose your ride",
+  "metaDescription": "Choose your scooter or motorcycle in Varanasi: prices from ₹399 a day by model and condition, delivered to where you're staying or ready to collect.",
+  "steps": [
+    "Check availability",
+    "Choose your ride",
+    "Your details"
+  ],
+  "stepsLabel": "Booking steps",
+  "title": "Choose your ride",
+  "lede": "Prices are per day, set by each vehicle's model and condition. Change your trip here and the totals update.",
+  "trip": {
+    "label": "Your trip",
+    "from": "Pick-up date",
+    "to": "Return date",
+    "delivery": "How do you want it?",
+    "deliveries": [
+      {
+        "value": "delivery",
+        "label": "Bring it to me"
+      },
+      {
+        "value": "pickup",
+        "label": "I'll collect it"
+      }
+    ],
+    "area": "Staying near",
+    "qty": "Vehicles",
+    "quantities": [
+      {
+        "value": 1,
+        "label": "1"
+      },
+      {
+        "value": 2,
+        "label": "2"
+      },
+      {
+        "value": 3,
+        "label": "3"
+      },
+      {
+        "value": 4,
+        "label": "4 or more"
+      }
+    ],
+    "errorOrder": "The return date is before the pick-up date.",
+    "errorPast": "The pick-up date is in the past."
+  },
+  "list": {
+    "heading": "Scooters and motorcycles",
+    "filterLabel": "Show",
+    "filters": [
+      {
+        "value": "all",
+        "label": "All"
+      },
+      {
+        "value": "scooter",
+        "label": "Scooters"
+      },
+      {
+        "value": "motorcycle",
+        "label": "Motorcycles"
+      }
+    ],
+    "addDates": "Add your pick-up and return dates to see what's free.",
+    "addDatesHint": "Prices are shown below; the totals appear once your dates are in.",
+    "checking": "Checking what's free for your dates…",
+    "freeTitle": "{n} free for {when}.",
+    "freeText": "Choose one and add your details; we confirm on WhatsApp.",
+    "noneTitle": "All our {kind} are booked for {when} right now.",
+    "noneText": "Choose the one you'd like and send a request: we'll WhatsApp you as soon as one is free.",
+    "fewTitle": "Not enough of one model free for {qty} vehicles, {when}.",
+    "fewText": "Choose the one you'd like and send a request: we'll WhatsApp you with what we can arrange.",
+    "loadError": "We couldn't check availability just now. You can still choose a ride and send a request.",
+    "photoNote": "Photos show the model; the vehicle you get may differ in colour. Every vehicle is checked before handover and comes with two helmets.",
+    "perDay": "a day",
+    "addDatesForTotal": "Add dates for the total",
+    "modelYear": "Model year",
+    "condition": "Condition",
+    "scooter": "Scooter",
+    "motorcycle": "Motorcycle",
+    "choose": "Choose",
+    "chosen": "Chosen ✓",
+    "requestThis": "Request this one",
+    "outOfStock": "Out of stock",
+    "available": "Available",
+    "left": "{n} left",
+    "onlyFree": "Only {n} free",
+    "kinds": {
+      "all": "scooters and motorcycles",
+      "scooter": "scooters",
+      "motorcycle": "motorcycles"
+    },
+    "vehicleOne": "vehicle",
+    "vehicleMany": "vehicles",
+    "forDays": "for {n} {days}",
+    "dayOne": "day",
+    "dayMany": "days",
+    "modelOne": "model",
+    "modelMany": "models",
+    "fixTrip": "Change your trip above to see what's free."
+  },
+  "details": {
+    "title": "Your details",
+    "yourRide": "Your ride",
+    "lines": {
+      "price": "Price a day",
+      "days": "Days",
+      "vehicles": "Vehicles",
+      "delivery": "Delivery",
+      "deliveryFee": "Delivery fee",
+      "free": "Free",
+      "rental": "Rental",
+      "total": "Total",
+      "deposit": "Deposit",
+      "addDates": "Add dates above"
+    },
+    "depositNote": "Nothing is paid on this website; we confirm the total and any deposit on WhatsApp.",
+    "outOfStockNote": "Not free for these dates right now: send the request and we'll WhatsApp you as soon as one is free, or with alternatives.",
+    "chooseAnother": "Choose another",
+    "name": "Your name",
+    "whatsapp": "WhatsApp number",
+    "whatsappPlaceholder": "98765 43210",
+    "whatsappHint": "Needed so we can confirm and coordinate handover on WhatsApp.",
+    "email": "Email address (optional)",
+    "emailVerifiedLabel": "Email address",
+    "emailPlaceholder": "you@example.com",
+    "emailHint": "Get your booking confirmation and status updates by email.",
+    "address": "Complete delivery address",
+    "addressPlaceholder": "Hotel or house name, street, and a landmark",
+    "noteToggle": "Add a note (optional)",
+    "notePlaceholder": "Arrival time, a second helmet size, anything we should know",
+    "licence": "I have a valid driving licence for this vehicle ({kind}).",
+    "submit": "Send request",
+    "sending": "Sending…",
+    "fine": "Free to ask, nothing to pay on this website. We confirm the vehicle, total, any deposit and the delivery time on WhatsApp.",
+    "errors": {
+      "choose": "Please choose a ride first.",
+      "dates": "Please add your pick-up and return dates at the top.",
+      "name": "Please add your name.",
+      "whatsapp": "Please enter a valid WhatsApp number (10 digits, or with your country code).",
+      "email": "Please enter a valid email address, or leave it empty.",
+      "address": "Please add your delivery address: hotel or house, street and a landmark.",
+      "licence": "Please confirm you have a valid licence for this vehicle.",
+      "network": "We couldn't send your request. Check your connection and try again.",
+      "login": "Please log in with your mobile number or email first."
+    },
+    "licenceKinds": {
+      "scooter": "gearless",
+      "motorcycle": "geared"
+    },
+    "honeypot": "Leave this empty",
+    "login": {
+      "title": "Log in to send your request",
+      "intro": "Verify with your mobile / WhatsApp number or email address. We'll send you a 6-digit code.",
+      "checking": "Checking your login…",
+      "loggedInAs": "Logged in as",
+      "notYou": "Not you?",
+      "verified": "Verified. We confirm your ride on this number.",
+      "verifiedEmail": "Verified. We'll send booking updates to this email."
+    }
+  },
+  "done": {
+    "title": "Request sent",
+    "codeLabel": "Your request code",
+    "confirmLine": "We confirm the vehicle, total, any deposit and the delivery time on WhatsApp.",
+    "requested": "We have your request and are checking the vehicle for your dates.",
+    "waitlisted": "Nothing is free for those dates right now, so your request is on our waiting list. We'll WhatsApp you with alternatives.",
+    "totalLabel": "Total shown",
+    "nextTitle": "What happens next",
+    "next": [
+      "We check this model for your dates.",
+      "You get the vehicle, total and delivery time on WhatsApp.",
+      "You confirm, and it's brought to you or ready to collect."
+    ],
+    "sendWhatsapp": "Send on WhatsApp",
+    "sendWhatsappNote": "Opens WhatsApp with your request filled in. Nothing is paid now.",
+    "messageTitle": "Your request",
+    "copy": "Copy",
+    "copied": "Copied",
+    "copyFailed": "Select the text to copy",
+    "copyNote": "Keep this for your records. Nothing is paid now.",
+    "again": "Send another request",
+    "account": {
+      "label": "See My bookings",
+      "href": "/account"
+    }
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "name": "kashi-local",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "postbuild": "node scripts/standalone.mjs",
+    "start": "node --env-file-if-exists=.env.local .next/standalone/server.js",
+    "start:prod": "node scripts/migrate.mjs && node --env-file-if-exists=.env.local .next/standalone/server.js",
+    "lint": "eslint",
+    "db:start": "tsx scripts/pg.ts start",
+    "db:stop": "tsx scripts/pg.ts stop",
+    "db:status": "tsx scripts/pg.ts status",
+    "db:setup": "tsx scripts/db.ts setup",
+    "db:migrate": "tsx scripts/db.ts migrate",
+    "db:seed": "tsx scripts/db.ts seed",
+    "db:reset": "tsx scripts/db.ts reset",
+    "doctor": "tsx scripts/doctor.ts",
+    "db:base": "node scripts/prod-setup.mjs base",
+    "admin:create": "node scripts/prod-setup.mjs admin",
+    "db:check": "tsx scripts/db-check.ts",
+    "api:check": "tsx scripts/api-check.ts",
+    "mail:test": "tsx scripts/test-mail.ts",
+    "whatsapp:test": "tsx scripts/test-whatsapp.ts"
+  },
+  "dependencies": {
+    "next": "16.5.3",
+    "nodemailer": "^11.4.1",
+    "pg": "^8.23.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "@types/nodemailer": "^8.0.2",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.3",
+    "tsx": "^4.23.16",
+    "typescript": "^5"
+  }
+}

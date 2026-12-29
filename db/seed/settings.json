@@ -1,0 +1,11 @@
+{
+  "_about": "The dashboard's controls and the brand's contact details. Contacts stay empty until each account exists.",
+  "settings": {
+    "auto_offer": false,
+    "rank_rule": "margin",
+    "offer_window_minutes": 15,
+    "delivery_advance": 199,
+    "hours": { "open": "07:00", "close": "22:00" },
+    "contact": { "whatsapp": "", "instagram": "", "facebook": "", "email": "" }
+  }
+}

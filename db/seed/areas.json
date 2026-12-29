@@ -1,0 +1,14 @@
+{
+  "_about": "Where visitors stay. delivery_fee is in rupees for 'Bring it to me'. The fees follow the plan's suggestion (free near the partners, a fixed fee further out) and are not decided yet.",
+  "areas": [
+    { "id": "assi",      "name": "Assi / Bhelupur",              "delivery_fee": 0,   "sort_order": 1 },
+    { "id": "godowlia",  "name": "Godowlia / Dashashwamedh",     "delivery_fee": 0,   "sort_order": 2 },
+    { "id": "cantt",     "name": "Cantt / Varanasi Junction",    "delivery_fee": 99,  "sort_order": 3 },
+    { "id": "manduadih", "name": "Banaras station (Manduadih)",  "delivery_fee": 99,  "sort_order": 4 },
+    { "id": "sigra",     "name": "Sigra / Mahmoorganj",          "delivery_fee": 99,  "sort_order": 5 },
+    { "id": "bhu",       "name": "BHU / Lanka",                  "delivery_fee": 0,   "sort_order": 6 },
+    { "id": "sarnath",   "name": "Sarnath",                      "delivery_fee": 199, "sort_order": 7 },
+    { "id": "airport",   "name": "Airport (Babatpur)",           "delivery_fee": 299, "sort_order": 8 },
+    { "id": "other",     "name": "Somewhere else",               "delivery_fee": 199, "sort_order": 9 }
+  ]
+}

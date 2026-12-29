@@ -1,0 +1,458 @@
+{
+  "metaTitle": "Ghats of Kashi",
+  "metaDescription": "A rider’s guide to 13 ghats of Varanasi: history, what to explore, cafés nearby, best time and where to park.",
+  "title": "Ghats of Kashi: a rider’s guide",
+  "intro": "Thirteen ghats from Assi in the south to Namo Ghat in the north. For each: the story, what to explore, where to eat nearby, the best hour, and where to leave your scooter before you walk down to the river.",
+  "legend": {
+    "title": "Before you go",
+    "text": "Cafés and stalls open, move and close often, so check a map on the day. In the July to September floods the riverside walk between ghats is under water and boats may be suspended."
+  },
+  "jumpLabel": "Jump to a ghat",
+  "headings": {
+    "explore": "What to explore",
+    "food": "Cafés and food nearby",
+    "nearby": "Nearby attractions",
+    "tip": "Good to know",
+    "bestTime": "Best time",
+    "ride": "On two wheels"
+  },
+  "sourceNote": "Information gathered from public sources in December 2026; timings, parking and closures change.",
+  "ghats": [
+    {
+      "id": "assi",
+      "name": "Assi Ghat",
+      "image": "g-assi",
+      "hook": "Dawn programme, cafés and the student buzz at the city’s southern edge.",
+      "history": "Traditionally the southern edge of the old city, where the Assi stream meets the Ganga. Legend says Durga flung her sword here after slaying Shumbha and Nishumbha. Since November 2014 it has hosted Subah-e-Banaras, the city’s dawn programme.",
+      "explore": [
+        "Subah-e-Banaras before sunrise: aarti, Vedic chanting, classical music and yoga",
+        "A calmer evening aarti than Dashashwamedh",
+        "Start a rowboat ride north to see the whole ghat line unfold",
+        "Chai on the steps and the busy Assi lanes behind"
+      ],
+      "food": [
+        {
+          "name": "Pizzeria Vaatika Café",
+          "text": "Garden seating by the river; wood-fired pizza and apple pie, open since 1993"
+        },
+        {
+          "name": "Aum Café",
+          "text": "Healthy breakfasts and lunches; daytime only"
+        },
+        {
+          "name": "Open Hand Café",
+          "text": "Café and craft shop near Dumraon Bagh, with dependable Wi-Fi"
+        },
+        {
+          "name": "Keshav Tambul, Lanka",
+          "text": "A famous paan stop near Ravidas Gate, about 1 km away"
+        }
+      ],
+      "nearby": [
+        "Sankat Mochan temple",
+        "Durga Kund and Tulsi Manas Mandir",
+        "BHU campus, about 2 km",
+        "Lanka market"
+      ],
+      "bestTime": "Dawn, for Subah-e-Banaras",
+      "tip": "Agree the boat fare before you board; the steps are slippery after rain.",
+      "ride": "Ride down Assi Ghat Road from Assi crossing and use the paid stands near the head of the ghat. About 2–5 minutes on foot."
+    },
+    {
+      "id": "tulsi",
+      "name": "Tulsi Ghat",
+      "image": "g-tulsi",
+      "hook": "Where Tulsidas wrote the Ramcharitmanas; stage of Nag Nathaiya.",
+      "history": "Once called Lolark Ghat, it was renamed for Goswami Tulsidas, who lived here while writing the Ramcharitmanas in the 16th century. The Sankat Mochan Foundation, which has campaigned for a clean Ganga since 1982, is based here.",
+      "explore": [
+        "Nag Nathaiya Leela in Kartik (Oct–Nov): Krishna’s defeat of the serpent Kaliya, acted out in the river",
+        "Lolark Kund, an ancient stepped tank at Bhadaini",
+        "A quiet ghat walk between Assi and Bhadaini"
+      ],
+      "food": [
+        {
+          "name": "Assi cafés",
+          "text": "Pizzeria Vaatika and friends are 5 minutes south"
+        },
+        {
+          "name": "Bhadaini chai stalls",
+          "text": "Tea in clay cups in the lanes above the ghat"
+        }
+      ],
+      "nearby": [
+        "Assi Ghat",
+        "Sankat Mochan temple",
+        "Durga Kund",
+        "BHU"
+      ],
+      "bestTime": "Early morning, or the evening of Nag Nathaiya",
+      "tip": "For Nag Nathaiya, arrive hours early and keep an eye on your pockets.",
+      "ride": "Park at Assi and walk north along the ghats, 3–5 minutes. The Bhadaini lanes are too narrow to ride."
+    },
+    {
+      "id": "chet-singh",
+      "name": "Chet Singh Ghat",
+      "image": "g-chetsingh",
+      "hook": "An 18th-century fort-palace rising straight out of the river.",
+      "history": "A fort-palace built in the mid-18th century, its walls rising straight off the water. In August 1781 Warren Hastings tried to arrest Raja Chet Singh here; the fighting that followed fed into Hastings’ later impeachment trial in London.",
+      "explore": [
+        "See the fort walls from a boat, the best angle by far",
+        "Photograph the façade in late-afternoon light",
+        "Walk south to Assi or north to Harishchandra",
+        "Browse the Shivala market lanes above"
+      ],
+      "food": [
+        {
+          "name": "Assi cluster",
+          "text": "About 10 minutes’ walk south along the ghats"
+        },
+        {
+          "name": "Bengali Tola cafés",
+          "text": "About 10 minutes north"
+        }
+      ],
+      "nearby": [
+        "Assi Ghat",
+        "Harishchandra Ghat",
+        "Kedar Ghat",
+        "Shivala"
+      ],
+      "bestTime": "Late afternoon, from a boat",
+      "tip": "Parts of the palace are private; don’t cross the barriers.",
+      "ride": "Take Shivala Road, then walk down the lanes, 5–8 minutes. Or park at Assi and walk the ghats, about 10 minutes."
+    },
+    {
+      "id": "harishchandra",
+      "name": "Harishchandra Ghat",
+      "image": "g-harishchandra",
+      "hook": "One of Kashi’s two cremation ghats, among its oldest.",
+      "history": "One of the two cremation ghats and among the oldest, sometimes called Adi Manikarnika. It is named after the legendary King Harishchandra, who worked at a cremation ground here to keep his word. An electric crematorium was added in the 1980s.",
+      "explore": [
+        "Observe quietly, from a distance or from a boat",
+        "Walk on to colourful Kedar Ghat, 2–3 minutes north",
+        "The ghat walk between Chet Singh and Kedar"
+      ],
+      "food": [
+        {
+          "name": "Bengali Tola and Pandey Ghat cafés",
+          "text": "5–10 minutes north; see Kedar Ghat"
+        }
+      ],
+      "nearby": [
+        "Kedar Ghat",
+        "Sonarpura",
+        "Bengali Tola",
+        "Assi Ghat"
+      ],
+      "bestTime": "Daytime, respectfully",
+      "tip": "No photos of pyres or mourners. Ignore anyone asking for “wood donations”; it is a common scam. Make way for funeral processions.",
+      "ride": "Sonarpura crossing, then 5 minutes down the lane. Don’t park in it: funeral processions use it."
+    },
+    {
+      "id": "kedar",
+      "name": "Kedar Ghat",
+      "image": "g-kedar",
+      "hook": "Red-and-white striped steps and the Bengali Tola lanes.",
+      "history": "Named after the Kedareshwar temple, Kashi’s counterpart of Kedarnath in the Himalayas. Its red-and-white striped steps make it the most recognisable ghat, and it is the heart of the city’s South Indian and Bengali communities.",
+      "explore": [
+        "Darshan at the Kedareshwar temple",
+        "Photograph the steep striped steps",
+        "Gauri Kund at the ghat, which fills in the monsoon",
+        "Wander the Bengali Tola lanes of music shops and guesthouses"
+      ],
+      "food": [
+        {
+          "name": "Brown Bread Bakery, Pandey Ghat",
+          "text": "Organic breads, a cheese counter and a river-view roof; it has moved before, so check"
+        },
+        {
+          "name": "The Brew Room",
+          "text": "Coffee with a Ganga view near Pandey Ghat"
+        },
+        {
+          "name": "Mona Lisa Café, Bengali Tola",
+          "text": "Long-time backpacker favourite, Indian and continental; unhurried service"
+        },
+        {
+          "name": "Varanasi Café & Restaurant",
+          "text": "Bengali Tola Road; simple, well-reviewed meals"
+        }
+      ],
+      "nearby": [
+        "Harishchandra Ghat",
+        "Darbhanga and Dashashwamedh, about 1.5 km along the ghats",
+        "Sonarpura"
+      ],
+      "bestTime": "Early morning",
+      "tip": "Leave shoes and leather outside the temple.",
+      "ride": "Sonarpura crossing or the Bengali Tola entry, then 5–8 minutes on foot. The lanes are too narrow to ride."
+    },
+    {
+      "id": "darbhanga",
+      "name": "Darbhanga Ghat",
+      "image": "g-darbhanga",
+      "hook": "A sandstone palace front shared with Munshi Ghat.",
+      "history": "Munshi Ghat was built in 1812 by Sridhara Narayana Munshi, a minister of the Nagpur state. In 1915 the Maharaja of Darbhanga bought and extended it; the palace is now the Brijrama Palace heritage hotel.",
+      "explore": [
+        "Photograph the palace façade, best from a boat at sunrise",
+        "Walk 2 minutes north to Dashashwamedh for the aarti",
+        "Next-door Ahilyabai Ghat and Rana Mahal"
+      ],
+      "food": [
+        {
+          "name": "Brijrama Palace restaurant",
+          "text": "Vegetarian, no alcohol; ask whether they take walk-ins"
+        },
+        {
+          "name": "Godowlia street food",
+          "text": "Chaat and sweets, 5–10 minutes away"
+        }
+      ],
+      "nearby": [
+        "Dashashwamedh Ghat",
+        "Kashi Vishwanath",
+        "Godowlia",
+        "Bengali Tola"
+      ],
+      "bestTime": "Sunrise, from a boat; the façade faces east",
+      "tip": "Hotel guests arrive by boat, so keep the jetty clear.",
+      "ride": "Godowlia multi-level parking, then down Dashashwamedh Road, about 10 minutes."
+    },
+    {
+      "id": "dashashwamedh",
+      "name": "Dashashwamedh Ghat",
+      "image": "g-dashashwamedh",
+      "hook": "The heart of the riverfront and the evening Ganga Aarti.",
+      "history": "Legend says Brahma performed ten ashwamedha horse sacrifices here. It is the busiest, most atmospheric ghat in the city, and the nightly Ganga Aarti here is organised by the Ganga Seva Nidhi.",
+      "explore": [
+        "Evening Ganga Aarti, about 45 minutes from sunset (around 6 pm in winter, 7 pm in summer)",
+        "Watch from a boat to avoid the crush",
+        "The quieter parallel aarti at Rajendra Prasad Ghat next door",
+        "Kashi Vishwanath Dham, about 10 minutes’ walk"
+      ],
+      "food": [
+        {
+          "name": "Kashi Chaat Bhandar, Godowlia",
+          "text": "Tamatar chaat and tikki; standing room, cash, always packed"
+        },
+        {
+          "name": "Deena Chaat Bhandar, Luxa Road",
+          "text": "About 50 years old; tamatar and palak-patta chaat"
+        },
+        {
+          "name": "Blue Lassi, Kachori Gali",
+          "text": "Fruit lassis in clay cups; check it’s open"
+        },
+        {
+          "name": "Dosa Café, Man Mandir",
+          "text": "Fusion dosas in a tiny room"
+        }
+      ],
+      "nearby": [
+        "Kashi Vishwanath",
+        "Annapurna temple",
+        "Godowlia market",
+        "Man Mandir Ghat"
+      ],
+      "bestTime": "Evening; arrive 45–60 minutes before the aarti",
+      "tip": "Pickpockets and boat touts work the crowd; fix the boat price first. In July–September floods the aarti moves up onto rooftops.",
+      "ride": "Godowlia multi-level parking, then a 5–8 minute walk; or Beniya Bagh underground parking, about 15 minutes. The last stretch is pedestrian-only at busy times."
+    },
+    {
+      "id": "man-mandir",
+      "name": "Man Mandir Ghat",
+      "image": "g-manmandir",
+      "hook": "A Rajput palace with an 18th-century observatory on the roof.",
+      "history": "Raja Man Singh of Amber built the palace here around 1600; Sawai Jai Singh II of Jaipur later added a Jantar Mantar observatory on its roof. The palace now houses a virtual experiential museum about Kashi.",
+      "explore": [
+        "Rooftop observatory instruments and river views",
+        "Man Mahal virtual museum, with 3D shows about the city",
+        "The Someshwar lingam",
+        "Dashashwamedh aarti, 2 minutes away"
+      ],
+      "food": [
+        {
+          "name": "Dosa Café",
+          "text": "Fusion dosas, a few steps away"
+        },
+        {
+          "name": "Kachori Gali sweet shops",
+          "text": "5–10 minutes’ walk"
+        },
+        {
+          "name": "Godowlia chaat",
+          "text": "Kashi Chaat Bhandar and neighbours"
+        }
+      ],
+      "nearby": [
+        "Dashashwamedh Ghat",
+        "Kashi Vishwanath",
+        "Lalita Ghat corridor gateway",
+        "Godowlia"
+      ],
+      "bestTime": "Late morning for the museum, late afternoon for rooftop light",
+      "tip": "Carry ID for museum tickets.",
+      "ride": "Godowlia multi-level parking, then about 10 minutes on foot."
+    },
+    {
+      "id": "manikarnika",
+      "name": "Manikarnika Ghat",
+      "image": "g-manikarnika",
+      "hook": "The great cremation ghat, central to Kashi’s meaning.",
+      "history": "The great cremation ghat, where fires are said never to go out. In legend, Shiva’s earring fell into the Manikarnika Kund here. Ahilyabai Holkar renovated it in the 18th century, and a major makeover was under way in 2025–26.",
+      "explore": [
+        "Watch respectfully from a boat or the viewing area, never between pyres",
+        "Manikarnika Kund and the Tarakeshwar temple",
+        "Ratneshwar Mahadev, the leaning half-submerged temple towards Scindia",
+        "Kashi Vishwanath Dham, about 400 m through the corridor"
+      ],
+      "food": [
+        {
+          "name": "Shree Rajbandhu, Kachori Gali",
+          "text": "One of the oldest sweet shops; try the rasmalai"
+        },
+        {
+          "name": "Ram Bhandar, Thatheri Bazar",
+          "text": "Kachori-sabzi and jalebi breakfast, about 7:30–11 am"
+        },
+        {
+          "name": "Blue Lassi, Kachori Gali",
+          "text": "Fruit lassis; check it’s open"
+        }
+      ],
+      "nearby": [
+        "Kashi Vishwanath",
+        "Lalita Ghat",
+        "Scindia Ghat",
+        "Chowk and Kachori Gali"
+      ],
+      "bestTime": "Daytime, or from a boat at dusk",
+      "tip": "No photos of cremations. Refuse self-styled guides who ask for wood money. Expect construction barricades.",
+      "ride": "Maidagin Town Hall basement parking, then 15–20 minutes through the lanes; or Godowlia and through the Vishwanath corridor."
+    },
+    {
+      "id": "scindia",
+      "name": "Scindia Ghat",
+      "image": "g-scindia",
+      "hook": "Home of the half-sunken Shiva temple.",
+      "history": "Built around 1830 by Baiza Bai Scindia of Gwalior. The Shiva temple at its foot sank under the weight of the ghat and has leaned in the water for about 150 years. Tradition holds that Agni, the fire god, was born here.",
+      "explore": [
+        "Photograph the sunken temple from a boat",
+        "Atma Vireshwar temple in the lanes above",
+        "A quiet walk between Manikarnika and Panchganga",
+        "Sunset from the water"
+      ],
+      "food": [
+        {
+          "name": "Ram Bhandar, Thatheri Bazar",
+          "text": "Breakfast kachori, about 10 minutes"
+        },
+        {
+          "name": "Shree Rajbandhu",
+          "text": "Sweets in Kachori Gali"
+        }
+      ],
+      "nearby": [
+        "Manikarnika Ghat",
+        "Panchganga Ghat",
+        "Chowk",
+        "Kashi Vishwanath"
+      ],
+      "bestTime": "Morning or late afternoon",
+      "tip": "The steps stay muddy for weeks after the floods recede.",
+      "ride": "Maidagin or Chowk, then 15–20 minutes on foot; or walk 3–5 minutes from Manikarnika."
+    },
+    {
+      "id": "panchganga",
+      "name": "Panchganga Ghat",
+      "image": "g-panchganga",
+      "hook": "Five rivers, a Mughal mosque and a thousand-lamp pillar.",
+      "history": "Said to be where five rivers meet. Aurangzeb’s Alamgir Mosque (c. 1669) stands above it, beside a smaller Bindu Madhav temple. Ahilyabai Holkar’s stone lamp pillar holds about 1,000 diyas.",
+      "explore": [
+        "Kartik-month lamps, and the lit lamp pillar on Dev Deepawali",
+        "Bindu Madhav temple",
+        "See the Alamgir Mosque from outside or from the river",
+        "Morning bathers on the steep stone steps"
+      ],
+      "food": [
+        {
+          "name": "Chai stalls",
+          "text": "Few cafés here; carry water"
+        },
+        {
+          "name": "Thatheri Bazar breakfast shops",
+          "text": "About 15 minutes’ walk"
+        }
+      ],
+      "nearby": [
+        "Scindia Ghat",
+        "Manikarnika Ghat",
+        "Raj Ghat, about 1.5 km",
+        "Maidagin"
+      ],
+      "bestTime": "Early morning, or an evening in Kartik",
+      "tip": "Security is tight around the mosque: be respectful and don’t fly drones.",
+      "ride": "Maidagin, then 15–20 minutes through the lanes; or walk 5 minutes along the river from Scindia."
+    },
+    {
+      "id": "raj-ghat",
+      "name": "Raj Ghat",
+      "image": "g-rajghat",
+      "hook": "The oldest layer of the city, under the Malviya Bridge.",
+      "history": "Thought to be the oldest part of Varanasi: excavations from 1940 found layers going back many centuries. The Malviya Bridge above it opened in 1887 as the Dufferin Bridge and carries road and rail on two decks.",
+      "explore": [
+        "Sunset views of the Malviya Bridge",
+        "Lal Khan’s tomb, a protected monument with bridge views",
+        "Pind daan and other rites performed on the ghat",
+        "A boat ride south to Panchganga"
+      ],
+      "food": [
+        {
+          "name": "Namo Ghat food court",
+          "text": "Next door, with stalls and snacks"
+        }
+      ],
+      "nearby": [
+        "Namo Ghat",
+        "Malviya Bridge",
+        "Kashi railway station",
+        "Sarnath, about 8–10 km"
+      ],
+      "bestTime": "Sunset",
+      "tip": "Bridge traffic is heavy; don’t stop on the bridge for photos.",
+      "ride": "Raj Ghat road near Kashi station. You can ride almost to the ghat, then walk about 2 minutes."
+    },
+    {
+      "id": "namo",
+      "name": "Namo Ghat",
+      "image": "g-namo",
+      "hook": "The new northern ghat with the giant namaste sculptures.",
+      "history": "The rebuilt Khidkiya Ghat, opened in phases in 2023 and 2024. Its three giant folded-hands namaste sculptures are the landmark, and the wide platform doubles as a helipad.",
+      "explore": [
+        "The namaste sculptures, lit up after dark",
+        "Open-air theatre and events, including the Ganga Mahotsav",
+        "A boat jetty for river trips",
+        "A kids’ play area and a wide promenade"
+      ],
+      "food": [
+        {
+          "name": "On-site food court",
+          "text": "Banarasi snacks and stalls on the ghat"
+        },
+        {
+          "name": "Pizza Hut, Namo Ghat",
+          "text": "For anyone who needs a break from chaat"
+        }
+      ],
+      "nearby": [
+        "Raj Ghat",
+        "Malviya Bridge",
+        "Kashi station",
+        "Sarnath, about 8–10 km"
+      ],
+      "bestTime": "Evening",
+      "tip": "VIP movements can close parts of the ghat at short notice.",
+      "ride": "Raj Ghat road: the ghat has direct road access, about 250 m from Kashi station. 2–5 minutes on foot."
+    }
+  ]
+}

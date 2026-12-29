@@ -1,0 +1,61 @@
+# Render Blueprint: one web service (website + /admin + /vendor) and one PostgreSQL database.
+# In Render: New → Blueprint → pick the GitHub repository that holds this folder.
+# Region Singapore is the closest Render region to India.
+services:
+  - type: web
+    name: kashi-local
+    runtime: node
+    region: singapore
+    plan: starter
+    buildCommand: npm ci && npm run build
+    startCommand: npm run start:prod
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      - key: HOSTNAME
+        value: 0.0.0.0
+      - key: DATABASE_URL
+        fromDatabase:
+          name: kashi-local-db
+          property: connectionString
+      # Visitor phone/WhatsApp login codes: set to the SMS/WhatsApp provider once it is chosen.
+      - key: OTP_SENDER
+        sync: false
+      # Gmail SMTP for Email OTP login and booking notification emails.
+      - key: SMTP_HOST
+        value: smtp.gmail.com
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_SECURE
+        value: "false"
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: SMTP_FROM
+        sync: false
+      - key: ADMIN_NOTIFY_EMAIL
+        sync: false
+      - key: APP_URL
+        sync: false
+      # Meta WhatsApp Cloud API (optional, for automated phone OTP & confirmations).
+      - key: WHATSAPP_TOKEN
+        sync: false
+      - key: WHATSAPP_PHONE_NUMBER_ID
+        sync: false
+      - key: WHATSAPP_OTP_TEMPLATE
+        sync: false
+      - key: WHATSAPP_BOOKING_TEMPLATE
+        sync: false
+      - key: WHATSAPP_TEMPLATE_LANG
+        value: en_US
+
+databases:
+  - name: kashi-local-db
+    region: singapore
+    plan: basic-256mb
+    databaseName: kashi_local
+    user: kashi_app

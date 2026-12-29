@@ -1,0 +1,11 @@
+{
+  "_about": "The public catalogue, from the website's fleet.js. One Kashi Local price per model, ending in 99. Deposits follow the plan's suggestion: Rs 1,000 for scooters, Rs 2,000 for motorcycles.",
+  "models": [
+    { "id": "jupiter",  "type": "scooter",    "name": "TVS Jupiter",               "engine_cc": 110, "transmission": "gearless", "spec": "110 cc · gearless",        "model_year": 2020, "condition": "good",      "price_per_day": 399, "deposit": 1000, "image": "v-jupiter",  "sort_order": 1 },
+    { "id": "dio",      "type": "scooter",    "name": "Honda Dio",                 "engine_cc": 110, "transmission": "gearless", "spec": "110 cc · gearless, light", "model_year": 2022, "condition": "very_good", "price_per_day": 499, "deposit": 1000, "image": "v-dio",      "sort_order": 2 },
+    { "id": "activa",   "type": "scooter",    "name": "Honda Activa 6G",           "engine_cc": 110, "transmission": "gearless", "spec": "110 cc · gearless",        "model_year": 2024, "condition": "like_new",  "price_per_day": 599, "deposit": 1000, "image": "v-activa",   "sort_order": 3 },
+    { "id": "splendor", "type": "motorcycle", "name": "Hero Splendor Plus",        "engine_cc": 100, "transmission": "geared",   "spec": "100 cc · geared",          "model_year": 2021, "condition": "good",      "price_per_day": 599, "deposit": 2000, "image": "v-splendor", "sort_order": 1 },
+    { "id": "pulsar",   "type": "motorcycle", "name": "Bajaj Pulsar 150",          "engine_cc": 150, "transmission": "geared",   "spec": "150 cc · geared",          "model_year": 2022, "condition": "very_good", "price_per_day": 799, "deposit": 2000, "image": "v-pulsar",   "sort_order": 2 },
+    { "id": "classic",  "type": "motorcycle", "name": "Royal Enfield Classic 350", "engine_cc": 350, "transmission": "geared",   "spec": "350 cc · geared",          "model_year": 2023, "condition": "like_new",  "price_per_day": 899, "deposit": 2000, "image": "v-classic",  "sort_order": 3 }
+  ]
+}

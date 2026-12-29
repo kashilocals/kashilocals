@@ -1,0 +1,110 @@
+{
+  "brand": { "name": "Kashi Local", "place": "Varanasi", "homeLabel": "Kashi Local home" },
+  "nav": {
+    "label": "Sections",
+    "links": [
+      { "label": "Ghats", "href": "/ghats" },
+      { "label": "Explore", "href": "/explore" },
+      { "label": "Help", "href": "/#help" },
+      { "label": "FAQ", "href": "/#faq" }
+    ],
+    "account": { "label": "My bookings", "href": "/account" },
+    "book": { "label": "Book a ride", "href": "/#book" }
+  },
+  "footer": {
+    "text": "Scooter and motorcycle rentals in Varanasi, with local help on WhatsApp. We are opening soon; until then requests are non-binding and nothing is charged.",
+    "columns": [
+      {
+        "title": "Ride",
+        "links": [
+          { "label": "Book a ride", "href": "/#book" },
+          { "label": "My bookings", "href": "/account" },
+          { "label": "WhatsApp help", "href": "/#help" },
+          { "label": "Questions", "href": "/#faq" }
+        ]
+      },
+      {
+        "title": "Explore",
+        "links": [
+          { "label": "Ghats", "href": "/ghats" },
+          { "label": "Temples", "href": "/explore#temples" },
+          { "label": "Food", "href": "/explore#food" },
+          { "label": "Day trips", "href": "/explore#trips" },
+          { "label": "Plan your visit", "href": "/explore#plan" }
+        ]
+      }
+    ],
+    "creditsTitle": "Photo credits"
+  },
+  "social": {
+    "comingSoon": "Coming soon",
+    "items": [
+      { "key": "instagram", "label": "Instagram" },
+      { "key": "facebook", "label": "Facebook" },
+      { "key": "email", "label": "Email" }
+    ]
+  },
+  "account": {
+    "metaTitle": "My bookings",
+    "metaDescription": "Your Kashi Local ride requests and where each one stands.",
+    "title": "My bookings",
+    "lede": "Your ride requests and where each one stands. We confirm every booking on WhatsApp.",
+    "loading": "Checking your login…",
+    "loggedInAs": "Logged in as {who}",
+    "notYou": "Not you?",
+    "logout": "Log out",
+    "loginTitle": "Log in to see your bookings",
+    "loginIntro": "Use your mobile / WhatsApp number or email address. We'll send you a 6-digit code.",
+    "empty": "No ride requests yet.",
+    "book": { "label": "Book a ride", "href": "/#book" },
+    "loadError": "We couldn't load your bookings just now. Check your connection and try again.",
+    "retry": "Try again",
+    "lines": {
+      "dates": "Dates",
+      "staying": "Staying near",
+      "delivery": "Brought to you",
+      "pickup": "You collect it",
+      "total": "Total",
+      "deposit": "Refundable deposit",
+      "requested": "Requested on"
+    },
+    "dayOne": "day",
+    "dayMany": "days",
+    "statuses": {
+      "checking": "We're checking a vehicle for your dates",
+      "waiting": "On our waiting list: we'll WhatsApp you",
+      "confirmed": "Confirmed",
+      "riding": "On your ride",
+      "done": "Completed",
+      "cancelled": "Cancelled"
+    },
+    "login": {
+      "channelLabel": "Verify with",
+      "tabPhone": "Mobile / WhatsApp",
+      "tabEmail": "Email",
+      "phone": "Mobile / WhatsApp number",
+      "phonePlaceholder": "98765 43210",
+      "phoneHint": "Indian numbers: 10 digits. Other countries: start with the country code.",
+      "email": "Email address",
+      "emailPlaceholder": "you@example.com",
+      "emailHint": "We'll email your 6-digit code and booking updates here.",
+      "send": "Send code",
+      "sending": "Sending…",
+      "sentTo": "We sent a 6-digit code to {target}.",
+      "code": "6-digit code",
+      "verify": "Verify",
+      "verifying": "Checking…",
+      "resend": "Resend code",
+      "resendIn": "Resend code in {s} s",
+      "changeNumber": "Change number",
+      "changeEmail": "Change email",
+      "devCode": "Test code: {code}",
+      "errors": {
+        "phone": "Please enter your mobile number: 10 digits, or with your country code.",
+        "email": "Please enter a valid email address.",
+        "code": "Please enter the 6-digit code.",
+        "network": "We couldn't reach Kashi Local. Check your connection and try again."
+      }
+    }
+  }
+}

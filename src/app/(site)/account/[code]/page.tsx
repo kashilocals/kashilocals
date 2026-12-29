@@ -1,0 +1,89 @@
+import type { Metadata } from "next";
+import { notFound, redirect } from "next/navigation";
+import { BookingReceipt } from "@/components/site/account/BookingReceipt";
+import site from "@/content/site.json";
+import { one } from "@/lib/db";
+import { currentVisitor } from "@/lib/visitor-auth";
+
+export const metadata: Metadata = { title: "Booking receipt" };
+export const instant = false;
+
+const STAGE_MAP: Record<string, keyof typeof site.account.statuses> = {
+  requested: "checking",
+  offered: "checking",
+  accepted: "checking",
+  waitlisted: "waiting",
+  confirmed: "confirmed",
+  handed_over: "riding",
+  returned: "done",
+  settled: "done",
+  cancelled: "cancelled",
+};
+
+export default async function BookingReceiptPage({ params }: { params: Promise<{ code: string }> }) {
+  const visitor = await currentVisitor();
+  if (!visitor) redirect("/account");
+  const { code } = await params;
+
+  const row = await one<{
+    code: string;
+    status: string;
+    model_name: string;
+    quantity: number;
+    pickup_date: string;
+    return_date: string;
+    days: number;
+    delivery: "delivery" | "pickup";
+    area_name: string;
+    address: string | null;
+    notes: string | null;
+    price_per_day: number;
+    rental_amount: number;
+    delivery_fee: number;
+    total_amount: number;
+    deposit_amount: number;
+    created_at: string;
+  }>(
+    `select b.code, b.status::text as status, m.name as model_name, b.quantity, b.pickup_date, b.return_date,
+            b.days, b.delivery, a.name as area_name, b.address, b.notes, b.price_per_day, b.rental_amount,
+            b.delivery_fee, b.total_amount, b.deposit_amount, b.created_at
+       from bookings b
+       join vehicle_models m on m.id = b.model_id
+       join areas a on a.id = b.area_id
+      where upper(b.code) = upper($1) and b.customer_id = $2`,
+    [code.trim(), visitor.id],
+  );
+  if (!row) notFound();
+
+  const stage = STAGE_MAP[row.status] ?? "checking";
+  return (
+    <main className="p-account">
+      <BookingReceipt
+        r={{
+          code: row.code,
+          stage,
+          statusLabel: site.account.statuses[stage],
+          modelName: row.model_name,
+          quantity: row.quantity,
+          pickupDate: row.pickup_date,
+          returnDate: row.return_date,
+          days: row.days,
+          delivery: row.delivery,
+          areaName: row.area_name,
+          address: row.address,
+          notes: row.notes,
+          pricePerDay: row.price_per_day,
+          rentalAmount: row.rental_amount,
+          deliveryFee: row.delivery_fee,
+          totalAmount: row.total_amount,
+          depositAmount: row.deposit_amount,
+          createdAt: row.created_at,
+          customerName: visitor.name,
+          customerPhone: visitor.whatsapp,
+          customerEmail: visitor.email,
+        }}
+      />
+    </main>
+  );
+}
+

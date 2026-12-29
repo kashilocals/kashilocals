@@ -1,0 +1,21 @@
+{
+  "_about": "SAMPLE partners for local testing. Names, phones, licence numbers and UPI IDs are made up. Dates like '+240d' are days from the day you seed.",
+  "partners": [
+    { "code": "A", "business_name": "Partner A Rentals", "owner_name": "Owner A", "phone": "9000000101", "whatsapp": "919000000101",
+      "base_area": "assi", "address": "Bhelupur", "status": "live",
+      "rental_licence_no": "SAMPLE-RMC-0001", "rental_licence_expiry": "+240d", "upi_id": "partnera@sampleupi",
+      "delivery_areas": ["assi", "godowlia", "bhu", "sigra"] },
+    { "code": "B", "business_name": "Partner B Bikes", "owner_name": "Owner B", "phone": "9000000102", "whatsapp": "919000000102",
+      "base_area": "godowlia", "address": "Godowlia", "status": "live",
+      "rental_licence_no": "SAMPLE-RMC-0002", "rental_licence_expiry": "+300d", "upi_id": "partnerb@sampleupi",
+      "delivery_areas": ["godowlia", "assi", "cantt", "manduadih", "sigra"] },
+    { "code": "C", "business_name": "Partner C Motors", "owner_name": "Owner C", "phone": "9000000103", "whatsapp": "919000000103",
+      "base_area": "cantt", "address": "Cantt", "status": "live",
+      "rental_licence_no": "SAMPLE-RMC-0003", "rental_licence_expiry": "+180d", "upi_id": "partnerc@sampleupi",
+      "delivery_areas": [] },
+    { "code": "D", "business_name": "Partner D Rides", "owner_name": "Owner D", "phone": "9000000104", "whatsapp": "919000000104",
+      "base_area": "sarnath", "address": "Sarnath", "status": "paused", "pause_reason": "Rental licence pending",
+      "rental_licence_no": null, "rental_licence_expiry": null, "upi_id": "partnerd@sampleupi",
+      "delivery_areas": ["sarnath"] }
+  ]
+}

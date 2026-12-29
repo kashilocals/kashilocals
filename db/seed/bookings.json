@@ -1,0 +1,31 @@
+{
+  "_about": "SAMPLE bookings so the dashboard and partner app have something to show, one at each stage. Visitor names and numbers are made up. Dates like '-5d' are days from the day you seed; 'offer_minutes_left' sets how long a pending offer has.",
+  "bookings": [
+    { "customer": { "name": "Martin F.", "whatsapp": "919999900001" }, "model": "activa",   "quantity": 1,
+      "pickup": "-5d", "return": "-2d", "delivery": "delivery", "area": "assi", "address": "Guest house on Assi Ghat Road",
+      "status": "settled", "partner": "A", "vehicles": ["UP65 SA 1003"], "settlement": { "status": "paid", "paid_on": "-1d", "reference": "SAMPLE-UTR-0001" } },
+    { "customer": { "name": "Kavya J.", "whatsapp": "919999900002" }, "model": "splendor", "quantity": 1,
+      "pickup": "-4d", "return": "-2d", "delivery": "pickup", "area": "godowlia",
+      "status": "returned", "partner": "B", "vehicles": ["UP65 SA 2004"] },
+    { "customer": { "name": "Meera K.", "whatsapp": "919999900003" }, "model": "dio",      "quantity": 1,
+      "pickup": "-1d", "return": "+2d", "delivery": "delivery", "area": "godowlia", "address": "Hotel near Dashashwamedh Ghat",
+      "status": "handed_over", "partner": "A", "vehicles": ["UP65 SA 1002"] },
+    { "customer": { "name": "Daniel R.", "whatsapp": "919999900004" }, "model": "jupiter",  "quantity": 1,
+      "pickup": "+0d", "return": "+3d", "delivery": "delivery", "area": "cantt", "address": "Hotel opposite Varanasi Junction, gate 2",
+      "status": "confirmed", "partner": "B", "vehicles": ["UP65 SA 2001"] },
+    { "customer": { "name": "Riya S.", "whatsapp": "919999900005" }, "model": "pulsar",   "quantity": 1,
+      "pickup": "+1d", "return": "+4d", "delivery": "delivery", "area": "bhu", "address": "Guest house near the BHU main gate",
+      "notes": "Staying at a guest house near the BHU gate",
+      "status": "offered", "partner": "A", "vehicles": ["UP65 SA 1006"], "offer_minutes_left": 14 },
+    { "customer": { "name": "Karan P.", "whatsapp": "919999900006" }, "model": "activa",   "quantity": 1,
+      "pickup": "+2d", "return": "+5d", "delivery": "pickup", "area": "cantt",
+      "status": "accepted", "partner": "C", "vehicles": ["UP65 SA 3002"] },
+    { "customer": { "name": "Sophie L.", "whatsapp": "919999900007" }, "model": "jupiter",  "quantity": 2,
+      "pickup": "+5d", "return": "+7d", "delivery": "delivery", "area": "godowlia", "address": "Homestay in Bengali Tola",
+      "notes": "Arriving by train at 7 am, two of us",
+      "status": "requested" },
+    { "customer": { "name": "Neha T.", "whatsapp": "919999900008" }, "model": "classic",  "quantity": 1,
+      "pickup": "+3d", "return": "+6d", "delivery": "pickup", "area": "sigra",
+      "status": "cancelled", "cancel_reason": "Plans changed" }
+  ]
+}

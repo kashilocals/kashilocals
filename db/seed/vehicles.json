@@ -1,0 +1,27 @@
+{
+  "_about": "SAMPLE vehicles. Registration numbers use the made-up series 'SA' so they can't match real plates. net_rate_per_day is what the partner gets; Kashi Local keeps the difference from the model's price.",
+  "vehicles": [
+    { "partner": "A", "model": "jupiter",  "registration_no": "UP65 SA 1001", "year": 2020, "colour": "Grey",   "condition": "good",      "net_rate_per_day": 340, "insurance_expiry": "+120d", "puc_expiry": "+75d",  "permit_expiry": "+240d" },
+    { "partner": "A", "model": "dio",      "registration_no": "UP65 SA 1002", "year": 2022, "colour": "Red",    "condition": "very_good", "net_rate_per_day": 420, "insurance_expiry": "+120d", "puc_expiry": "+75d",  "permit_expiry": "+240d" },
+    { "partner": "A", "model": "activa",   "registration_no": "UP65 SA 1003", "year": 2024, "colour": "White",  "condition": "like_new",  "net_rate_per_day": 510, "insurance_expiry": "+120d", "puc_expiry": "+75d",  "permit_expiry": "+240d" },
+    { "partner": "A", "model": "activa",   "registration_no": "UP65 SA 1004", "year": 2024, "colour": "Blue",   "condition": "like_new",  "net_rate_per_day": 510, "insurance_expiry": "+120d", "puc_expiry": "+75d",  "permit_expiry": "+240d" },
+    { "partner": "A", "model": "splendor", "registration_no": "UP65 SA 1005", "year": 2021, "colour": "Black",  "condition": "good",      "net_rate_per_day": 510, "insurance_expiry": "+120d", "puc_expiry": "+75d",  "permit_expiry": "+240d" },
+    { "partner": "A", "model": "pulsar",   "registration_no": "UP65 SA 1006", "year": 2022, "colour": "Blue",   "condition": "very_good", "net_rate_per_day": 680, "insurance_expiry": "+120d", "puc_expiry": "+75d",  "permit_expiry": "+240d" },
+    { "partner": "A", "model": "classic",  "registration_no": "UP65 SA 1007", "year": 2023, "colour": "Green",  "condition": "like_new",  "net_rate_per_day": 760, "insurance_expiry": "+120d", "puc_expiry": "+75d",  "permit_expiry": "+240d" },
+
+    { "partner": "B", "model": "jupiter",  "registration_no": "UP65 SA 2001", "year": 2020, "colour": "White",  "condition": "good",      "net_rate_per_day": 350, "insurance_expiry": "+200d", "puc_expiry": "+9d",   "permit_expiry": "+300d" },
+    { "partner": "B", "model": "jupiter",  "registration_no": "UP65 SA 2002", "year": 2021, "colour": "Grey",   "condition": "good",      "net_rate_per_day": 350, "insurance_expiry": "+200d", "puc_expiry": "+9d",   "permit_expiry": "+300d" },
+    { "partner": "B", "model": "activa",   "registration_no": "UP65 SA 2003", "year": 2023, "colour": "Black",  "condition": "like_new",  "net_rate_per_day": 530, "insurance_expiry": "+200d", "puc_expiry": "+9d",   "permit_expiry": "+300d" },
+    { "partner": "B", "model": "splendor", "registration_no": "UP65 SA 2004", "year": 2021, "colour": "Red",    "condition": "good",      "net_rate_per_day": 525, "insurance_expiry": "+200d", "puc_expiry": "+9d",   "permit_expiry": "+300d" },
+    { "partner": "B", "model": "splendor", "registration_no": "UP65 SA 2005", "year": 2022, "colour": "Black",  "condition": "good",      "net_rate_per_day": 525, "insurance_expiry": "+200d", "puc_expiry": "+9d",   "permit_expiry": "+300d" },
+    { "partner": "B", "model": "classic",  "registration_no": "UP65 SA 2006", "year": 2023, "colour": "Maroon", "condition": "like_new",  "net_rate_per_day": 790, "insurance_expiry": "+200d", "puc_expiry": "+9d",   "permit_expiry": "+300d" },
+
+    { "partner": "C", "model": "dio",      "registration_no": "UP65 SA 3001", "year": 2022, "colour": "Yellow", "condition": "very_good", "net_rate_per_day": 410, "insurance_expiry": "+95d",  "puc_expiry": "+40d",  "permit_expiry": "+180d" },
+    { "partner": "C", "model": "activa",   "registration_no": "UP65 SA 3002", "year": 2024, "colour": "Grey",   "condition": "like_new",  "net_rate_per_day": 490, "insurance_expiry": "+95d",  "puc_expiry": "+40d",  "permit_expiry": "+180d" },
+    { "partner": "C", "model": "pulsar",   "registration_no": "UP65 SA 3003", "year": 2022, "colour": "Black",  "condition": "very_good", "net_rate_per_day": 650, "insurance_expiry": "+95d",  "puc_expiry": "+40d",  "permit_expiry": "+180d" },
+    { "partner": "C", "model": "splendor", "registration_no": "UP65 SA 3004", "year": 2021, "colour": "Silver", "condition": "good",      "net_rate_per_day": 490, "insurance_expiry": "+95d",  "puc_expiry": "+40d",  "permit_expiry": "+180d", "status": "unavailable", "notes": "In for a service" },
+
+    { "partner": "D", "model": "jupiter",  "registration_no": "UP65 SA 4001", "year": 2019, "colour": "Blue",   "condition": "good",      "net_rate_per_day": 320, "insurance_expiry": "+330d", "puc_expiry": "+150d", "permit_expiry": null },
+    { "partner": "D", "model": "splendor", "registration_no": "UP65 SA 4002", "year": 2020, "colour": "Black",  "condition": "good",      "net_rate_per_day": 480, "insurance_expiry": "+330d", "puc_expiry": "+150d", "permit_expiry": null }
+  ]
+}

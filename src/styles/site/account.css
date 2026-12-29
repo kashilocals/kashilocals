@@ -1,0 +1,440 @@
+/* Visitor login (one-time code) and My bookings. Scoped under .kl. Light palette only. */
+
+/* header and footer link */
+.kl .top .acct {
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+  padding: 10px 4px;
+  white-space: nowrap;
+  opacity: 0.85;
+}
+.kl .top .acct:hover,
+.kl .top .acct[aria-current="page"] {
+  opacity: 1;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media (max-width: 1080px) {
+  .kl .top .acct {
+    margin-left: auto;
+  }
+  .kl .top .acct + .btn {
+    margin-left: 0;
+  }
+}
+@media (max-width: 600px) {
+  .kl .top .acct {
+    display: none;
+  }
+  .kl .top .acct + .btn {
+    margin-left: auto;
+  }
+}
+
+/* the login box, in the booking slip and on My bookings */
+.kl .vlogin {
+  display: grid;
+  gap: 10px;
+
+  & h2 {
+    font-size: clamp(26px, 3vw, 34px);
+  }
+  & h3 {
+    font-size: 22px;
+  }
+  .fine {
+    font-size: 13px;
+  }
+  form.vl-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    margin-top: 4px;
+  }
+  .vl-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    padding: 4px;
+    background: var(--sand);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+  }
+  .vl-tab {
+    border: 0;
+    background: transparent;
+    color: var(--mut);
+    font: 600 14px var(--body);
+    padding: 8px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    min-height: 38px;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  .vl-tab.active {
+    background: var(--bg);
+    color: var(--ink);
+    box-shadow: 0 1px 2px rgba(29, 26, 22, 0.08);
+  }
+  .vl-tab:focus-visible {
+    outline: 2px solid var(--acc);
+    outline-offset: 2px;
+  }
+  .vl-sent {
+    font-size: 15px;
+  }
+  .vl-dev {
+    justify-self: start;
+    font-size: 14px;
+    font-weight: 600;
+    background: var(--butter);
+    border: 1px dashed var(--sand-2);
+    border-radius: 10px;
+    padding: 6px 12px;
+  }
+  .vl-code {
+    font-size: 22px;
+    letter-spacing: 0.3em;
+    max-width: 220px;
+  }
+  .linkbtn {
+    justify-self: start;
+    background: none;
+    border: 0;
+    padding: 4px 0;
+    font: 600 14px var(--body);
+    color: var(--acc-t);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+  .linkbtn:disabled {
+    color: var(--mut);
+    text-decoration: none;
+    cursor: default;
+  }
+}
+
+/* in the booking slip: who is logged in */
+.kl .p-rides .who {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  font-size: 14px;
+  color: var(--mut);
+  background: var(--sage);
+  border-radius: 12px;
+  padding: 8px 12px;
+  margin-bottom: 14px;
+
+  & b {
+    color: var(--ink);
+  }
+  .linkbtn {
+    background: none;
+    border: 0;
+    padding: 0;
+    font: 600 14px var(--body);
+    color: var(--acc-t);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+}
+.kl .p-rides .slip form > label {
+  align-content: start; /* the name field stays its own height beside the verified number and its note */
+}
+.kl .p-rides .slip input[readonly] {
+  background: var(--sand);
+  color: var(--ink);
+}
+
+/* My bookings page */
+.kl .p-account {
+  .ph {
+    background: var(--peach);
+    padding: clamp(26px, 4vw, 44px) var(--gut);
+  }
+  .ph h1 {
+    font-size: clamp(30px, 3.6vw, 44px);
+    line-height: 1.08;
+  }
+  .wrap {
+    max-width: 960px;
+  }
+  .band {
+    padding-top: clamp(24px, 3.5vw, 40px);
+  }
+  & label {
+    display: grid;
+    gap: 4px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--mut);
+  }
+  & input {
+    font: 16px var(--body);
+    padding: 8px 12px;
+    min-height: 48px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--ink);
+    width: 100%;
+  }
+  & input:focus {
+    border-color: var(--acc);
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(242, 160, 101, 0.25);
+  }
+  .btn {
+    min-height: 48px;
+    padding: 0 24px;
+  }
+  .btn.wide {
+    width: 100%;
+  }
+  .err {
+    color: #b4372a;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .err:empty {
+    display: none;
+  }
+  .acc-login {
+    max-width: 460px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    padding: clamp(18px, 2.4vw, 28px);
+  }
+  .acc-msg {
+    display: grid;
+    justify-items: start;
+    gap: 14px;
+  }
+  .acc-who {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 16px;
+    margin-bottom: 20px;
+    font-size: 15px;
+    color: var(--mut);
+  }
+  .acc-who .btn {
+    min-height: 40px;
+    padding: 0 18px;
+    font-size: 15px;
+  }
+  .acc-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .acc-profile {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 16px 18px;
+    margin-bottom: 20px;
+  }
+  .acc-profile input[readonly] {
+    background: var(--sand);
+    color: var(--mut);
+  }
+  .acc-profile-foot {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+  }
+  .acc-cancel {
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+  }
+  .acc-cancel .linkbtn {
+    background: none;
+    border: 0;
+    padding: 2px 0;
+    font: 600 14px var(--body);
+    color: #b4372a;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+  .acc-cancel-box {
+    display: grid;
+    gap: 8px;
+  }
+  .acc-cancel-box .btn {
+    min-height: 38px;
+    padding: 0 16px;
+    font-size: 14px;
+  }
+  .btn.danger {
+    background: #fbe9e5;
+    color: #9e2d21;
+    border: 1px solid #ecc6be;
+  }
+  .btn.danger:hover {
+    background: #f5d6cf;
+  }
+  .acc-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .acc-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 16px 18px 18px;
+    display: grid;
+    gap: 10px;
+    align-content: start;
+  }
+  .acc-card h3 {
+    font-size: 21px;
+  }
+  .acc-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .acc-code {
+    font: 400 20px/1.1 var(--disp);
+    letter-spacing: 0.02em;
+    background: var(--butter);
+    border-radius: 10px;
+    padding: 4px 10px;
+  }
+  .acc-st {
+    font-size: 13px;
+    font-weight: 600;
+    border-radius: 999px;
+    padding: 4px 10px;
+    background: var(--water);
+    color: var(--river);
+  }
+  .acc-st.waiting {
+    background: var(--butter);
+    color: var(--acc-t);
+  }
+  .acc-st.confirmed,
+  .acc-st.riding {
+    background: var(--wa-soft);
+    color: #2f6b3f;
+  }
+  .acc-st.done {
+    background: var(--sand);
+    color: var(--mut);
+  }
+  .acc-st.cancelled {
+    background: #fbe9e5;
+    color: #b4372a;
+  }
+  & dl {
+    margin: 0;
+    display: grid;
+    gap: 4px;
+    font-size: 15px;
+  }
+  & dl div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  & dt {
+    color: var(--mut);
+  }
+  & dd {
+    margin: 0;
+    text-align: right;
+  }
+}
+
+@media (max-width: 700px) {
+  .kl .p-account .acc-list,
+  .kl .p-account .acc-profile {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Printable booking receipt (/account/[code]) */
+.kl .p-account .acc-receipt-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.kl .p-account .acc-receipt {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: clamp(20px, 3vw, 32px);
+}
+.kl .p-account .acc-receipt-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding-bottom: 16px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+}
+.kl .p-account .acc-receipt-brand {
+  font: 400 28px/1.1 var(--disp);
+  color: var(--ink);
+}
+.kl .p-account .acc-receipt h2 {
+  font-size: 24px;
+  margin: 0 0 14px;
+}
+.kl .p-account .acc-receipt-dl {
+  margin: 0;
+  display: grid;
+  gap: 8px;
+}
+.kl .p-account .acc-receipt-totals {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.kl .p-account .acc-receipt-totals .sum {
+  font-weight: 700;
+  font-size: 17px;
+  padding-top: 6px;
+}
+@media print {
+  .kl > header,
+  .kl > footer,
+  .no-print {
+    display: none !important;
+  }
+  .kl .p-account .band {
+    padding: 0;
+  }
+  .kl .p-account .acc-receipt {
+    border: 0;
+    padding: 0;
+  }
+}

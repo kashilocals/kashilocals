@@ -1,0 +1,582 @@
+{
+  "metaTitle": "Explore Kashi",
+  "metaDescription": "A short local guide to Varanasi: temples, things to do, what to eat, ride routes and day trips, and when to visit.",
+  "jump": {
+    "label": "Guide sections",
+    "links": [
+      {
+        "label": "Today",
+        "href": "#today"
+      },
+      {
+        "label": "Temples",
+        "href": "#temples"
+      },
+      {
+        "label": "Things to do",
+        "href": "#experiences"
+      },
+      {
+        "label": "Food",
+        "href": "#food"
+      },
+      {
+        "label": "Day trips",
+        "href": "#trips"
+      },
+      {
+        "label": "Plan",
+        "href": "#plan"
+      },
+      {
+        "label": "Ghats ↗",
+        "href": "/ghats"
+      }
+    ]
+  },
+  "intro": {
+    "banner": {
+      "image": "x-palace",
+      "alt": "Historic buildings along the ghats of Varanasi"
+    },
+    "title": "Explore Kashi",
+    "lede": "The short local guide: what's on today, where to go and what to eat. Timings change with seasons and festivals, so confirm locally."
+  },
+  "today": {
+    "labels": [
+      "Evening aarti, Dashashwamedh",
+      "Subah-e-Banaras, Assi",
+      "Eat this month",
+      "This month"
+    ],
+    "fallback": "Check locally",
+    "seasonByMonth": [
+      0,
+      0,
+      1,
+      1,
+      1,
+      1,
+      2,
+      2,
+      2,
+      3,
+      0,
+      0
+    ],
+    "aarti": [
+      "About 5:45 to 6:15 pm",
+      "About 6:45 to 7:00 pm",
+      "About 6:45 pm; moves up the steps if flooded",
+      "About 6:00 to 6:15 pm"
+    ],
+    "subah": [
+      "About 5:30 to 6:00 am",
+      "About 4:45 to 5:00 am",
+      "About 5:00 am",
+      "About 5:15 am"
+    ],
+    "eatByMonth": [
+      "Malaiyyo and choora matar",
+      "Malaiyyo and choora matar",
+      "Kachori and tamatar chaat",
+      "Thandai and lassi",
+      "Thandai and lassi",
+      "Thandai and lassi",
+      "Thandai and lassi",
+      "Kachori and tamatar chaat",
+      "Kachori and tamatar chaat",
+      "Kachori and tamatar chaat",
+      "Malaiyyo and choora matar",
+      "Malaiyyo and choora matar"
+    ],
+    "monthNote": [
+      "Makar Sankranti kites",
+      "Mahashivratri",
+      "Holi",
+      "Sankat Mochan music festival",
+      "Ganga Dussehra",
+      "Monsoon; ghats may flood",
+      "Sawan Mondays",
+      "Sawan continues",
+      "Ramnagar Ramlila",
+      "Durga Puja and Diwali",
+      "Dev Deepawali",
+      "Winter fog mornings"
+    ]
+  },
+  "temples": {
+    "title": "Temples",
+    "lede": "Dress modestly and carry little. Expect queues on Mondays and festival days; hours are typical.",
+    "hoursLabel": "Hours",
+    "items": [
+      {
+        "name": "Shri Kashi Vishwanath",
+        "text": "Jyotirlinga of Shiva and the heart of the city, reached through the wide Vishwanath Dham corridor from the river.",
+        "hours": "About 3 am to 11 pm; Mangala Aarti 3 to 4 am (ticketed)"
+      },
+      {
+        "name": "Kaal Bhairav",
+        "text": "The fierce guardian, the \"kotwal\" of Kashi. Tradition says you visit him to ask permission to stay.",
+        "hours": "About 5 am to 1:30 pm, 4:30 to 9:30 pm"
+      },
+      {
+        "name": "Sankat Mochan",
+        "text": "Hanuman temple founded by Tulsidas, in a shaded grove. Known for besan laddoos and its April music festival.",
+        "hours": "About 5 am to 10 pm"
+      },
+      {
+        "name": "Durga Kund",
+        "text": "Red 18th-century temple of Durga beside a stepped tank. Very busy during Navratri.",
+        "hours": "About 5 am to noon, 3:30 to 9 pm"
+      },
+      {
+        "name": "Annapurna Devi",
+        "text": "Goddess of food, a lane away from Vishwanath. The golden idol is shown around Dhanteras.",
+        "hours": "Early morning to late evening; check locally"
+      },
+      {
+        "name": "Tulsi Manas Mandir",
+        "text": "White marble temple with the Ramcharitmanas inscribed on its walls, beside Durga Kund.",
+        "hours": "About 5:30 am to noon, 3:30 to 9 pm"
+      },
+      {
+        "name": "Bharat Mata Mandir",
+        "text": "No idols, just a vast marble relief map of undivided India, opened by Gandhi in 1936.",
+        "hours": "Daytime; hours vary by season. Free"
+      },
+      {
+        "name": "New Vishwanath (BHU)",
+        "text": "Tall white temple inside the BHU campus, open to all; a calm alternative to the old-city crowds.",
+        "hours": "About 4 am to noon, 1 to 9 pm"
+      }
+    ]
+  },
+  "experiences": {
+    "title": "Things to do",
+    "lede": "From the dawn river to evening music. Costs are typical public ranges.",
+    "filterLabel": "Filter things to do",
+    "allLabel": "All",
+    "items": [
+      {
+        "title": "Sunrise boat ride",
+        "text": "Row from Assi or Dashashwamedh as the ghats light up. The best hour in Varanasi.",
+        "duration": "1–2 hrs",
+        "when": "From about 5:30 am",
+        "price": "Shared ₹80–150 a seat; private ₹400–700 an hour",
+        "tags": [
+          "Riverside",
+          "Early bird"
+        ],
+        "icon": "boat"
+      },
+      {
+        "title": "Evening Ganga Aarti",
+        "text": "Fire, bells and chants at Dashashwamedh. Watch from the steps or a boat.",
+        "duration": "45–60 min",
+        "when": "Around sunset",
+        "price": "Free; boat seats extra",
+        "tags": [
+          "Spiritual",
+          "Riverside"
+        ],
+        "icon": "lamp"
+      },
+      {
+        "title": "Subah-e-Banaras",
+        "text": "Dawn aarti, chanting, classical music and yoga on the Assi Ghat stage, every morning.",
+        "duration": "About 2 hrs",
+        "when": "Before sunrise",
+        "price": "Free",
+        "tags": [
+          "Spiritual",
+          "Early bird"
+        ],
+        "icon": "sun"
+      },
+      {
+        "title": "Heritage walk in the galis",
+        "text": "Old lanes from Chowk to the ghats: shrines, havelis, wrestling akharas, silk shops.",
+        "duration": "2–3 hrs",
+        "when": "Morning",
+        "price": "Guided around ₹1,000–1,200 per person",
+        "tags": [
+          "Heritage"
+        ],
+        "icon": "arch"
+      },
+      {
+        "title": "Banarasi food walk",
+        "text": "Kachori, chaat, lassi and seasonal sweets with someone who knows which stall is on today.",
+        "duration": "2–3 hrs",
+        "when": "Morning or evening",
+        "price": "₹800–1,100 per person",
+        "tags": [
+          "Food"
+        ],
+        "icon": "bowl"
+      },
+      {
+        "title": "Sarnath half-day",
+        "text": "Where the Buddha gave his first sermon: Dhamek Stupa, the museum and monasteries.",
+        "duration": "3–4 hrs",
+        "when": "Morning; museum shut Fridays",
+        "price": "Site ₹25 Indians, ₹300 foreigners",
+        "tags": [
+          "Heritage",
+          "Spiritual"
+        ],
+        "icon": "stupa"
+      },
+      {
+        "title": "Silk weaving visit",
+        "text": "Watch Banarasi brocade come off the handloom in Madanpura or Sarnath.",
+        "duration": "1–2 hrs",
+        "when": "Daytime, not Fridays",
+        "price": "Free to watch; skip commission stops",
+        "tags": [
+          "Heritage"
+        ],
+        "icon": "loom"
+      },
+      {
+        "title": "Ramnagar Fort",
+        "text": "The Kashi Naresh’s 18th-century fort across the river, with vintage cars and a museum.",
+        "duration": "2 hrs",
+        "when": "10 am to 5 pm",
+        "price": "Small museum fee",
+        "tags": [
+          "Heritage"
+        ],
+        "icon": "fort"
+      },
+      {
+        "title": "Classical music evening",
+        "text": "Banaras gharana tabla, sitar and vocal recitals in small music houses near Assi.",
+        "duration": "1–2 hrs",
+        "when": "Evenings",
+        "price": "₹200–500 typically",
+        "tags": [
+          "Culture"
+        ],
+        "icon": "tabla"
+      }
+    ]
+  },
+  "food": {
+    "title": "What to eat, and when",
+    "lede": "Banaras eats breakfast early and sweets all day. Stalls move, so treat names as starting points and follow the queue.",
+    "winterMonths": [
+      0,
+      1,
+      10,
+      11
+    ],
+    "nowSuffix": " · now",
+    "items": [
+      {
+        "name": "Kachori-sabzi and jalebi",
+        "where": "Classic breakfast; Ram Bhandar in Thatheri Bazar and stalls around Chowk",
+        "season": "Mornings"
+      },
+      {
+        "name": "Malaiyyo",
+        "where": "Saffron milk foam set by the winter dew, in clay cups around Chowk",
+        "season": "Winter only",
+        "winterOnly": true
+      },
+      {
+        "name": "Tamatar chaat",
+        "where": "Spiced tomato mash in a kulhad; Kashi Chaat Bhandar at Godowlia",
+        "season": "Evenings"
+      },
+      {
+        "name": "Lassi",
+        "where": "Thick and malai-topped; Blue Lassi near Manikarnika, and Pahalwan Lassi at Lanka",
+        "season": "All day"
+      },
+      {
+        "name": "Banarasi paan",
+        "where": "The city’s signature digestive; start with a meetha paan",
+        "season": "After meals"
+      },
+      {
+        "name": "Thandai",
+        "where": "Chilled milk with nuts and spices, a Holi and Shivratri staple. Skip the bhang versions",
+        "season": "Summer, festivals"
+      },
+      {
+        "name": "Baati chokha",
+        "where": "Wheat dough baked over coals, with smoky mashed aubergine and potato",
+        "season": "Lunch"
+      },
+      {
+        "name": "Choora matar",
+        "where": "Flattened rice with fresh green peas and ghee",
+        "season": "Winter only",
+        "winterOnly": true
+      }
+    ]
+  },
+  "trips": {
+    "title": "Ride routes and day trips",
+    "lede": "Approximate road distances from Godowlia. Start early and be back before dark.",
+    "routes": [
+      {
+        "title": "The Buddha road",
+        "distance": "About 24 km round trip",
+        "stops": [
+          "Godowlia",
+          "Bharat Mata",
+          "Sarnath",
+          "Chaukhandi Stupa"
+        ],
+        "note": "Half a day. Sarnath museum is closed on Fridays."
+      },
+      {
+        "title": "Campus and fort loop",
+        "distance": "About 30 km round trip",
+        "stops": [
+          "Assi Ghat",
+          "Durga Kund",
+          "BHU",
+          "Ramnagar Fort"
+        ],
+        "note": "Ride BHU in daylight at 30 km/h; the fort museum shuts at 5 pm."
+      },
+      {
+        "title": "The waterfall run",
+        "distance": "About 105 km round trip",
+        "stops": [
+          "Lanka",
+          "Ramnagar",
+          "Ahraura",
+          "Lakhaniya Dari"
+        ],
+        "note": "A 2–3 km walk over rocks to the fall. The pool is very deep: don’t swim."
+      },
+      {
+        "title": "Chandraprabha forest",
+        "distance": "About 140 km round trip",
+        "stops": [
+          "Godowlia",
+          "Mughalsarai",
+          "Chakia",
+          "Rajdari & Devdari"
+        ],
+        "note": "Sanctuary open roughly 6 am to 5 pm, small entry fee. Leave by 7 am."
+      }
+    ],
+    "columns": {
+      "place": "Place",
+      "distance": "Distance",
+      "time": "Ride time",
+      "why": "Why go",
+      "ride": "Best on"
+    },
+    "table": [
+      {
+        "place": "Sarnath",
+        "km": 12,
+        "time": "30–40 min",
+        "why": "First sermon site, stupas, museum",
+        "ride": "Scooter"
+      },
+      {
+        "place": "Ramnagar Fort",
+        "km": 14,
+        "time": "35–45 min",
+        "why": "Royal fort and museum across the river",
+        "ride": "Scooter"
+      },
+      {
+        "place": "Chunar Fort",
+        "km": 40,
+        "time": "1 hr 15 min",
+        "why": "Clifftop fort on a Ganga bend",
+        "ride": "Motorcycle"
+      },
+      {
+        "place": "Lakhaniya Dari falls",
+        "km": 52,
+        "time": "1.5–2 hrs",
+        "why": "Tall forest waterfall near Ahraura",
+        "ride": "Motorcycle"
+      },
+      {
+        "place": "Rajdari & Devdari falls",
+        "km": 68,
+        "time": "About 2 hrs",
+        "why": "Stepped falls in Chandraprabha; best Aug to Feb",
+        "ride": "Motorcycle"
+      },
+      {
+        "place": "Vindhyachal",
+        "km": 70,
+        "time": "2 hrs",
+        "why": "Vindhyavasini Devi temple on the Ganga",
+        "ride": "Motorcycle"
+      }
+    ]
+  },
+  "plan": {
+    "title": "Plan your visit",
+    "lede": "October to March is riding weather. Average daily high and low in °C; the outlined month is now.",
+    "months": [
+      {
+        "name": "Jan",
+        "high": 22,
+        "low": 9,
+        "rating": 3
+      },
+      {
+        "name": "Feb",
+        "high": 26,
+        "low": 12,
+        "rating": 3
+      },
+      {
+        "name": "Mar",
+        "high": 32,
+        "low": 17,
+        "rating": 2
+      },
+      {
+        "name": "Apr",
+        "high": 38,
+        "low": 22,
+        "rating": 1
+      },
+      {
+        "name": "May",
+        "high": 41,
+        "low": 26,
+        "rating": 1
+      },
+      {
+        "name": "Jun",
+        "high": 39,
+        "low": 28,
+        "rating": 1
+      },
+      {
+        "name": "Jul",
+        "high": 33,
+        "low": 27,
+        "rating": 1
+      },
+      {
+        "name": "Aug",
+        "high": 32,
+        "low": 26,
+        "rating": 1
+      },
+      {
+        "name": "Sep",
+        "high": 32,
+        "low": 25,
+        "rating": 2
+      },
+      {
+        "name": "Oct",
+        "high": 32,
+        "low": 21,
+        "rating": 3
+      },
+      {
+        "name": "Nov",
+        "high": 28,
+        "low": 15,
+        "rating": 3
+      },
+      {
+        "name": "Dec",
+        "high": 24,
+        "low": 10,
+        "rating": 3
+      }
+    ],
+    "key": [
+      {
+        "rating": 3,
+        "label": "Best for riding"
+      },
+      {
+        "rating": 2,
+        "label": "Fine, with care"
+      },
+      {
+        "rating": 1,
+        "label": "Hot or wet"
+      }
+    ],
+    "festivals": [
+      {
+        "name": "Makar Sankranti",
+        "when": "January",
+        "text": "Kites over the ghats; holy dips at dawn."
+      },
+      {
+        "name": "Mahashivratri",
+        "when": "Feb or March",
+        "text": "Night-long worship and Shiva processions."
+      },
+      {
+        "name": "Holi",
+        "when": "March",
+        "text": "Colours start at Vishwanath days before Holi."
+      },
+      {
+        "name": "Sawan",
+        "when": "July–August",
+        "text": "Kanwariyas every Monday; old-city diversions."
+      },
+      {
+        "name": "Ramnagar Ramlila",
+        "when": "Sept–October",
+        "text": "A month-long open-air Ramlila since the 1800s."
+      },
+      {
+        "name": "Dev Deepawali",
+        "when": "November",
+        "text": "Every ghat lit with diyas on Kartik Purnima."
+      }
+    ],
+    "cards": [
+      {
+        "title": "Getting here",
+        "items": [
+          "Airport (VNS), Babatpur: about 25 km, 45–60 min to Godowlia",
+          "Varanasi Junction (BSB, Cantt): about 5 km from the ghats",
+          "Banaras station (BSBS, Manduadih): about 6 km, newer and calmer",
+          "DDU Junction (Mughalsarai): about 17 km across the river"
+        ]
+      },
+      {
+        "title": "Temple etiquette",
+        "items": [
+          "Shoulders and knees covered; remove footwear where asked",
+          "Kashi Vishwanath: no phones, smartwatches, bags, pens or leather items; use the lockers at the gates",
+          "No photography at the cremation ghats; ignore \"wood donation\" touts"
+        ]
+      },
+      {
+        "title": "Riding safely",
+        "items": [
+          "Helmets for rider and pillion, every ride",
+          "Carry your licence, ID and the rental papers",
+          "Godowlia to Dashashwamedh and the Vishwanath corridor area are no-vehicle zones; park and walk",
+          "Fill up on the main roads; there are no pumps in the old city"
+        ]
+      }
+    ]
+  },
+  "cta": {
+    "title": "Ready to ride?",
+    "text": "Scooters from ₹399 a day. Check availability, choose your ride, and we confirm on WhatsApp.",
+    "button": "Book a ride",
+    "href": "/#book"
+  },
+  "sourceNote": "Travel information is gathered from public sources and changes often; please confirm timings, closures and prices locally.",
+  "sourceNoteLabel": "About this guide"
+}
