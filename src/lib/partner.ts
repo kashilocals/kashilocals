@@ -37,6 +37,7 @@ export async function partnerHome(partnerId: number) {
 
   const offers = await q(
     `select o.id, o.expires_at, k.code, k.quantity, k.pickup_date, k.return_date, k.days, k.delivery, a.name as area_name,
+            to_char(k.pickup_time, 'HH24:MI') as pickup_time, to_char(k.return_time, 'HH24:MI') as return_time,
             k.notes, m.name as model_name, m.type,
             (select coalesce(sum(v.net_rate_per_day), 0)::int * k.days
                from vehicle_blocks b join vehicles v on v.id = b.vehicle_id
@@ -58,6 +59,7 @@ export async function partnerHome(partnerId: number) {
 
   const bookings = await q(
     `select k.id, k.code, k.status, k.quantity, k.pickup_date, k.return_date, k.days, k.delivery, a.name as area_name,
+            to_char(k.pickup_time, 'HH24:MI') as pickup_time, to_char(k.return_time, 'HH24:MI') as return_time,
             case when k.status in ('confirmed', 'handed_over') then k.address end as address,
             k.notes, m.name as model_name,
             case when k.status in ('confirmed', 'handed_over') then c.name end as customer_name,

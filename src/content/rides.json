@@ -25,8 +25,9 @@
       }
     ],
     "area": "Staying near",
-    "errorOrder": "The return date is before the pick-up date.",
-    "errorPast": "The pick-up date is in the past."
+    "errorOrder": "The return is before the pick-up. Choose a later return.",
+    "errorPast": "The pick-up date is in the past.",
+    "errorTime": "That pick-up time has passed. Choose a later time."
   },
   "list": {
     "heading": "Scooters and motorcycles",
@@ -45,7 +46,7 @@
         "label": "Motorcycles"
       }
     ],
-    "addDates": "Add your pick-up and return dates to see what's free.",
+    "addDates": "Add your pick-up and return dates and times to see what's free.",
     "addDatesHint": "Prices are shown below; the totals appear once your dates are in.",
     "checking": "Checking what's free for your dates…",
     "freeTitle": "{n} free for {when}.",
@@ -95,7 +96,8 @@
       "days": "Days",
       "vehicles": "Vehicles",
       "delivery": "Delivery",
-      "deliveryFee": "Delivery fee",
+      "deliveryFee": "Drop-off & collection",
+      "deliveryCalc": "{fare} each way × 2 × {n} {vehicles}",
       "free": "Free",
       "rental": "Rental",
       "total": "Total",
@@ -122,10 +124,11 @@
       "intro": "Upload a clear photo or PDF of each. We check them before confirming your ride. Only the Kashi Locals team and the shop handing over your vehicle can see them.",
       "aadhaar": "Aadhaar card",
       "driving_licence": "Driving licence",
+      "physical": "Bring your original Aadhaar card and driving licence with you at pick-up and at drop-off. We can't hand over the vehicle without them.",
       "hint": "PDF or photo (JPG, PNG, HEIC…), up to 5 MB",
       "picked": "Ready to send: {name}"
     },
-    "licence": "I have a valid driving licence for {these} ({kind}).",
+    "licence": "I have a valid driving licence for {these} ({kind}), and I accept the rental rules.",
     "licenceThis": "this vehicle",
     "licenceThese": "these vehicles",
     "submit": "Send request",

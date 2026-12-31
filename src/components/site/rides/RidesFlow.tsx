@@ -3,18 +3,20 @@
 
 import Link from "next/link";
 import { Fragment, useEffect, useId, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from "react";
-import copy from "@/content/rides.json";
+import type rides from "@/content/rides.json";
 import { LoginBox } from "../account/LoginBox";
 import { useVisitor } from "../account/useVisitor";
 import { PhotoCredit } from "../Credits";
 import {
-  CONDITION_LABEL,
+  DEFAULT_TIME,
   displayPhone,
   fill,
   img,
   inr,
+  istNow,
   parseTrip,
-  shortDate,
+  rentalDays,
+  shortDateTime,
   STORE_KEY,
   tripQuery,
   type Area,
@@ -25,6 +27,8 @@ import {
 } from "../format";
 import { store, useStored, useToday } from "../hooks";
 import { InfoIcon } from "../icons";
+import { useLang } from "../LangProvider";
+import { TripWhen } from "../TripWhen";
 
 type Filter = "all" | VehicleType;
 // free: all free vehicles of the model; max: the most one line of a request can have.
@@ -49,20 +53,15 @@ type BookingResult = {
 };
 type Chosen = { m: CatalogModel; qty: number; stock: Stock | null };
 
-const L = copy.list;
-const D = copy.details;
-const DONE = copy.done;
-const DAY = 86_400_000;
 const MAX_TOTAL = 10; // vehicles in one request, as the server allows
 const MAX_FILE = 5 * 1024 * 1024;
 const DOC_KINDS: DocKind[] = ["aadhaar", "driving_licence"];
 // Some phones hand over HEIC photos with no type, so the extension counts too. The server checks the bytes.
 const DOC_EXT = /\.(pdf|jpe?g|png|gif|webp|heic|heif|avif|bmp|tiff?)$/i;
 
-const tripDays = (from: string, to: string) => Math.max(1, Math.round((Date.parse(to) - Date.parse(from)) / DAY));
 const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
 
-function fileProblem(f: File, label: string) {
+function fileProblem(f: File, label: string, D: (typeof rides)["details"]) {
   const typeOk = f.type === "application/pdf" || (f.type.startsWith("image/") && f.type !== "image/svg+xml") || (!f.type && DOC_EXT.test(f.name));
   if (!typeOk) return fill(D.errors.fileType, { doc: label });
   if (f.size > MAX_FILE) return fill(D.errors.fileSize, { doc: label });
@@ -86,6 +85,9 @@ export function RidesFlow({
   hasQuery: boolean;
   live?: boolean;
 }) {
+  const { rides: copy, rules, ui, locale } = useLang();
+  const L = copy.list;
+  const D = copy.details;
   const uid = useId();
   const today = useToday();
   const raw = useStored(STORE_KEY);
@@ -102,7 +104,9 @@ export function RidesFlow({
   const trip: Trip = {
     type: "",
     from: "",
+    fromTime: DEFAULT_TIME,
     to: "",
+    toTime: DEFAULT_TIME,
     delivery: "delivery",
     area: "",
     qty: 1,
@@ -114,12 +118,14 @@ export function RidesFlow({
   const filter: Filter = pickedFilter ?? (trip.type || "all");
 
   let tripError = "";
-  if (trip.from && trip.to && trip.to < trip.from) tripError = copy.trip.errorOrder;
+  if (trip.from && trip.to && (trip.to < trip.from || (trip.to === trip.from && trip.toTime <= trip.fromTime)))
+    tripError = copy.trip.errorOrder;
   else if (today && trip.from && trip.from < today) tripError = copy.trip.errorPast;
+  else if (today && trip.from === today && trip.fromTime <= istNow().time) tripError = copy.trip.errorTime;
   const ok = !!(trip.from && trip.to) && !tripError;
-  const days = ok ? tripDays(trip.from, trip.to) : 0;
+  const days = ok ? rentalDays(trip.from, trip.fromTime, trip.to, trip.toTime) : 0;
   const area = areas.find((a) => a.id === trip.area);
-  const when = ok ? `${shortDate(trip.from)} to ${shortDate(trip.to)}` : "";
+  const when = ok ? `${shortDateTime(trip.from, trip.fromTime, locale)} – ${shortDateTime(trip.to, trip.toTime, locale)}` : "";
 
   const remember = (t: Trip, f: Filter) => {
     store(STORE_KEY, { ...t, type: f === "all" ? "" : f });
@@ -135,16 +141,16 @@ export function RidesFlow({
   };
 
   // ---- live stock for the trip (per model, so it doesn't change as vehicles are added)
-  const key = ok && trip.area ? JSON.stringify([trip.from, trip.to, trip.area, trip.delivery]) : "";
+  const key = ok && trip.area ? JSON.stringify([trip.from, trip.to, trip.area, trip.delivery, trip.fromTime, trip.toTime]) : "";
   const [lookup, setLookup] = useState<Lookup | null>(null);
   useEffect(() => {
     if (!live || !key) return;
-    const [from, to, areaId, delivery] = JSON.parse(key) as [string, string, string, Delivery];
+    const [from, to, areaId, delivery, fromTime, toTime] = JSON.parse(key) as [string, string, string, Delivery, string, string];
     const ctrl = new AbortController();
     fetch("/api/availability", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ from, to, area: areaId, delivery, quantity: 1 }),
+      body: JSON.stringify({ from, to, fromTime, toTime, area: areaId, delivery, quantity: 1 }),
       signal: ctrl.signal,
     })
       .then(async (res) => {
@@ -239,14 +245,16 @@ export function RidesFlow({
 
   const pickFile = (kind: DocKind, e: ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0] ?? null;
-    const problem = f ? fileProblem(f, D.docs[kind]) : "";
+    const problem = f ? fileProblem(f, D.docs[kind], D) : "";
     if (problem) e.target.value = "";
     setFormError(problem);
     setFiles((cur) => ({ ...cur, [kind]: problem ? null : f }));
   };
 
   const delivery = trip.delivery === "delivery";
-  const fee = delivery ? (area?.delivery_fee ?? 0) : 0;
+  // "Bring it to me" is dropped off and collected again: the one-way fare twice, for every vehicle.
+  const fare = area?.delivery_fee ?? 0;
+  const fee = delivery ? fare * 2 * totalQty : 0;
   const rental = ok ? chosen.reduce((n, l) => n + l.m.price_per_day * days * l.qty, 0) : 0;
   const deposit = chosen.reduce((n, l) => n + l.m.deposit * l.qty, 0);
   const types = new Set(chosen.map((l) => l.m.type));
@@ -278,6 +286,8 @@ export function RidesFlow({
           lines: chosen.map((l) => ({ model: l.m.id, quantity: l.qty })),
           from: trip.from,
           to: trip.to,
+          fromTime: trip.fromTime,
+          toTime: trip.toTime,
           delivery: trip.delivery,
           area: trip.area,
           address: delivery ? form.address.trim() : "",
@@ -318,9 +328,9 @@ export function RidesFlow({
   const copyMessage = async (text: string) => {
     try {
       await navigator.clipboard.writeText(text);
-      setCopied(DONE.copied);
+      setCopied(copy.done.copied);
     } catch {
-      setCopied(DONE.copyFailed);
+      setCopied(copy.done.copyFailed);
     }
   };
 
@@ -373,19 +383,7 @@ export function RidesFlow({
           <h1 id={`${uid}-h1`}>{copy.title}</h1>
           <p className="lede">{copy.lede}</p>
           <form className="trip" noValidate aria-label={copy.trip.label} onSubmit={(e) => e.preventDefault()}>
-            <label>
-              {copy.trip.from}
-              <input type="date" min={today || undefined} value={trip.from} onChange={(e) => update({ from: e.target.value })} />
-            </label>
-            <label>
-              {copy.trip.to}
-              <input
-                type="date"
-                min={trip.from || today || undefined}
-                value={trip.to}
-                onChange={(e) => update({ to: e.target.value })}
-              />
-            </label>
+            <TripWhen value={trip} onChange={update} />
             <div className="tdel">
               <div className="lab" id={`${uid}-del`}>
                 {copy.trip.delivery}
@@ -498,7 +496,7 @@ export function RidesFlow({
                       <div>
                         <h3>{m.name}</h3>
                         <p className="spec">
-                          {m.spec} · {CONDITION_LABEL[m.condition].toLowerCase()} ·{" "}
+                          {m.spec} · {ui.conditions[m.condition].toLowerCase()} ·{" "}
                           {fill(D.lines.perDay, { price: inr(m.price_per_day) })}
                         </p>
                       </div>
@@ -535,7 +533,18 @@ export function RidesFlow({
                   )}
                   {delivery && (
                     <div>
-                      <span>{D.lines.deliveryFee}</span>
+                      <span>
+                        {D.lines.deliveryFee}
+                        {fee > 0 && (
+                          <small className="calc">
+                            {fill(D.lines.deliveryCalc, {
+                              fare: inr(fare),
+                              n: totalQty,
+                              vehicles: plural(totalQty, L.vehicleOne, L.vehicleMany),
+                            })}
+                          </small>
+                        )}
+                      </span>
                       <b>{fee ? inr(fee) : D.lines.free}</b>
                     </div>
                   )}
@@ -665,6 +674,9 @@ export function RidesFlow({
                     <fieldset className="docs full" style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
                       <legend className="lab">{D.docs.title}</legend>
                       <p className="fine">{D.docs.intro}</p>
+                      <p className="must" role="note">
+                        {D.docs.physical}
+                      </p>
                       {DOC_KINDS.map((k) => {
                         const f = files[k];
                         return (
@@ -686,6 +698,15 @@ export function RidesFlow({
                         );
                       })}
                     </fieldset>
+                    <details className="rules full">
+                      <summary>{rules.customer.title}</summary>
+                      <p className="fine">{rules.customer.intro}</p>
+                      <ol>
+                        {rules.customer.items.map((r) => (
+                          <li key={r}>{r}</li>
+                        ))}
+                      </ol>
+                    </details>
                     <label className="cb full">
                       <input
                         type="checkbox"
@@ -742,6 +763,7 @@ function QtyStepper({
   onSet: (n: number) => void;
   small?: boolean;
 }) {
+  const L = useLang().rides.list;
   return (
     <div className={`qty${small ? " sm" : ""}`} role="group" aria-label={fill(L.howMany, { name })}>
       <button type="button" aria-label={fill(L.fewer, { name })} onClick={() => onSet(qty - 1)}>
@@ -770,6 +792,8 @@ function ModelCard({
   canAddMore: boolean;
   onSet: (n: number) => void;
 }) {
+  const { rides, ui } = useLang();
+  const L = rides.list;
   const s = m.stock;
   const out = !!s && s.free === 0;
   const short = !!s && s.max < Math.max(qty, 1);
@@ -800,7 +824,7 @@ function ModelCard({
             </span>
           )}
           <span className="tag">
-            {L.condition} <b>{CONDITION_LABEL[m.condition]}</b>
+            {L.condition} <b>{ui.conditions[m.condition]}</b>
           </span>
         </div>
         <div className="pr">
@@ -844,6 +868,9 @@ function Done({
   onCopy: (text: string) => void;
   onAgain: () => void;
 }) {
+  const { rides } = useLang();
+  const L = rides.list;
+  const DONE = rides.done;
   const waitlisted = result.status === "waitlisted";
   const lines = result.lines ?? [];
   return (

@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
-import site from "@/content/site.json";
-import { displayPhone, inr, shortDate } from "../format";
+import { useLang } from "../LangProvider";
+import { displayPhone, fill, inr, shortDateTime } from "../format";
 
 export type ReceiptData = {
   code: string;
@@ -13,6 +13,8 @@ export type ReceiptData = {
   quantity: number;
   pickupDate: string;
   returnDate: string;
+  pickupTime?: string;
+  returnTime?: string;
   days: number;
   delivery: "delivery" | "pickup";
   areaName: string;
@@ -27,32 +29,34 @@ export type ReceiptData = {
   customerName: string | null;
   customerPhone: string | null;
   customerEmail: string | null;
-  // Other bookings sent in the same request (several vehicles), and the one that carries the delivery fee.
+  // Other bookings sent in the same request (several vehicles).
   sameRequest?: string[];
-  feeOn?: string | null;
 };
 
 export function BookingReceipt({ r, children }: { r: ReceiptData; children?: ReactNode }) {
+  const { site, ui, locale } = useLang();
   const L = site.account.lines;
+  const R = ui.receipt;
+  const days = `${r.days} ${r.days === 1 ? site.account.dayOne : site.account.dayMany}`;
   return (
     <section className="band">
       <div className="wrap" style={{ maxWidth: 680 }}>
         <div className="acc-receipt-actions no-print">
           <Link className="btn ghost" href="/account">
-            ← Back to My bookings
+            {R.back}
           </Link>
           <button type="button" className="btn" onClick={() => window.print()}>
-            Print / Save PDF
+            {R.print}
           </button>
         </div>
 
         <article className="acc-receipt">
           <header className="acc-receipt-head">
             <div>
-              <div className="acc-receipt-brand">Kashi Locals</div>
-              <div className="fine">Varanasi · Scooter &amp; motorcycle rentals</div>
+              <div className="acc-receipt-brand">{site.brand.name}</div>
+              <div className="fine">{R.tagline}</div>
             </div>
-            <div style={{ textAlign: "right" }}>
+            <div style={{ textAlign: "end" }}>
               <span className="acc-code">{r.code}</span>
               <div style={{ marginTop: 6 }}>
                 <span className={`acc-st ${r.stage}`}>{r.statusLabel}</span>
@@ -67,9 +71,9 @@ export function BookingReceipt({ r, children }: { r: ReceiptData; children?: Rea
 
           <dl className="acc-receipt-dl">
             <div>
-              <dt>Booked by</dt>
+              <dt>{R.bookedBy}</dt>
               <dd>
-                {r.customerName ?? "Guest"}
+                {r.customerName ?? R.guest}
                 {r.customerPhone ? ` · ${displayPhone(r.customerPhone)}` : ""}
                 {r.customerEmail ? ` · ${r.customerEmail}` : ""}
               </dd>
@@ -77,11 +81,11 @@ export function BookingReceipt({ r, children }: { r: ReceiptData; children?: Rea
             <div>
               <dt>{L.dates}</dt>
               <dd>
-                {shortDate(r.pickupDate)} to {shortDate(r.returnDate)} ({r.days} day{r.days === 1 ? "" : "s"})
+                {shortDateTime(r.pickupDate, r.pickupTime, locale)} – {shortDateTime(r.returnDate, r.returnTime, locale)} ({days})
               </dd>
             </div>
             <div>
-              <dt>{r.delivery === "delivery" ? "Delivery address" : "Pickup area"}</dt>
+              <dt>{r.delivery === "delivery" ? R.deliveryAddress : R.pickupArea}</dt>
               <dd>
                 {r.delivery === "delivery" && r.address ? `${r.address}, ` : ""}
                 {r.areaName}
@@ -89,20 +93,20 @@ export function BookingReceipt({ r, children }: { r: ReceiptData; children?: Rea
             </div>
             {r.notes && (
               <div>
-                <dt>Notes</dt>
+                <dt>{R.notes}</dt>
                 <dd>{r.notes}</dd>
               </div>
             )}
             {r.sameRequest && r.sameRequest.length > 0 && (
               <div>
-                <dt>Same request</dt>
+                <dt>{R.sameRequest}</dt>
                 <dd>{r.sameRequest.join(", ")}</dd>
               </div>
             )}
             <div>
               <dt>{L.requested}</dt>
               <dd>
-                {new Date(r.createdAt).toLocaleString("en-IN", {
+                {new Date(r.createdAt).toLocaleString(locale, {
                   day: "numeric",
                   month: "short",
                   year: "numeric",
@@ -115,29 +119,30 @@ export function BookingReceipt({ r, children }: { r: ReceiptData; children?: Rea
 
           <dl className="acc-receipt-dl acc-receipt-totals">
             <div>
-              <dt>
-                Rental ({inr(r.pricePerDay)} × {r.quantity} × {r.days} day{r.days === 1 ? "" : "s"})
-              </dt>
+              <dt>{fill(R.rental, { price: inr(r.pricePerDay), qty: r.quantity, days })}</dt>
               <dd>{inr(r.rentalAmount)}</dd>
             </div>
             {r.delivery === "delivery" && (
               <div>
-                <dt>Delivery fee</dt>
-                <dd>{r.deliveryFee ? inr(r.deliveryFee) : r.feeOn ? `Charged once, on ${r.feeOn}` : "Free"}</dd>
+                <dt>{R.delivery}</dt>
+                <dd>{r.deliveryFee ? inr(r.deliveryFee) : R.free}</dd>
               </div>
             )}
             <div className="sum">
-              <dt>Total (paid by UPI at handover)</dt>
+              <dt>{R.total}</dt>
               <dd>{inr(r.totalAmount)}</dd>
             </div>
             <div>
-              <dt>Refundable deposit</dt>
+              <dt>{R.deposit}</dt>
               <dd>{inr(r.depositAmount)}</dd>
             </div>
           </dl>
 
-          <p className="fine" style={{ marginTop: 18 }}>
-            Please carry a valid driving licence at handover. Two helmets are included with every booking. Nothing is charged online.
+          <p className="must" style={{ marginTop: 18 }}>
+            {R.originals}
+          </p>
+          <p className="fine" style={{ marginTop: 10 }}>
+            {R.fine}
           </p>
         </article>
         {children}

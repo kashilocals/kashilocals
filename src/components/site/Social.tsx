@@ -1,22 +1,24 @@
-import site from "@/content/site.json";
+import type site from "@/content/site.json";
 import { socialLink, type Contact } from "./format";
 import { SOCIAL_ICONS } from "./icons";
+
+type Social = (typeof site)["social"];
 
 const external = (key: string) => (key === "email" ? {} : { target: "_blank", rel: "noopener noreferrer" });
 
 // Instagram, Facebook and email cards for "Follow Kashi on two wheels". Until an account exists in
 // the settings, its card says "Coming soon" and is not a link.
-export function SocialCards({ contact }: { contact: Contact }) {
+export function SocialCards({ contact, social }: { contact: Contact; social: Social }) {
   return (
     <div className="soc">
-      {site.social.items.map(({ key, label }) => {
+      {social.items.map(({ key, label }) => {
         const link = socialLink(key, contact);
         const body = (
           <>
             {SOCIAL_ICONS[key]}
             <span>
               {label}
-              <small>{link ? link.text : site.social.comingSoon}</small>
+              <small>{link ? link.text : social.comingSoon}</small>
             </span>
           </>
         );
@@ -35,13 +37,13 @@ export function SocialCards({ contact }: { contact: Contact }) {
 }
 
 // Round icon links in the footer.
-export function SocialIcons({ contact }: { contact: Contact }) {
+export function SocialIcons({ contact, social }: { contact: Contact; social: Social }) {
   return (
     <div className="fsoc">
-      {site.social.items.map(({ key, label }) => {
+      {social.items.map(({ key, label }) => {
         const link = socialLink(key, contact);
         if (!link) {
-          const soon = `${label} (${site.social.comingSoon.toLowerCase()})`;
+          const soon = `${label} (${social.comingSoon.toLowerCase()})`;
           return (
             <span key={key} role="img" aria-label={soon} title={soon}>
               {SOCIAL_ICONS[key]}

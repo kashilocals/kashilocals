@@ -1,0 +1,56 @@
+{
+  "_about": "Interface text that used to be typed into the visitor components: the language menu, vehicle conditions, the profile editor, the booking receipt and the ID documents panel.",
+  "language": {
+    "label": "Language",
+    "choose": "Choose your language",
+    "note": "Prices, booking codes and our WhatsApp chat stay the same in every language."
+  },
+  "conditions": { "good": "Good", "very_good": "Very good", "like_new": "Like new" },
+  "profile": {
+    "edit": "Edit details",
+    "close": "Close",
+    "name": "Your name",
+    "whatsapp": "WhatsApp number",
+    "email": "Email address",
+    "save": "Save details",
+    "saving": "Saving…",
+    "errorName": "Please enter your name.",
+    "errorSave": "Could not save your details.",
+    "network": "Could not reach Kashi Locals. Please try again."
+  },
+  "receipt": {
+    "metaTitle": "Booking receipt",
+    "back": "← Back to My bookings",
+    "print": "Print / Save PDF",
+    "tagline": "Varanasi · Scooter & motorcycle rentals",
+    "bookedBy": "Booked by",
+    "guest": "Guest",
+    "deliveryAddress": "Delivery address",
+    "pickupArea": "Pick-up area",
+    "notes": "Notes",
+    "sameRequest": "Same request",
+    "rental": "Rental ({price} × {qty} × {days})",
+    "delivery": "Drop-off & collection",
+    "free": "Free",
+    "total": "Total (paid by UPI at handover)",
+    "deposit": "Refundable deposit",
+    "originals": "Bring your original Aadhaar card and driving licence at pick-up and at drop-off. We can't hand over the vehicle without them.",
+    "fine": "A rental day is 24 hours from the pick-up time. Two helmets are included with every booking. Nothing is charged online."
+  },
+  "documents": {
+    "title": "Your ID documents",
+    "intro": "We check your Aadhaar card and driving licence before confirming. Only the Kashi Locals team and the shop handing over your vehicle can see them.",
+    "originals": "Bring the original Aadhaar card and driving licence with you at pick-up and at drop-off.",
+    "kinds": { "aadhaar": "Aadhaar card", "driving_licence": "Driving licence" },
+    "status": { "pending": "Being checked", "verified": "Verified", "rejected": "Please upload it again" },
+    "missing": "Not uploaded",
+    "upload": "Upload",
+    "replace": "Replace",
+    "uploading": "Uploading…",
+    "hint": "PDF or photo (JPG, PNG, HEIC…), up to 5 MB.",
+    "uploaded": "{doc} uploaded. We'll check it again shortly.",
+    "fileType": "{doc}: please upload a PDF or a photo.",
+    "fileSize": "{doc} is over 5 MB. Please upload a smaller photo or PDF.",
+    "failed": "We couldn't upload that. Please try again."
+  }
+}

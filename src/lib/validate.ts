@@ -15,16 +15,28 @@ export const whatsapp = z
   .transform((d) => (d.length === 10 && /^[6-9]/.test(d) ? `91${d}` : d))
   .pipe(z.string().regex(/^[1-9]\d{9,14}$/, "Enter a WhatsApp number with its country code"));
 
+// Times are 24-hour 'HH:MM' on the half hour, Varanasi time. Older pages send none: 08:00 (the default pick-up and return time).
+export const tripTime = z
+  .string()
+  .regex(/^([01]\d|2[0-3]):[03]0$/, "Use a time like 10:00 or 18:30")
+  .optional()
+  .default("08:00");
+
 const tripFields = {
   from: isoDate,
   to: isoDate,
+  fromTime: tripTime,
+  toTime: tripTime,
   area: z.string().min(1).max(40),
   delivery: z.enum(["delivery", "pickup"]),
   quantity: z.coerce.number().int().min(1).max(10).default(1),
 };
 
-function datesInOrder<T extends { from: string; to: string }>(v: T, ctx: z.RefinementCtx) {
+function datesInOrder<T extends { from: string; to: string; fromTime?: string; toTime?: string }>(v: T, ctx: z.RefinementCtx) {
   if (v.to < v.from) ctx.addIssue({ code: "custom", path: ["to"], message: "The return date is before the pick-up date" });
+  else if (v.to === v.from && v.fromTime && v.toTime && v.toTime <= v.fromTime) {
+    ctx.addIssue({ code: "custom", path: ["toTime"], message: "The return time is before the pick-up time" });
+  }
 }
 
 export const availabilityInput = z
@@ -48,6 +60,8 @@ export const requestInput = z
   .object({
     from: tripFields.from,
     to: tripFields.to,
+    fromTime: tripFields.fromTime,
+    toTime: tripFields.toTime,
     area: tripFields.area,
     delivery: tripFields.delivery,
     lines: z.array(requestLine).min(1, "Choose at least one vehicle").max(10, "Choose at most 10 models"),

@@ -415,6 +415,78 @@
     margin-top: 6px;
   }
 
+  /* reviews */
+  .revs {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(14px, 2vw, 22px);
+  }
+  .revs figure {
+    margin: 0;
+    height: 100%;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    gap: 12px;
+    padding: 22px 22px 20px;
+    border-radius: 22px;
+    background: #fcf7f0;
+    border: 1px solid var(--line);
+    transition: transform 0.25s, box-shadow 0.25s;
+  }
+  .revs figure:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 14px 34px rgba(29, 23, 18, 0.08);
+  }
+  .stars {
+    color: var(--gold);
+    font-size: 18px;
+    letter-spacing: 2px;
+  }
+  .stars span {
+    color: var(--sand-2);
+  }
+  .revs blockquote {
+    margin: 0;
+    font-size: 16.5px;
+    line-height: 1.55;
+  }
+  .revs blockquote p {
+    margin: 0;
+  }
+  .revs blockquote p::before {
+    content: "\201C";
+  }
+  .revs blockquote p::after {
+    content: "\201D";
+  }
+  .revs figcaption {
+    display: grid;
+    gap: 2px;
+    font-size: 14px;
+    color: var(--mut);
+  }
+  .revs figcaption b {
+    color: var(--ink);
+    font-size: 15px;
+  }
+  .rev-badge {
+    margin-left: 8px;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: var(--butter);
+    color: var(--acc-t);
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .rev-note {
+    margin: 8px 0 0;
+    font-size: 13px;
+    color: var(--acc-t);
+  }
+
   /* guide tiles */
   .wat {
     background: linear-gradient(180deg, #fff 0, var(--water) 100%);
@@ -757,6 +829,9 @@
     .steps {
       grid-template-columns: minmax(0, 1fr);
       gap: 28px;
+    }
+    .revs {
+      grid-template-columns: minmax(0, 1fr);
     }
     .steps::before {
       display: none;

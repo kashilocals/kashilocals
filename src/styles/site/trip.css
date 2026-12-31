@@ -1,0 +1,519 @@
+/* Booking helpers shared by the home card, /rides and My bookings: the pick-up / return picker
+   (TripWhen), the red "bring the originals" note, and the rental rules. Scoped under .kl. */
+
+.kl {
+  /* the two fields: look like the form's inputs, open the calendar */
+  .wfield {
+    display: grid;
+    align-content: end;
+  }
+  .wbtn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    min-height: 50px;
+    padding: 6px 12px 6px 14px;
+    border-radius: 14px;
+    border: 1.5px solid var(--line);
+    background: #fcfaf7;
+    color: var(--ink);
+    font: 16px var(--body);
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .wbtn:hover {
+    border-color: var(--sand-2);
+  }
+  .wbtn:focus-visible {
+    border-color: var(--gold);
+    outline: none;
+    box-shadow: 0 0 0 4px rgba(245, 165, 36, 0.2);
+  }
+  .wbtn > span {
+    display: grid;
+    line-height: 1.2;
+    overflow: hidden;
+  }
+  .wbtn b {
+    font-size: 15px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .wbtn small {
+    font-size: 13px;
+    color: var(--mut);
+    font-variant-numeric: tabular-nums;
+  }
+  .wbtn.empty b {
+    color: var(--mut);
+    font-weight: 400;
+  }
+  .wbtn svg {
+    width: 20px;
+    height: 20px;
+    flex: none;
+    fill: none;
+    stroke: var(--acc-t);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+  }
+
+  /* the calendar dialog */
+  .wpick {
+    width: min(760px, calc(100vw - 24px));
+    max-height: calc(100dvh - 24px);
+    padding: 0;
+    border: 0;
+    border-radius: 24px;
+    background: #fff;
+    color: var(--ink);
+    box-shadow: 0 30px 80px rgba(29, 23, 18, 0.3);
+    overflow: auto;
+  }
+  .wpick::backdrop {
+    background: rgba(20, 13, 8, 0.5);
+  }
+  .wpick[open] {
+    animation: kl-pop 0.25s ease-out;
+  }
+  .wpin {
+    display: grid;
+    gap: 14px;
+    padding: 20px clamp(16px, 3vw, 26px) 20px;
+  }
+  .whead {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .whead h2 {
+    font-size: clamp(24px, 3vw, 30px);
+  }
+  .whead .fine {
+    margin: 4px 0 0;
+    font-size: 13px;
+  }
+  .wx {
+    flex: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 0;
+    background: #f6f1ea;
+    color: var(--ink);
+    font-size: 24px;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .wx:hover {
+    background: var(--sand);
+  }
+  .wsum {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .wsum button {
+    display: grid;
+    gap: 1px;
+    text-align: left;
+    padding: 10px 14px;
+    border-radius: 14px;
+    border: 1.5px solid var(--line);
+    background: #fcfaf7;
+    color: var(--ink);
+    font: 15px var(--body);
+    cursor: pointer;
+  }
+  .wsum button.on {
+    border-color: var(--gold);
+    background: #fff8ea;
+    box-shadow: 0 0 0 3px rgba(245, 165, 36, 0.18);
+  }
+  .wsum .lab {
+    margin: 0;
+    font-size: 12px;
+  }
+  .wsum b {
+    font-weight: 600;
+  }
+  .wsum small {
+    color: var(--mut);
+    font-variant-numeric: tabular-nums;
+  }
+  .wstep {
+    margin: -4px 0 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--acc-t);
+  }
+
+  .wcal {
+    position: relative;
+  }
+  .wnav {
+    position: absolute;
+    top: -4px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--ink);
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+    z-index: 1;
+  }
+  .wnav.prev {
+    left: 0;
+  }
+  .wnav.next {
+    right: 0;
+  }
+  .wnav:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+  .wmonths {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px;
+  }
+  .wmonth h3 {
+    font-family: var(--body);
+    font-size: 16px;
+    font-weight: 700;
+    text-align: center;
+    line-height: 28px;
+    margin-bottom: 8px;
+  }
+  .wgrid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    row-gap: 2px;
+  }
+  .wd {
+    text-align: center;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--mut);
+    padding-bottom: 4px;
+  }
+  .wday {
+    position: relative;
+    height: 40px;
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    font: 500 15px var(--body);
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    border-radius: 12px;
+  }
+  .wday:hover:not(:disabled) {
+    background: var(--sand);
+  }
+  .wday:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: -2px;
+  }
+  .wday:disabled {
+    color: #c9bfb4;
+    cursor: default;
+  }
+  .wday.today::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 5px;
+    width: 4px;
+    height: 4px;
+    margin-left: -2px;
+    border-radius: 50%;
+    background: var(--acc-t);
+  }
+  .wday.in {
+    background: #fff1d6;
+    border-radius: 0;
+  }
+  .wday.start,
+  .wday.end {
+    background: var(--gold);
+    color: var(--gold-ink);
+    font-weight: 700;
+  }
+  .wday.start:hover,
+  .wday.end:hover {
+    background: var(--gold-h);
+  }
+
+  .wtimes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 14px;
+  }
+  .wtimes label {
+    display: grid;
+    gap: 5px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--mut);
+  }
+  .wtimes select {
+    font: 16px var(--body);
+    font-variant-numeric: tabular-nums;
+    padding: 8px 14px;
+    min-height: 48px;
+    border-radius: 14px;
+    border: 1.5px solid var(--line);
+    background: #fcfaf7;
+    color: var(--ink);
+    width: 100%;
+  }
+  .wtimes select:disabled {
+    opacity: 0.55;
+  }
+  .wfoot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-top: 1px solid var(--line);
+    padding-top: 14px;
+  }
+  .wfoot .fine {
+    margin: 2px 0 0;
+    font-size: 13px;
+  }
+  .wdur {
+    font-size: 15px;
+  }
+  .wacts {
+    display: flex;
+    gap: 8px;
+    margin-left: auto;
+  }
+  .wacts .btn {
+    min-height: 46px;
+    padding: 0 20px;
+  }
+
+  /* "Bring the originals": must be seen, so red */
+  .must {
+    margin: 0;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid #f1c2b8;
+    background: #fdf0ed;
+    color: #b4372a;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.45;
+  }
+
+  /* rental rules: a short numbered list that opens */
+  .rules {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: #fcfaf7;
+    padding: 4px 14px;
+  }
+  .rules summary {
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    min-height: 40px;
+    display: flex;
+    align-items: center;
+    color: var(--ink);
+  }
+  .rules[open] summary {
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 8px;
+  }
+  .rules .fine {
+    margin: 0 0 6px;
+  }
+  .rules ol {
+    margin: 0 0 10px;
+    padding-left: 20px;
+    display: grid;
+    gap: 6px;
+    font-size: 14px;
+    line-height: 1.45;
+  }
+  .lines .calc {
+    display: block;
+    font-size: 12.5px;
+    color: var(--mut);
+  }
+}
+
+@media (max-width: 640px) {
+  .kl {
+    .wpick {
+      width: 100vw;
+      max-width: 100vw;
+      max-height: 92dvh;
+      margin: auto 0 0;
+      border-radius: 24px 24px 0 0;
+    }
+    .wmonths {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    /* one month at a time on a phone */
+    .wmonth + .wmonth {
+      display: none;
+    }
+    .wday {
+      height: 44px;
+    }
+    .wacts {
+      width: 100%;
+    }
+    .wacts .btn {
+      flex: 1;
+    }
+  }
+}
+
+@media print {
+  .kl .rules {
+    border: 0;
+    padding: 0;
+  }
+}
+
+/* Language menu in the header: a globe and the current language; opens a list of the ten. */
+.kl {
+  .langm {
+    position: relative;
+    flex: none;
+  }
+  .langm > summary {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 0 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    list-style: none;
+    font-size: 15px;
+    font-weight: 500;
+    transition: background 0.2s;
+  }
+  .langm > summary::-webkit-details-marker {
+    display: none;
+  }
+  .langm > summary:hover,
+  .langm[open] > summary {
+    background: rgba(29, 23, 18, 0.06);
+  }
+  .top.clear .langm > summary:hover,
+  .top.clear .langm[open] > summary {
+    background: rgba(255, 255, 255, 0.16);
+  }
+  .langm svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+  }
+  .langm-code {
+    display: none;
+    font-size: 13px;
+    letter-spacing: 0.04em;
+  }
+  .langm-pop {
+    position: absolute;
+    top: calc(100% + 8px);
+    inset-inline-end: 0;
+    z-index: 50;
+    width: 260px;
+    padding: 14px;
+    border-radius: 16px;
+    background: #fff;
+    color: var(--ink);
+    box-shadow: 0 18px 40px rgba(29, 23, 18, 0.18), 0 0 0 1px var(--line);
+  }
+  .langm-pop b {
+    display: block;
+    margin: 0 4px 8px;
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0.7;
+  }
+  .langm-pop ul {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .langm-pop a {
+    display: block;
+    padding: 9px 10px;
+    border-radius: 10px;
+    text-decoration: none;
+    font-size: 15px;
+  }
+  .langm-pop a:hover {
+    background: #f6f1ea;
+  }
+  .langm-pop a[aria-checked="true"] {
+    background: #fff4de;
+    font-weight: 600;
+  }
+  .langm-pop p {
+    margin: 10px 4px 0;
+    font-size: 12px;
+    line-height: 1.4;
+    opacity: 0.65;
+  }
+}
+
+@media (max-width: 1080px) {
+  .kl .langm {
+    margin-inline-start: auto;
+  }
+  .kl .top .langm ~ .btn {
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .kl .langm-name {
+    display: none;
+  }
+  .kl .langm-code {
+    display: inline;
+  }
+  .kl .langm > summary {
+    padding: 0 8px;
+  }
+}
+
+/* Right-to-left languages (Hebrew): the layout mirrors through the dir attribute; these
+   keep a few one-sided spacings pointing the right way. */
+.kl[dir="rtl"] {
+  .nav {
+    margin-left: 0;
+    margin-right: auto;
+  }
+}
+@media (max-width: 1080px) {
+  .kl[dir="rtl"] .top .btn {
+    margin-right: 0;
+  }
+}

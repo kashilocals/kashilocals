@@ -2,16 +2,17 @@
 
 import Link from "next/link";
 import { useId, useState, type FormEvent } from "react";
-import site from "@/content/site.json";
-import { displayPhone, fill, inr, shortDate } from "../format";
+import { useLang } from "../LangProvider";
+import { displayPhone, fill, inr, shortDateTime } from "../format";
 import { LoginBox } from "./LoginBox";
 import { useVisitor, type VisitorBooking, type VisitorCustomer } from "./useVisitor";
 
-const A = site.account;
 const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
 
-// My bookings: log in with a one-time code, manage contact details, view and cancel requests.
+// My bookings: log in with a one-time code, manage contact details, see requests (each opens its own page).
 export function AccountView() {
+  const { site, ui } = useLang();
+  const A = site.account;
   const uid = useId();
   const visitor = useVisitor();
   const [editing, setEditing] = useState(false);
@@ -65,7 +66,7 @@ export function AccountView() {
                 </span>
                 <div className="acc-actions">
                   <button type="button" className="btn ghost" onClick={() => setEditing((v) => !v)}>
-                    {editing ? "Close" : "Edit details"}
+                    {editing ? ui.profile.close : ui.profile.edit}
                   </button>
                   <button type="button" className="btn ghost" onClick={() => void visitor.logout()}>
                     {A.logout}
@@ -93,7 +94,7 @@ export function AccountView() {
               ) : (
                 <ul className="acc-list">
                   {visitor.bookings.map((b) => (
-                    <BookingCard key={b.code} b={b} onCancelled={visitor.reload} />
+                    <BookingCard key={b.code} b={b} />
                   ))}
                 </ul>
               )}
@@ -112,6 +113,7 @@ function ProfileEditor({
   customer: VisitorCustomer;
   onSaved: (c: VisitorCustomer) => void;
 }) {
+  const P = useLang().ui.profile;
   const [name, setName] = useState(customer.name ?? "");
   const [phone, setPhone] = useState(customer.phone ?? "");
   const [email, setEmail] = useState(customer.email ?? "");
@@ -122,7 +124,7 @@ function ProfileEditor({
     e.preventDefault();
     setErr("");
     if (name.trim().length < 2) {
-      setErr("Please enter your name.");
+      setErr(P.errorName);
       return;
     }
     setBusy(true);
@@ -138,12 +140,12 @@ function ProfileEditor({
       });
       const body = (await res.json().catch(() => ({}))) as { customer?: VisitorCustomer; error?: string };
       if (!res.ok || !body.customer) {
-        setErr(body.error || "Could not save your details.");
+        setErr(body.error || P.errorSave);
         return;
       }
       onSaved(body.customer);
     } catch {
-      setErr("Could not reach Kashi Locals. Please try again.");
+      setErr(P.network);
     } finally {
       setBusy(false);
     }
@@ -152,11 +154,11 @@ function ProfileEditor({
   return (
     <form className="acc-profile" onSubmit={submit} noValidate>
       <label>
-        Your name
+        {P.name}
         <input autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} />
       </label>
       <label>
-        WhatsApp number
+        {P.whatsapp}
         {customer.phone ? (
           <input type="tel" readOnly value={displayPhone(customer.phone)} />
         ) : (
@@ -170,7 +172,7 @@ function ProfileEditor({
         )}
       </label>
       <label>
-        Email address
+        {P.email}
         {customer.email ? (
           <input type="email" readOnly value={customer.email} />
         ) : (
@@ -188,119 +190,56 @@ function ProfileEditor({
           {err}
         </p>
         <button className="btn" type="submit" disabled={busy}>
-          {busy ? "Saving…" : "Save details"}
+          {busy ? P.saving : P.save}
         </button>
       </div>
     </form>
   );
 }
 
-function BookingCard({ b, onCancelled }: { b: VisitorBooking; onCancelled: () => void }) {
+// One request in the list. The whole card opens the booking's page, which has the full details,
+// the ID documents, the rules and (at the very end) the cancel button: cancelling takes a
+// deliberate extra step rather than sitting on the list.
+function BookingCard({ b }: { b: VisitorBooking }) {
+  const { site, locale } = useLang();
+  const A = site.account;
   const L = A.lines;
-  const [confirmOpen, setConfirmOpen] = useState(false);
-  const [reason, setReason] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [err, setErr] = useState("");
-
-  const cancel = async () => {
-    setBusy(true);
-    setErr("");
-    try {
-      const res = await fetch(`/api/account/bookings/${encodeURIComponent(b.code)}/cancel`, {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ reason: reason.trim() || undefined }),
-      });
-      const body = (await res.json().catch(() => ({}))) as { error?: string };
-      if (!res.ok) {
-        setErr(body.error || "Could not cancel this request.");
-        return;
-      }
-      setConfirmOpen(false);
-      onCancelled();
-    } catch {
-      setErr("Could not reach Kashi Locals. Please try again.");
-    } finally {
-      setBusy(false);
-    }
-  };
-
   return (
     <li className="acc-card">
-      <div className="acc-top">
-        <Link className="acc-code" href={`/account/${encodeURIComponent(b.code)}`} style={{ textDecoration: "none", color: "inherit" }}>
-          {b.code}
-        </Link>
-        <span className={`acc-st ${b.stage}`}>{b.status}</span>
-      </div>
-      <h3>
-        {b.quantity > 1 ? `${b.quantity} × ` : ""}
-        {b.model_name}
-      </h3>
-      <dl>
-        <div>
-          <dt>{L.dates}</dt>
-          <dd>
-            {shortDate(b.pickup_date)} to {shortDate(b.return_date)} ({b.days} {plural(b.days, A.dayOne, A.dayMany)})
-          </dd>
+      <Link className="acc-open" href={`/account/${encodeURIComponent(b.code)}`}>
+        <div className="acc-top">
+          <span className="acc-code">{b.code}</span>
+          <span className={`acc-st ${b.stage}`}>{A.statuses[b.stage] ?? b.status}</span>
         </div>
-        <div>
-          <dt>{L.staying}</dt>
-          <dd>
-            {b.delivery === "delivery" && b.address ? `${b.address}, ` : ""}
-            {b.area_name} · {b.delivery === "delivery" ? L.delivery : L.pickup}
-          </dd>
-        </div>
-        <div>
-          <dt>{L.total}</dt>
-          <dd>
-            <b>{inr(b.total)}</b>
-          </dd>
-        </div>
-        {b.deposit > 0 && (
+        <h3>
+          {b.quantity > 1 ? `${b.quantity} × ` : ""}
+          {b.model_name}
+        </h3>
+        <dl>
           <div>
-            <dt>{L.deposit}</dt>
-            <dd>{inr(b.deposit)}</dd>
+            <dt>{L.dates}</dt>
+            <dd>
+              {shortDateTime(b.pickup_date, b.pickup_time, locale)} – {shortDateTime(b.return_date, b.return_time, locale)} ({b.days}{" "}
+              {plural(b.days, A.dayOne, A.dayMany)})
+            </dd>
           </div>
-        )}
-        <div>
-          <dt>{L.requested}</dt>
-          <dd>{new Date(b.requested_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</dd>
-        </div>
-      </dl>
-
-      {b.cancellable && (
-        <div className="acc-cancel">
-          {!confirmOpen ? (
-            <button type="button" className="linkbtn danger" onClick={() => setConfirmOpen(true)}>
-              Cancel request
-            </button>
-          ) : (
-            <div className="acc-cancel-box">
-              <input
-                type="text"
-                maxLength={200}
-                placeholder="Reason (optional)"
-                value={reason}
-                onChange={(e) => setReason(e.target.value)}
-              />
-              <div className="acc-actions">
-                <button type="button" className="btn danger" disabled={busy} onClick={() => void cancel()}>
-                  {busy ? "Cancelling…" : "Confirm cancel"}
-                </button>
-                <button type="button" className="btn ghost" disabled={busy} onClick={() => setConfirmOpen(false)}>
-                  Keep booking
-                </button>
-              </div>
-              {err && (
-                <p className="err" role="alert">
-                  {err}
-                </p>
-              )}
-            </div>
-          )}
-        </div>
-      )}
+          <div>
+            <dt>{L.staying}</dt>
+            <dd>
+              {b.area_name} · {b.delivery === "delivery" ? L.delivery : L.pickup}
+            </dd>
+          </div>
+          <div>
+            <dt>{L.total}</dt>
+            <dd>
+              <b>{inr(b.total)}</b>
+            </dd>
+          </div>
+        </dl>
+        <span className="acc-more">
+          {A.open} <i aria-hidden="true">→</i>
+        </span>
+      </Link>
     </li>
   );
 }

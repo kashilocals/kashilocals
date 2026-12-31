@@ -1,0 +1,56 @@
+{
+  "_about": "Rules shown to visitors (when booking and on each booking) and to vendors (in the vendor app, in Hindi and English). Agreed with the team on 31 Dec 2026.",
+  "customer": {
+    "title": "Rental rules",
+    "intro": "Please read these before you send your request.",
+    "items": [
+      "Bring the original Aadhaar card and driving licence you uploaded, at pick-up and at drop-off. Without them we can't hand over the vehicle.",
+      "Your licence must cover the vehicle: a scooter licence (MCWOG) for scooters, a geared two-wheeler licence (MCWG) for motorcycles. You must be 18 or older.",
+      "Helmets are compulsory for the rider and the pillion. Two come with every vehicle.",
+      "At most two people on one vehicle.",
+      "A rental day is 24 hours from your pick-up time. If you need more time, tell us on WhatsApp in advance, before your return time; a late return can be charged as an extra day.",
+      "Fuel isn't included. Return the vehicle with about the same fuel it had when you got it; it doesn't need to be exact.",
+      "Traffic fines (challans) during your rental are yours to pay.",
+      "Damage or loss beyond normal wear is paid from the refundable deposit. The deposit is limited: if the damage costs more, the rest is charged to you.",
+      "Take a video of the vehicle all round, with the vendor, before you ride off. It protects you and the vendor if there's a question about damage later.",
+      "Don't ride after drinking, and don't lend the vehicle to anyone else.",
+      "Pay only Kashi Locals, by UPI at handover. Never pay cash to the person handing over the vehicle."
+    ]
+  },
+  "vendor": {
+    "en": {
+      "title": "Rules for vendors",
+      "items": [
+        "Hand over only to the visitor named in the booking. Check their original Aadhaar card and driving licence against the copies in the app before giving the keys.",
+        "The licence must cover the vehicle: a scooter licence (MCWOG) for scooters, a geared licence (MCWG) for motorcycles.",
+        "Give a clean, serviced vehicle with valid RC, insurance and PUC papers, and two helmets.",
+        "Before the visitor rides off, take a video of the vehicle all round together with them, and note the fuel level and odometer reading. Do the same at return.",
+        "Be on time: hand over and collect at the booked time. For delivery bookings, drop the vehicle at the address in the app and collect it at the end.",
+        "Never take money from the visitor. They pay Kashi Locals by UPI at handover, and your share is paid out to you.",
+        "Keep the visitor's phone number, address and ID private, and use them only for this booking.",
+        "Mark \"Handed over\" and \"Returned\" in the app as soon as it happens.",
+        "Answer new requests before the timer runs out, and accept only if the vehicles are really free.",
+        "Accident, damage, breakdown, or a visitor who hasn't told us in advance that they'll be late: call the Kashi Locals team at once. Damage costing more than the deposit is charged to the visitor, so record it clearly."
+      ]
+    },
+    "hi": {
+      "title": "वेंडर के लिए नियम",
+      "items": [
+        "गाड़ी सिर्फ़ उसी ग्राहक को दें जिसका नाम बुकिंग में है। चाबी देने से पहले उसका असली आधार कार्ड और ड्राइविंग लाइसेंस ऐप में अपलोड की गई कॉपी से मिलाएँ।",
+        "लाइसेंस गाड़ी के हिसाब से होना चाहिए: स्कूटर के लिए बिना गियर वाला (MCWOG), बाइक के लिए गियर वाला (MCWG)।",
+        "गाड़ी साफ़ और सर्विस की हुई हो, साथ में वैध RC, बीमा और PUC हो, और दो हेलमेट दें।",
+        "ग्राहक के गाड़ी ले जाने से पहले उसके साथ मिलकर गाड़ी का चारों तरफ़ से वीडियो बनाएँ, और पेट्रोल व मीटर (किलोमीटर) लिख लें। गाड़ी वापस आने पर भी यही करें।",
+        "समय पर पहुँचें: बुकिंग के समय पर गाड़ी दें और वापस लें। डिलीवरी वाली बुकिंग में गाड़ी ऐप में दिए पते पर पहुँचाएँ और आख़िर में वहीं से वापस लें।",
+        "ग्राहक से कभी पैसे न लें। ग्राहक गाड़ी लेते समय Kashi Locals को UPI से भुगतान करता है, और आपका हिस्सा आपको भेजा जाता है।",
+        "ग्राहक का फ़ोन नंबर, पता और ID किसी को न दें, और सिर्फ़ इसी बुकिंग के लिए इस्तेमाल करें।",
+        "गाड़ी देते ही \"गाड़ी दे दी\" और वापस आते ही \"गाड़ी वापस आई\" ऐप में दबाएँ।",
+        "नई रिक्वेस्ट का जवाब टाइमर ख़त्म होने से पहले दें, और तभी स्वीकार करें जब गाड़ियाँ सच में खाली हों।",
+        "दुर्घटना, नुकसान, गाड़ी ख़राब होने पर, या ग्राहक बिना पहले बताए देर करे तो, तुरंत Kashi Locals टीम को फ़ोन करें। जमा राशि से ज़्यादा का नुकसान ग्राहक से लिया जाता है, इसलिए नुकसान साफ़ रिकॉर्ड करें।"
+      ]
+    },
+    "handoverCheck": {
+      "en": "Before handing over: check the visitor's original Aadhaar and driving licence.",
+      "hi": "गाड़ी देने से पहले: ग्राहक का असली आधार और ड्राइविंग लाइसेंस जाँचें।"
+    }
+  }
+}

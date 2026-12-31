@@ -86,7 +86,7 @@ Before sending a ride request, a visitor logs in with their mobile / WhatsApp nu
 ## How a booking moves
 
 1. **Visitor checks availability** (`POST /api/availability`). The search is logged in `availability_searches`, so you can count demand even when nothing is free.
-2. **Visitor logs in with a code and sends a request** (`POST /api/bookings`, multipart). They can pick one vehicle or several, also of different models; each model becomes its own booking line (`bookings.request_id` links them to one row in `requests`), so every line is offered and accepted on its own and different partners can take different lines. The delivery fee is charged once, on the first line. With the request they upload their **Aadhaar card** and **driving licence** (PDF or a photo: JPG, PNG, HEIC, WEBP and similar, up to 5 MB each; the type is checked from the file's bytes). The request goes to the number they verified. Each line is `requested`, or `waitlisted` if nothing is free.
+2. **Visitor logs in with a code and sends a request** (`POST /api/bookings`, multipart). They can pick one vehicle or several, also of different models; each model becomes its own booking line (`bookings.request_id` links them to one row in `requests`), so every line is offered and accepted on its own and different partners can take different lines. Each trip has a pick-up and a return date **and time** (24-hour, Varanasi time; a rental day is 24 hours from the pick-up time). "Bring it to me" is charged per line as 2 × the area's one-way fare × vehicles (drop-off and collection; every area starts at ₹99 one way). With the request they upload their **Aadhaar card** and **driving licence** (PDF or a photo: JPG, PNG, HEIC, WEBP and similar, up to 5 MB each; the type is checked from the file's bytes). The request goes to the number they verified. Each line is `requested`, or `waitlisted` if nothing is free.
 3. **Admin offers it to a partner** (or auto-offer does). The partner's vehicles are held for the answer window, 15 minutes by default (`vehicle_blocks`, kind `hold`).
 4. **Partner accepts or declines** in the partner app. A decline or a timeout frees the hold and the request goes back to the admin (or to the next partner, with auto-offer on).
 5. **The documents are checked.** The team (booking drawer) or the partner who accepted a line (partner app) opens each file and marks it verified, or rejected with a reason. The visitor sees the reason on their booking page and can upload a new copy. Files live in `request_documents` and are only served to the team and to that partner, never on a public URL.
@@ -121,6 +121,16 @@ A partner can switch a vehicle off, or block dates (repair, rented at the shop),
 **Redirects** (`next.config.ts`): `/login` → `/admin/login`, `/partner` → `/vendor`.
 
 **Metadata / System:** `/robots.txt`, `/sitemap.xml`, custom 404 (`/_not-found`).
+
+### Languages
+
+The website comes in 10 languages, chosen for who visits Kashi: English, हिन्दी, বাংলা, 日本語, 한국어, Deutsch, Français, Español, עברית (right to left) and ไทย. The globe menu in the header switches language and remembers the choice in a cookie (`kl_lang`).
+
+- Addresses stay the same in every language (`/rides`). The proxy (`src/proxy.ts`) serves them from `src/app/(site)/[lang]/...` in the visitor's chosen language, else their browser's language, else English. `/hi/rides` also works, for example in a shared link.
+- English text lives in `src/content/*.json`. Each other language is one flat file, `src/content/i18n/<lang>.json`, that maps a path to its translation, e.g. `"rides.details.submit": "अनुरोध भेजें"`.
+- A line missing from a translation file shows in English, so new English text is safe to add before it's translated.
+- The back office, emails, WhatsApp messages and server error messages stay in English (the vendor app keeps its own English/Hindi switch).
+- The translations were machine-written. Have a native speaker check them before relying on them.
 
 ### API routes
 
@@ -197,7 +207,7 @@ Schema: `db/migrations/001_schema.sql` (tables) and `002_functions.sql` (availab
 
 | Table | Holds |
 |---|---|
-| `areas` | Delivery areas and their delivery fee |
+| `areas` | Delivery areas and their one-way delivery fare per vehicle |
 | `vehicle_models` | What visitors choose: model, price per day (must end in 99), deposit, photo |
 | `partners`, `partner_delivery_areas` | Back-office rental partners and where they deliver |
 | `vehicles` | Each partner's actual vehicles, net rate to the partner, paper expiry dates |
@@ -226,10 +236,12 @@ db/seed            JSON sample data
 scripts            database start/stop, migrate/seed, and the check scripts
 src/lib            server code: database, logins, availability, bookings, offers, dashboard
 src/app/api        API routes (public, admin, partner)
-src/app/(site)     website pages
+src/app/(site)     website pages, under [lang]
 src/app/(office)   /admin (dashboard, vendors) and /vendor (vendor portal), each with its own login
 src/components     React components for the website and the back office
 src/content        website text and photo lists (JSON)
+src/content/i18n   translations of the website text, one file per language
+src/i18n           language list and the code that applies translations
 public/img         website photos
 ```
 

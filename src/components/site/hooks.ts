@@ -20,7 +20,7 @@ export function useReducedMotion() {
   );
 }
 
-// Today's date in the browser ('YYYY-MM-DD'), or '' while server rendering.
+// Today's date in Varanasi ('YYYY-MM-DD'), or '' while server rendering.
 export function useToday() {
   return useSyncExternalStore(noop, localToday, () => "");
 }

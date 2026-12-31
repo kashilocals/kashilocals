@@ -303,7 +303,7 @@ export default function AdminDashboard({ initial, adminName }: { initial: Overvi
                           )}
                         </td>
                         <td>
-                          {shortDate(b.pickup_date)} – {shortDate(b.return_date)}
+                          {shortDate(b.pickup_date)} {b.pickup_time} – {shortDate(b.return_date)} {b.return_time}
                           <div className="o-mut o-small">
                             {b.days} day{b.days > 1 ? "s" : ""}
                           </div>

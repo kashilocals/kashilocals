@@ -2,21 +2,24 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import explore from "@/content/explore.json";
+import { asLang, getContent } from "@/i18n/content";
 import { monthIST } from "@/components/site/data";
 import { img } from "@/components/site/format";
 import { JumpNav } from "@/components/site/guide/JumpNav";
 import { ThingsToDo } from "@/components/site/guide/ThingsToDo";
 
-export const metadata: Metadata = {
-  title: explore.metaTitle,
-  description: explore.metaDescription,
-};
+type Explore = ReturnType<typeof getContent>["explore"];
+
+export async function generateMetadata({ params }: PageProps<"/[lang]/explore">): Promise<Metadata> {
+  const { explore } = getContent(asLang((await params).lang));
+  return { title: explore.metaTitle, description: explore.metaDescription };
+}
 
 // The short local guide. Everything comes from content/explore.json; the parts that depend on
 // the month in Varanasi (today's timings, what's in season, the outlined month) are worked out
 // per request and stream into the prerendered page.
-export default function ExplorePage() {
+export default async function ExplorePage({ params }: PageProps<"/[lang]/explore">) {
+  const { explore } = getContent(asLang((await params).lang));
   const { intro, temples, experiences, food, trips, plan, cta } = explore;
   return (
     <main className="p-explore">
@@ -29,8 +32,8 @@ export default function ExplorePage() {
           </figure>
           <h1 id="explore-h1">{intro.title}</h1>
           <p className="lede">{intro.lede}</p>
-          <Suspense fallback={<Today month={null} />}>
-            <LiveToday />
+          <Suspense fallback={<Today explore={explore} month={null} />}>
+            <LiveToday explore={explore} />
           </Suspense>
         </div>
       </section>
@@ -72,8 +75,8 @@ export default function ExplorePage() {
             <h2 id="food-h">{food.title}</h2>
             <p className="lede">{food.lede}</p>
           </div>
-          <Suspense fallback={<FoodMenu month={null} />}>
-            <LiveFoodMenu />
+          <Suspense fallback={<FoodMenu explore={explore} month={null} />}>
+            <LiveFoodMenu explore={explore} />
           </Suspense>
         </div>
       </section>
@@ -139,8 +142,8 @@ export default function ExplorePage() {
             <h2 id="plan-h">{plan.title}</h2>
             <p className="lede">{plan.lede}</p>
           </div>
-          <Suspense fallback={<Months month={null} />}>
-            <LiveMonths />
+          <Suspense fallback={<Months explore={explore} month={null} />}>
+            <LiveMonths explore={explore} />
           </Suspense>
           <div className="key">
             {plan.key.map((k) => (
@@ -196,7 +199,7 @@ export default function ExplorePage() {
 
 // ---- parts that depend on the month in Varanasi
 
-function Today({ month }: { month: number | null }) {
+function Today({ explore, month }: { explore: Explore; month: number | null }) {
   const t = explore.today;
   const season = month === null ? null : t.seasonByMonth[month];
   const values =
@@ -215,7 +218,7 @@ function Today({ month }: { month: number | null }) {
   );
 }
 
-function FoodMenu({ month }: { month: number | null }) {
+function FoodMenu({ explore, month }: { explore: Explore; month: number | null }) {
   const { food } = explore;
   const winter = month !== null && food.winterMonths.includes(month);
   return (
@@ -238,7 +241,7 @@ function FoodMenu({ month }: { month: number | null }) {
   );
 }
 
-function Months({ month }: { month: number | null }) {
+function Months({ explore, month }: { explore: Explore; month: number | null }) {
   return (
     <div className="months" data-reveal="stagger">
       {explore.plan.months.map((m, i) => (
@@ -253,12 +256,12 @@ function Months({ month }: { month: number | null }) {
   );
 }
 
-async function LiveToday() {
-  return <Today month={await monthIST()} />;
+async function LiveToday({ explore }: { explore: Explore }) {
+  return <Today explore={explore} month={await monthIST()} />;
 }
-async function LiveFoodMenu() {
-  return <FoodMenu month={await monthIST()} />;
+async function LiveFoodMenu({ explore }: { explore: Explore }) {
+  return <FoodMenu explore={explore} month={await monthIST()} />;
 }
-async function LiveMonths() {
-  return <Months month={await monthIST()} />;
+async function LiveMonths({ explore }: { explore: Explore }) {
+  return <Months explore={explore} month={await monthIST()} />;
 }

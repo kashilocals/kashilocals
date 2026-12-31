@@ -38,7 +38,7 @@ export default function CatalogManager({
   const [models, setModels] = useState(initialModels);
   const [areas, setAreas] = useState(initialAreas);
   const [busy, setBusy] = useState<string | null>(null);
-  const [newArea, setNewArea] = useState({ id: "", name: "", delivery_fee: "0", sort_order: "10" });
+  const [newArea, setNewArea] = useState({ id: "", name: "", delivery_fee: "99", sort_order: "10" });
   const { show, node: toast } = useToast();
 
   async function saveModel(id: string, patch: Partial<CatalogModelAdmin>) {
@@ -124,7 +124,8 @@ export default function CatalogManager({
           <div>
             <h2>Delivery areas &amp; fees</h2>
             <p className="o-mut o-small" style={{ margin: "4px 0 0" }}>
-              Controls the &ldquo;Staying near&rdquo; dropdown and delivery fees on the website.
+              Controls the &ldquo;Staying near&rdquo; dropdown and delivery fees on the website. The fee is one way, for
+              one vehicle: a &ldquo;Bring it to me&rdquo; booking pays it twice (drop-off and collection) for every vehicle.
             </p>
           </div>
         </div>
@@ -133,7 +134,7 @@ export default function CatalogManager({
             <tr>
               <th>ID</th>
               <th>Area name</th>
-              <th>Delivery fee (₹)</th>
+              <th>One-way fee per vehicle (₹)</th>
               <th>Order</th>
               <th>Active</th>
               <th />

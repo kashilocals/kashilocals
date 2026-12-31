@@ -36,8 +36,9 @@
     ],
     "submit": "Check availability",
     "errorDates": "Please choose your pick-up and return dates.",
-    "errorOrder": "The return date is before the pick-up date.",
+    "errorOrder": "The return is before the pick-up. Choose a later return.",
     "errorPast": "The pick-up date is in the past.",
+    "errorTime": "That pick-up time has passed. Choose a later time.",
     "errorArea": "Please choose where you're staying.",
     "trust": "Free to ask, nothing to pay online. We confirm on WhatsApp."
   },
@@ -57,6 +58,20 @@
     "noteWithNumber": "Or book a ride above and we will reply there.",
     "bookButton": "Book a ride",
     "chatButton": "Chat on WhatsApp"
+  },
+  "reviews": {
+    "_about": "Real reviews go in items: { name, from, ride, when, rating (1-5), text }. While items is empty the section is hidden on the live site; in development the samples show (marked as samples) so the layout can be checked. Never put made-up reviews in items.",
+    "title": "What riders say",
+    "lede": "From visitors who explored Kashi on two wheels with us.",
+    "starsLabel": "{n} out of 5 stars",
+    "sampleBadge": "Sample",
+    "sampleNote": "Sample reviews, shown only while developing. Add real ones to home.json (reviews.items) and these go away.",
+    "items": [],
+    "samples": [
+      { "name": "Sample rider", "from": "Germany", "ride": "Honda Activa · 3 days", "when": "Jan 2027", "rating": 5, "text": "The scooter was brought to our guest house at Assi on time, with two helmets. Riding to Sarnath at sunrise was the best morning of the trip." },
+      { "name": "Sample rider", "from": "Bengaluru", "ride": "Royal Enfield Classic · 2 days", "when": "Dec 2026", "rating": 5, "text": "Clear price, quick WhatsApp replies and a bike in great shape. The handover took five minutes." },
+      { "name": "Sample rider", "from": "Japan", "ride": "TVS Jupiter · 4 days", "when": "Nov 2026", "rating": 4, "text": "Easy booking in English, and the team helped with the route to the old city lanes. Would rent again." }
+    ]
   },
   "explore": {
     "title": "More of Kashi",
@@ -131,7 +146,7 @@
       { "q": "Can I book and pay here?", "a": "Requests are free and non-binding. We confirm the vehicle, price and delivery time on WhatsApp; nothing is paid on this website." },
       { "q": "What does it cost?", "a": "Scooters start at ₹399 a day and motorcycles at ₹599. Each vehicle’s price depends on its model and condition, and you see it before you choose. A day is 24 hours from pick-up." },
       { "q": "What documents do I need?", "a": "A driving licence for the vehicle type (gearless or geared) and a photo ID. Foreign visitors should carry their passport, visa, home licence and an International Driving Permit." },
-      { "q": "Can it be brought to my hotel or homestay?", "a": "Choose \"Bring it to me\" and add your address when you send your details. We confirm the time, and any delivery charge, on WhatsApp." },
+      { "q": "Can it be brought to my hotel or homestay?", "a": "Choose \"Bring it to me\" and add your address when you send your details. We drop it off and collect it again for ₹99 each way per vehicle (₹198 for one vehicle), and confirm the time on WhatsApp." },
       { "q": "Do I get the exact vehicle in the photo?", "a": "You choose the model. The colour may differ from the photo." },
       { "q": "What if it breaks down?", "a": "Message us on WhatsApp with your location and we’ll help you sort it out." }
     ]

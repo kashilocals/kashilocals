@@ -4,12 +4,13 @@ import { useRouter } from "next/navigation";
 import { useId, useMemo, useState, type FormEvent } from "react";
 import type home from "@/content/home.json";
 import { ChatIcon } from "../icons";
-import { parseTrip, STORE_KEY, tripQuery, type Area, type Delivery, type Trip, type VehicleType } from "../format";
+import { DEFAULT_TIME, istNow, parseTrip, STORE_KEY, tripQuery, type Area, type Delivery, type Trip, type VehicleType } from "../format";
 import { store, useStored, useToday } from "../hooks";
+import { TripWhen } from "../TripWhen";
 
 type Copy = (typeof home)["booking"];
 
-// The booking card over the foot of the hero: vehicle type (no prices), dates, delivery or collect,
+// The booking card over the foot of the hero: vehicle type (no prices), dates and times, delivery or collect,
 // area and how many. "Check availability" opens /rides with the trip in the address.
 // The last search is remembered in localStorage, as on the static site.
 export function BookingCard({ copy, areas }: { copy: Copy; areas: Area[] }) {
@@ -28,7 +29,18 @@ export function BookingCard({ copy, areas }: { copy: Copy; areas: Area[] }) {
     }
   }, [raw]);
 
-  const trip: Trip = { type: "scooter", from: "", to: "", delivery: "delivery", area: "", qty: 1, ...stored, ...edits };
+  const trip: Trip = {
+    type: "scooter",
+    from: "",
+    fromTime: DEFAULT_TIME,
+    to: "",
+    toTime: DEFAULT_TIME,
+    delivery: "delivery",
+    area: "",
+    qty: 1,
+    ...stored,
+    ...edits,
+  };
   // Remembered dates that have passed are dropped; an unknown area falls back to the first one.
   if (today && trip.from && trip.from < today && !edits.from) trip.from = "";
   if (today && trip.to && trip.to < today && !edits.to) trip.to = "";
@@ -45,8 +57,9 @@ export function BookingCard({ copy, areas }: { copy: Copy; areas: Area[] }) {
     e.preventDefault();
     let err = "";
     if (!trip.from || !trip.to) err = copy.errorDates;
-    else if (trip.to < trip.from) err = copy.errorOrder;
+    else if (trip.to < trip.from || (trip.to === trip.from && trip.toTime <= trip.fromTime)) err = copy.errorOrder;
     else if (today && trip.from < today) err = copy.errorPast;
+    else if (trip.from === istNow().date && trip.fromTime <= istNow().time) err = copy.errorTime;
     else if (!trip.area) err = copy.errorArea;
     setError(err);
     if (err) return;
@@ -75,26 +88,7 @@ export function BookingCard({ copy, areas }: { copy: Copy; areas: Area[] }) {
               ))}
             </div>
           </div>
-          <label className="c-date">
-            {copy.fromLabel}
-            <input
-              type="date"
-              required
-              min={today || undefined}
-              value={trip.from}
-              onChange={(e) => update({ from: e.target.value })}
-            />
-          </label>
-          <label className="c-date">
-            {copy.toLabel}
-            <input
-              type="date"
-              required
-              min={trip.from || today || undefined}
-              value={trip.to}
-              onChange={(e) => update({ to: e.target.value })}
-            />
-          </label>
+          <TripWhen value={trip} onChange={update} fieldClass="c-date" />
           <div className="c-del">
             <div className="lab" id={`${id}-del`}>
               {copy.deliveryLabel}

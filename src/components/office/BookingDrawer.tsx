@@ -138,7 +138,7 @@ export default function BookingDrawer({
               )}
               <dt>Dates</dt>
               <dd>
-                {shortDate(b.pickup_date)} to {shortDate(b.return_date)} · {b.days} day{b.days > 1 ? "s" : ""}
+                {shortDate(b.pickup_date)} {b.pickup_time} to {shortDate(b.return_date)} {b.return_time} · {b.days} day{b.days > 1 ? "s" : ""}
               </dd>
               <dt>{b.delivery === "delivery" ? "Deliver to" : "Collects near"}</dt>
               <dd>
@@ -265,7 +265,7 @@ export default function BookingDrawer({
                     `Booking ${b.code} (${STATUS_LABEL[b.status]})`,
                     `Visitor: ${b.customer_name ?? "Visitor"}${b.customer_whatsapp ? ` · +${b.customer_whatsapp}` : ""}${b.customer_email ? ` · ${b.customer_email}` : ""}`,
                     `Ride: ${b.quantity} × ${b.model_name}`,
-                    `Dates: ${shortDate(b.pickup_date)} to ${shortDate(b.return_date)} (${b.days} day${b.days > 1 ? "s" : ""})`,
+                    `Dates: ${shortDate(b.pickup_date)} ${b.pickup_time} to ${shortDate(b.return_date)} ${b.return_time} (${b.days} day${b.days > 1 ? "s" : ""})`,
                     `${b.delivery === "delivery" ? `Deliver to: ${b.address}, ` : "Collect near: "}${b.area_name}`,
                     `Total: ${inr(b.total_amount)} (deposit ${inr(b.deposit_amount)})`,
                     b.partner_name ? `Partner: ${b.partner_name}` : "",

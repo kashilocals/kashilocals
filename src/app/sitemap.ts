@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { LANGS } from "@/i18n/langs";
 import { appBaseUrl } from "@/lib/mail";
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -13,6 +14,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
     url: `${base}${r.path}`,
     changeFrequency: r.changeFrequency,
     priority: r.priority,
+    // The same page in each language (/hi/rides, /ar/rides…), so search engines can offer the right one.
+    alternates: {
+      languages: Object.fromEntries(LANGS.map((l) => [l.code, `${base}/${l.code}${r.path === "/" ? "" : r.path}`])),
+    },
   }));
 }
 

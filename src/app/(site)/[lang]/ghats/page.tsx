@@ -1,19 +1,20 @@
 /* eslint-disable @next/next/no-img-element -- plain <img> by choice: the photos in public/img are already sized for the web */
 import type { Metadata } from "next";
-import ghats from "@/content/ghats.json";
+import { asLang, getContent } from "@/i18n/content";
 import { PhotoCredit } from "@/components/site/Credits";
 import { img } from "@/components/site/format";
 import { JumpNav } from "@/components/site/guide/JumpNav";
 import { PhotoViewer } from "@/components/site/guide/PhotoViewer";
 
-export const metadata: Metadata = {
-  title: ghats.metaTitle,
-  description: ghats.metaDescription,
-};
+export async function generateMetadata({ params }: PageProps<"/[lang]/ghats">): Promise<Metadata> {
+  const { ghats } = getContent(asLang((await params).lang));
+  return { title: ghats.metaTitle, description: ghats.metaDescription };
+}
 
 // A rider's field guide to the riverfront: one plate per ghat, south to north. All content comes
 // from content/ghats.json; the page is fully prerendered.
-export default function GhatsPage() {
+export default async function GhatsPage({ params }: PageProps<"/[lang]/ghats">) {
+  const { ghats } = getContent(asLang((await params).lang));
   const list = ghats.ghats;
   const h = ghats.headings;
   return (
@@ -48,7 +49,7 @@ export default function GhatsPage() {
                 </span>
               </button>
               <span className="num">
-                {i + 1} of {list.length}
+                {i + 1} / {list.length}
               </span>
               <PhotoCredit image={g.image} />
             </figure>

@@ -283,6 +283,8 @@ export async function visitorBookings(customerId: number) {
     quantity: number;
     pickup_date: string;
     return_date: string;
+    pickup_time: string;
+    return_time: string;
     days: number;
     delivery: "delivery" | "pickup";
     area_name: string;
@@ -294,7 +296,8 @@ export async function visitorBookings(customerId: number) {
   }>(
     `select b.code, m.name as model_name, m.type as vehicle_type, b.quantity, b.pickup_date, b.return_date, b.days,
             b.delivery, a.name as area_name, b.address, b.status::text as status, b.total_amount as total,
-            b.deposit_amount as deposit, b.created_at as requested_at
+            b.deposit_amount as deposit, b.created_at as requested_at,
+            to_char(b.pickup_time, 'HH24:MI') as pickup_time, to_char(b.return_time, 'HH24:MI') as return_time
        from bookings b
        join vehicle_models m on m.id = b.model_id
        join areas a on a.id = b.area_id

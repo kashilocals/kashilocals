@@ -1,11 +1,9 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
-import site from "@/content/site.json";
+import { useLang } from "../LangProvider";
 import { displayPhone, fill } from "../format";
 import type { VisitorCustomer } from "./useVisitor";
-
-const T = site.account.login;
 
 type Channel = "phone" | "email";
 
@@ -34,6 +32,7 @@ export function LoginBox({
 }) {
   const uid = useId();
   const H = level === 2 ? "h2" : "h3";
+  const T = useLang().site.account.login;
   const [channel, setChannel] = useState<Channel>("phone");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");

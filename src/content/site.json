@@ -3,7 +3,6 @@
   "nav": {
     "label": "Sections",
     "links": [
-      { "label": "Ghats", "href": "/ghats" },
       { "label": "Explore", "href": "/explore" },
       { "label": "Help", "href": "/#help" },
       { "label": "FAQ", "href": "/#faq" }
@@ -44,6 +43,31 @@
       { "key": "email", "label": "Email" }
     ]
   },
+  "when": {
+    "pickup": "Pick-up",
+    "return": "Return",
+    "addDate": "Add date",
+    "title": "When do you need it?",
+    "open24": "Open 24 hours · times are in Varanasi time, 24-hour clock",
+    "chooseStart": "Choose your pick-up date",
+    "chooseEnd": "Now choose your return date",
+    "pickupTime": "Pick-up time",
+    "returnTime": "Return time",
+    "prev": "Previous month",
+    "next": "Next month",
+    "close": "Close",
+    "clear": "Clear dates",
+    "done": "Done",
+    "weekdays": ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"],
+    "dayOne": "day",
+    "dayMany": "days",
+    "hourOne": "hour",
+    "hourMany": "hours",
+    "minutes": "30 min",
+    "charged": "charged as {n} {days}",
+    "dayRule": "A rental day is 24 hours from your pick-up time.",
+    "orderError": "The return must be after the pick-up."
+  },
   "account": {
     "metaTitle": "My bookings",
     "metaDescription": "Your Kashi Locals ride requests and where each one stands.",
@@ -59,6 +83,22 @@
     "book": { "label": "Book a ride", "href": "/#book" },
     "loadError": "We couldn't load your bookings just now. Check your connection and try again.",
     "retry": "Try again",
+    "open": "View details",
+    "cancel": {
+      "title": "Need to cancel?",
+      "text": "If your plans change, you can cancel this request here. We'd be glad to help change the dates instead: just message us on WhatsApp.",
+      "button": "Cancel this booking",
+      "confirmTitle": "Cancel {code}?",
+      "confirmText": "This can't be undone. The vehicle is released for other visitors.",
+      "reason": "Reason (optional)",
+      "reasonPlaceholder": "Plans changed, found another ride…",
+      "confirm": "Yes, cancel booking",
+      "cancelling": "Cancelling…",
+      "keep": "Keep my booking",
+      "failed": "Could not cancel this booking.",
+      "network": "Could not reach Kashi Locals. Please try again.",
+      "done": "This booking is cancelled."
+    },
     "lines": {
       "dates": "Dates",
       "staying": "Staying near",

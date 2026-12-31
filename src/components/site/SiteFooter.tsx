@@ -5,7 +5,8 @@ import credits from "@/content/credits.json";
 import explore from "@/content/explore.json";
 import ghats from "@/content/ghats.json";
 import home from "@/content/home.json";
-import site from "@/content/site.json";
+import { getContent } from "@/i18n/content";
+import type { Lang } from "@/i18n/langs";
 import { CreditsList } from "./Credits";
 import { getContact } from "./data";
 import { allCredits, EMPTY_CONTACT } from "./format";
@@ -26,11 +27,13 @@ function usedCredits() {
     .map(([, c]) => c);
 }
 
-async function LiveSocialIcons() {
-  return <SocialIcons contact={await getContact()} />;
+async function LiveSocialIcons({ social }: { social: Social }) {
+  return <SocialIcons contact={await getContact()} social={social} />;
 }
+type Social = Parameters<typeof SocialIcons>[0]["social"];
 
-export function SiteFooter() {
+export function SiteFooter({ lang }: { lang: Lang }) {
+  const { site } = getContent(lang);
   return (
     <footer>
       <div className="in">
@@ -43,8 +46,8 @@ export function SiteFooter() {
             </span>
           </Link>
           <p className="fine">{site.footer.text}</p>
-          <Suspense fallback={<SocialIcons contact={EMPTY_CONTACT} />}>
-            <LiveSocialIcons />
+          <Suspense fallback={<SocialIcons contact={EMPTY_CONTACT} social={site.social} />}>
+            <LiveSocialIcons social={site.social} />
           </Suspense>
         </div>
         {site.footer.columns.map((col) => (

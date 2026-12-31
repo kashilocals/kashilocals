@@ -222,7 +222,7 @@ async function seed(kept?: unknown) {
          returning id, code, rental_amount`,
         [customer.rows[0].id, model.id, qty, day(b.pickup), day(b.return), b.delivery, area.id, b.address ?? null,
           b.notes ?? null, status, accepted ? partner : null, model.price_per_day,
-          b.delivery === "delivery" ? area.delivery_fee : 0, Number(model.deposit) * qty, b.cancel_reason ?? null,
+          b.delivery === "delivery" ? Number(area.delivery_fee) * 2 * qty : 0, Number(model.deposit) * qty, b.cancel_reason ?? null,
           created,
           reached(status, "confirmed") ? created : null,
           reached(status, "handed_over") ? at(b.pickup, 10) : null,

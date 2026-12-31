@@ -1,3 +1,4 @@
+import { DEFAULT_TIME, rentalDays, rentalHours } from "@/components/site/format";
 import { pool, q } from "./db";
 import { bad } from "./http";
 
@@ -34,11 +35,17 @@ export function todayIST(): string {
   return new Date(Date.now() + 5.5 * 3600_000).toISOString().slice(0, 10);
 }
 
-export function checkTripDates(from: string, to: string) {
+// The time now in Varanasi as 'HH:MM'.
+export function nowTimeIST(): string {
+  return new Date(Date.now() + 5.5 * 3600_000).toISOString().slice(11, 16);
+}
+
+export function checkTripDates(from: string, to: string, fromTime = DEFAULT_TIME, toTime = DEFAULT_TIME) {
   const today = todayIST();
   if (from < today) throw bad("The pick-up date is in the past.");
-  const days = (Date.parse(to) - Date.parse(from)) / 86_400_000;
-  if (days > 30) throw bad("For more than 30 days, message us on WhatsApp.");
+  if (from === today && fromTime <= nowTimeIST()) throw bad("The pick-up time has passed. Choose a later time.");
+  if (rentalHours(from, fromTime, to, toTime) <= 0) throw bad("The return time is before the pick-up time.");
+  if (rentalDays(from, fromTime, to, toTime) > 30) throw bad("For more than 30 days, message us on WhatsApp.");
   const ahead = (Date.parse(from) - Date.parse(today)) / 86_400_000;
   if (ahead > 180) throw bad("We take requests up to six months ahead.");
 }
@@ -46,12 +53,14 @@ export function checkTripDates(from: string, to: string) {
 export async function availability(input: {
   from: string;
   to: string;
+  fromTime?: string;
+  toTime?: string;
   area: string;
   delivery: "delivery" | "pickup";
   quantity: number;
   type?: "scooter" | "motorcycle";
 }) {
-  checkTripDates(input.from, input.to);
+  checkTripDates(input.from, input.to, input.fromTime, input.toTime);
   const area = await q<Area>("select id, name, delivery_fee from areas where id = $1 and is_active", [input.area]);
   if (!area.length) throw bad("Choose where you're staying from the list.");
   await pool.query("select release_expired_holds()");
@@ -87,6 +96,6 @@ export async function availability(input: {
       JSON.stringify(models.map((m) => ({ model: m.model_id, free: m.free }))),
     ],
   );
-  const days = Math.max(1, (Date.parse(input.to) - Date.parse(input.from)) / 86_400_000);
+  const days = rentalDays(input.from, input.fromTime ?? DEFAULT_TIME, input.to, input.toTime ?? DEFAULT_TIME);
   return { days, area: area[0], models };
 }

@@ -1,6 +1,6 @@
 /* eslint-disable @next/next/no-img-element -- plain <img> by choice: the photos in public/img are already sized for the web */
 import { Suspense } from "react";
-import home from "@/content/home.json";
+import { asLang, getContent } from "@/i18n/content";
 import { getAreas, getContact } from "@/components/site/data";
 import { EMPTY_CONTACT, img } from "@/components/site/format";
 import { STEP_ICONS } from "@/components/site/icons";
@@ -9,20 +9,22 @@ import { GuideTiles } from "@/components/site/home/GuideTiles";
 import { HelpStrip } from "@/components/site/home/HelpStrip";
 import { HeroSlides } from "@/components/site/home/HeroSlides";
 import { PhoneBar } from "@/components/site/home/PhoneBar";
+import { Reviews } from "@/components/site/home/Reviews";
 import { SocialCards } from "@/components/site/Social";
 import Link from "next/link";
 
 // Landing page, in the static site's order: hero slideshow with the booking card, three steps with
-// the WhatsApp strip, More of Kashi, Follow Kashi on two wheels, Good to know.
+// the WhatsApp strip, What riders say, More of Kashi, Follow Kashi on two wheels, Good to know.
 // The shell is prerendered; the areas and contact details stream in from the database per request.
-export default function HomePage() {
+export default async function HomePage({ params }: PageProps<"/[lang]">) {
+  const { home, site } = getContent(asLang((await params).lang));
   return (
     <main className="p-home">
       <HeroSlides hero={home.hero} slides={home.slides} />
 
       <div id="book">
         <Suspense fallback={<BookingCard copy={home.booking} areas={[]} />}>
-          <LiveBookingCard />
+          <LiveBookingCard copy={home.booking} />
         </Suspense>
       </div>
 
@@ -44,10 +46,12 @@ export default function HomePage() {
             ))}
           </ol>
           <Suspense fallback={<HelpStrip help={home.help} contact={EMPTY_CONTACT} />}>
-            <LiveHelpStrip />
+            <LiveHelpStrip help={home.help} />
           </Suspense>
         </div>
       </section>
+
+      <Reviews copy={home.reviews} />
 
       <section className="band wat" id="explore" aria-labelledby="explore-h">
         <div className="wrap">
@@ -69,8 +73,8 @@ export default function HomePage() {
           <div data-reveal="up">
             <h2 id="follow-h">{home.follow.title}</h2>
             <p className="lede">{home.follow.lede}</p>
-            <Suspense fallback={<SocialCards contact={EMPTY_CONTACT} />}>
-              <LiveSocialCards />
+            <Suspense fallback={<SocialCards contact={EMPTY_CONTACT} social={site.social} />}>
+              <LiveSocialCards social={site.social} />
             </Suspense>
           </div>
           <div className="mosaic" data-reveal="up">
@@ -105,14 +109,16 @@ export default function HomePage() {
   );
 }
 
-async function LiveBookingCard() {
-  return <BookingCard copy={home.booking} areas={await getAreas()} />;
+type Home = ReturnType<typeof getContent>["home"];
+
+async function LiveBookingCard({ copy }: { copy: Home["booking"] }) {
+  return <BookingCard copy={copy} areas={await getAreas()} />;
 }
 
-async function LiveHelpStrip() {
-  return <HelpStrip help={home.help} contact={await getContact()} />;
+async function LiveHelpStrip({ help }: { help: Home["help"] }) {
+  return <HelpStrip help={help} contact={await getContact()} />;
 }
 
-async function LiveSocialCards() {
-  return <SocialCards contact={await getContact()} />;
+async function LiveSocialCards({ social }: { social: ReturnType<typeof getContent>["site"]["social"] }) {
+  return <SocialCards contact={await getContact()} social={social} />;
 }

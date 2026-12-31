@@ -24,6 +24,8 @@ export const POST = handle<IdParams>(async (_req, { params }) => {
     quantity: b.quantity,
     pickupDate: b.pickup_date,
     returnDate: b.return_date,
+    pickupTime: b.pickup_time,
+    returnTime: b.return_time,
     days: b.days,
     delivery: b.delivery,
     areaName: b.area_name,

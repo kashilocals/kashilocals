@@ -18,6 +18,8 @@ export type Booking = {
   created_at: string;
   pickup_date: string;
   return_date: string;
+  pickup_time: string;
+  return_time: string;
   days: number;
   quantity: number;
   delivery: "delivery" | "pickup";

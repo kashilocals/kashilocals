@@ -77,6 +77,10 @@ async function main() {
   check(av1.status === 200 && activa1?.free >= 1, "availability: activa free near Assi", av1.body);
   check(noPartner(av1.body.models), "availability never mentions partners");
   check(av1.body.days === 2, "two days from +8 to +10", av1.body.days);
+  const avLate = await call("POST", "/api/availability", { ...trip, fromTime: "10:00", toTime: "13:00" });
+  check(avLate.body.days === 3, "returning 3 hours after the second 24 hours counts a third day", avLate.body.days);
+  const badTime = await call("POST", "/api/availability", { ...trip, to: trip.from, fromTime: "18:00", toTime: "09:00" });
+  check(badTime.status === 400 && /return time/i.test(badTime.body.error), "return before pick-up on the same day is refused", badTime.body);
 
   const badDates = await call("POST", "/api/availability", { ...trip, from: day(5), to: day(3) });
   check(badDates.status === 400 && /return date/i.test(badDates.body.error), "return before pick-up is refused", badDates.body);
@@ -116,13 +120,13 @@ async function main() {
 
   const created = await book({ ...trip, model: "activa", ...visitor }, me);
   check(created.status === 201 && /^KL-\d+$/.test(created.body.code) && created.body.status === "requested", "visitor request saved", created.body);
-  check(created.body.total === 599 * 2, "total is the model price x 2 days (Assi delivery is free)", created.body.total);
+  check(created.body.total === 599 * 2 + 99 * 2, "total is the model price x 2 days, plus Rs 99 each way to bring it", created.body.total);
   const code = created.body.code;
 
   const mine = await call("GET", "/api/account/me", undefined, me);
   const listed = mine.body.bookings?.find((b: any) => b.code === code);
   check(mine.status === 200 && mine.body.customer?.name === "Test Visitor", "the visitor's name is saved from the form", mine.body.customer);
-  check(!!listed && !!listed.model_name && !!listed.area_name && listed.total === 599 * 2 && typeof listed.status === "string", "My bookings lists the request with model, area and status", listed);
+  check(!!listed && !!listed.model_name && !!listed.area_name && listed.total === 599 * 2 + 99 * 2 && typeof listed.status === "string", "My bookings lists the request with model, area and status", listed);
   check(noPartner(mine.body) && !JSON.stringify(mine.body).includes("91111"), "My bookings never mentions partners and uses the verified number", mine.body);
 
   const evil = await book({ ...trip, model: "activa", ...visitor }, me, "https://evil.example");

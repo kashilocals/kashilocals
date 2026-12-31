@@ -13,6 +13,8 @@ const esc = (v: string | number | null | undefined) =>
 const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 const dmy = (iso: string) =>
   new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+// A date with its time when the booking has one: '18 Jan 2027, 10:00'.
+const dmyAt = (iso: string, time?: string | null) => (time ? `${dmy(iso)}, ${time}` : dmy(iso));
 const displayPhone = (digits: string) =>
   /^91\d{10}$/.test(digits) ? `+91 ${digits.slice(2, 7)} ${digits.slice(7)}` : `+${digits}`;
 
@@ -137,6 +139,8 @@ export type BookingEmailData = {
   quantity: number;
   pickupDate: string;
   returnDate: string;
+  pickupTime?: string | null;
+  returnTime?: string | null;
   days: number;
   delivery: "delivery" | "pickup";
   areaName: string;
@@ -172,7 +176,7 @@ export function bookingReceivedEmailTemplate(b: BookingEmailData) {
       : `We received your booking request ${b.code} and are checking availability for your dates.`,
     "",
     `Ride: ${ride}`,
-    `Dates: ${dmy(b.pickupDate)} to ${dmy(b.returnDate)} (${dayLabel})`,
+    `Dates: ${dmyAt(b.pickupDate, b.pickupTime)} to ${dmyAt(b.returnDate, b.returnTime)} (${dayLabel})`,
     `Location: ${where}`,
     `Rental: ${inr(b.rentalAmount)}`,
     ...(b.delivery === "delivery" ? [`Delivery fee: ${b.deliveryFee ? inr(b.deliveryFee) : "Free"}`] : []),
@@ -192,7 +196,7 @@ export function bookingReceivedEmailTemplate(b: BookingEmailData) {
   const rows = [
     { label: "Request code", value: b.code, bold: true },
     { label: "Ride", value: ride },
-    { label: "Dates", value: `${dmy(b.pickupDate)} to ${dmy(b.returnDate)} (${dayLabel})` },
+    { label: "Dates", value: `${dmyAt(b.pickupDate, b.pickupTime)} to ${dmyAt(b.returnDate, b.returnTime)} (${dayLabel})` },
     { label: b.delivery === "delivery" ? "Deliver to" : "Collect near", value: b.delivery === "delivery" ? `${b.address}, ${b.areaName}` : b.areaName },
     { label: "Rental", value: inr(b.rentalAmount) },
     ...(b.delivery === "delivery" ? [{ label: "Delivery fee", value: b.deliveryFee ? inr(b.deliveryFee) : "Free" }] : []),
@@ -217,7 +221,7 @@ export function bookingReceivedEmailTemplate(b: BookingEmailData) {
     subject,
     text,
     html: layout({
-      preheader: `${b.code} · ${ride} (${dmy(b.pickupDate)} – ${dmy(b.returnDate)})`,
+      preheader: `${b.code} · ${ride} (${dmyAt(b.pickupDate, b.pickupTime)} – ${dmyAt(b.returnDate, b.returnTime)})`,
       heading: waitlisted ? "You're on our waitlist" : "Booking request received",
       badge: waitlisted ? "Waitlisted" : "Checking availability",
       bodyHtml,
@@ -239,7 +243,7 @@ export function adminNewBookingEmailTemplate(b: BookingEmailData & { customerPho
     b.customerPhone ? `Phone/WhatsApp: ${displayPhone(b.customerPhone)}` : "",
     b.customerEmail ? `Email: ${b.customerEmail}` : "",
     `Ride: ${ride}`,
-    `Dates: ${dmy(b.pickupDate)} to ${dmy(b.returnDate)} (${b.days} day${b.days > 1 ? "s" : ""})`,
+    `Dates: ${dmyAt(b.pickupDate, b.pickupTime)} to ${dmyAt(b.returnDate, b.returnTime)} (${b.days} day${b.days > 1 ? "s" : ""})`,
     `Area/Address: ${where}`,
     `Total: ${inr(b.totalAmount)} (deposit ${inr(b.depositAmount)})`,
     b.notes ? `Note: ${b.notes}` : "",
@@ -257,7 +261,7 @@ export function adminNewBookingEmailTemplate(b: BookingEmailData & { customerPho
     ...(b.customerEmail ? [{ label: "Email", value: b.customerEmail }] : []),
     { label: "Ride", value: ride },
     { label: "Documents", value: "Aadhaar and driving licence uploaded: verify them before confirming" },
-    { label: "Dates", value: `${dmy(b.pickupDate)} to ${dmy(b.returnDate)} (${b.days} day${b.days > 1 ? "s" : ""})` },
+    { label: "Dates", value: `${dmyAt(b.pickupDate, b.pickupTime)} to ${dmyAt(b.returnDate, b.returnTime)} (${b.days} day${b.days > 1 ? "s" : ""})` },
     { label: b.delivery === "delivery" ? "Deliver to" : "Pickup near", value: where },
     { label: "Total", value: `${inr(b.totalAmount)} (deposit ${inr(b.depositAmount)})`, bold: true },
     ...(b.notes ? [{ label: "Note", value: b.notes }] : []),
@@ -286,6 +290,8 @@ export type BookingUpdateEmailData = {
   quantity: number;
   pickupDate: string;
   returnDate: string;
+  pickupTime?: string | null;
+  returnTime?: string | null;
   days: number;
   delivery: "delivery" | "pickup";
   areaName: string;
@@ -308,7 +314,7 @@ export function bookingConfirmedEmailTemplate(b: BookingUpdateEmailData) {
     `Your Kashi Locals ride is confirmed (${b.code})!`,
     "",
     `Ride: ${b.quantity} × ${b.modelName}`,
-    `Dates: ${dmy(b.pickupDate)} to ${dmy(b.returnDate)} (${dayLabel})`,
+    `Dates: ${dmyAt(b.pickupDate, b.pickupTime)} to ${dmyAt(b.returnDate, b.returnTime)} (${dayLabel})`,
     where,
     `Total: ${inr(b.totalAmount)} (paid by UPI at handover)`,
     `Refundable deposit: ${inr(b.depositAmount)}`,
@@ -322,7 +328,7 @@ export function bookingConfirmedEmailTemplate(b: BookingUpdateEmailData) {
   const rows = [
     { label: "Booking code", value: b.code, bold: true },
     { label: "Ride", value: `${b.quantity} × ${b.modelName}` },
-    { label: "Dates", value: `${dmy(b.pickupDate)} to ${dmy(b.returnDate)} (${dayLabel})` },
+    { label: "Dates", value: `${dmyAt(b.pickupDate, b.pickupTime)} to ${dmyAt(b.returnDate, b.returnTime)} (${dayLabel})` },
     { label: b.delivery === "delivery" ? "Delivery address" : "Pickup area", value: b.delivery === "delivery" ? `${b.address}, ${b.areaName}` : `Near ${b.areaName} (exact spot shared separately)` },
     { label: "Total (UPI at handover)", value: inr(b.totalAmount), bold: true },
     { label: "Refundable deposit", value: inr(b.depositAmount) },
@@ -339,7 +345,7 @@ export function bookingConfirmedEmailTemplate(b: BookingUpdateEmailData) {
     subject,
     text,
     html: layout({
-      preheader: `Confirmed: ${b.quantity} × ${b.modelName}, ${dmy(b.pickupDate)} – ${dmy(b.returnDate)}`,
+      preheader: `Confirmed: ${b.quantity} × ${b.modelName}, ${dmyAt(b.pickupDate, b.pickupTime)} – ${dmyAt(b.returnDate, b.returnTime)}`,
       heading: "Your ride is confirmed!",
       badge: "Confirmed",
       bodyHtml,
@@ -366,7 +372,7 @@ export function bookingStatusEmailTemplate(
       badge: "On your ride",
       heading: "Enjoy your ride in Kashi!",
       subject: `Ride started (${b.code}) · Kashi Locals`,
-      line: `Your ${b.quantity} × ${b.modelName} (${b.code}) has been handed over. Ride safe, and enjoy Varanasi! Return is scheduled for ${dmy(b.returnDate)}.`,
+      line: `Your ${b.quantity} × ${b.modelName} (${b.code}) has been handed over. Ride safe, and enjoy Varanasi! Return is scheduled for ${dmyAt(b.returnDate, b.returnTime)}.`,
     },
     returned: {
       badge: "Completed",
@@ -378,7 +384,7 @@ export function bookingStatusEmailTemplate(
       badge: "Cancelled",
       heading: "Your booking was cancelled",
       subject: `Booking cancelled (${b.code}) · Kashi Locals`,
-      line: `Your booking ${b.code} (${b.quantity} × ${b.modelName}, ${dmy(b.pickupDate)} to ${dmy(b.returnDate)}) has been cancelled.${b.reason ? ` Reason: ${b.reason}` : ""}`,
+      line: `Your booking ${b.code} (${b.quantity} × ${b.modelName}, ${dmyAt(b.pickupDate, b.pickupTime)} to ${dmyAt(b.returnDate, b.returnTime)}) has been cancelled.${b.reason ? ` Reason: ${b.reason}` : ""}`,
     },
   }[status];
 
@@ -398,7 +404,7 @@ export function bookingStatusEmailTemplate(
     ${detailsTable([
       { label: "Booking code", value: b.code, bold: true },
       { label: "Ride", value: `${b.quantity} × ${b.modelName}` },
-      { label: "Dates", value: `${dmy(b.pickupDate)} to ${dmy(b.returnDate)} (${b.days} day${b.days > 1 ? "s" : ""})` },
+      { label: "Dates", value: `${dmyAt(b.pickupDate, b.pickupTime)} to ${dmyAt(b.returnDate, b.returnTime)} (${b.days} day${b.days > 1 ? "s" : ""})` },
       ...(status === "cancelled" && b.reason ? [{ label: "Reason", value: b.reason }] : []),
     ])}
   `;

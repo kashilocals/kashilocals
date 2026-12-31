@@ -10,6 +10,8 @@ export type VisitorBooking = {
   quantity: number;
   pickup_date: string;
   return_date: string;
+  pickup_time: string;
+  return_time: string;
   days: number;
   delivery: "delivery" | "pickup";
   area_name: string;

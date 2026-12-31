@@ -1,13 +1,18 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { BookingReceipt } from "@/components/site/account/BookingReceipt";
+import { CancelBooking } from "@/components/site/account/CancelBooking";
 import { DocumentsPanel } from "@/components/site/account/DocumentsPanel";
-import site from "@/content/site.json";
+import type site from "@/content/site.json";
+import { asLang, getContent } from "@/i18n/content";
 import { one, q } from "@/lib/db";
 import { requestDocuments } from "@/lib/documents";
 import { currentVisitor } from "@/lib/visitor-auth";
 
-export const metadata: Metadata = { title: "Booking receipt" };
+export async function generateMetadata({ params }: PageProps<"/[lang]/account/[code]">): Promise<Metadata> {
+  const { ui } = getContent(asLang((await params).lang));
+  return { title: ui.receipt.metaTitle, robots: { index: false } };
+}
 export const instant = false;
 
 const STAGE_MAP: Record<string, keyof typeof site.account.statuses> = {
@@ -22,10 +27,14 @@ const STAGE_MAP: Record<string, keyof typeof site.account.statuses> = {
   cancelled: "cancelled",
 };
 
-export default async function BookingReceiptPage({ params }: { params: Promise<{ code: string }> }) {
+// Same rule as the cancel API: a visitor can cancel until the vehicle is handed over.
+const CANCELLABLE = new Set(["requested", "waitlisted", "offered", "accepted", "confirmed"]);
+
+export default async function BookingReceiptPage({ params }: PageProps<"/[lang]/account/[code]">) {
   const visitor = await currentVisitor();
   if (!visitor) redirect("/account");
-  const { code } = await params;
+  const { code, lang } = await params;
+  const { site, rules } = getContent(asLang(lang));
 
   const row = await one<{
     code: string;
@@ -34,6 +43,8 @@ export default async function BookingReceiptPage({ params }: { params: Promise<{
     quantity: number;
     pickup_date: string;
     return_date: string;
+    pickup_time: string;
+    return_time: string;
     days: number;
     delivery: "delivery" | "pickup";
     area_name: string;
@@ -50,7 +61,8 @@ export default async function BookingReceiptPage({ params }: { params: Promise<{
   }>(
     `select b.code, b.status::text as status, m.name as model_name, b.quantity, b.pickup_date, b.return_date,
             b.days, b.delivery, a.name as area_name, b.address, b.notes, b.price_per_day, b.rental_amount,
-            b.delivery_fee, b.total_amount, b.deposit_amount, b.created_at, b.request_id, b.documents_required
+            b.delivery_fee, b.total_amount, b.deposit_amount, b.created_at, b.request_id, b.documents_required,
+            to_char(b.pickup_time, 'HH24:MI') as pickup_time, to_char(b.return_time, 'HH24:MI') as return_time
        from bookings b
        join vehicle_models m on m.id = b.model_id
        join areas a on a.id = b.area_id
@@ -59,13 +71,12 @@ export default async function BookingReceiptPage({ params }: { params: Promise<{
   );
   if (!row) notFound();
 
-  // Several vehicles in one request: the other booking codes, which one carries the delivery fee,
-  // and the ID documents they share.
+  // Several vehicles in one request: the other booking codes, and the ID documents they share.
   const siblings = row.request_id
-    ? await q<{ code: string; delivery_fee: number }>(
-        "select code, delivery_fee from bookings where request_id = $1 and code <> $2 order by id",
-        [row.request_id, row.code],
-      )
+    ? await q<{ code: string }>("select code from bookings where request_id = $1 and code <> $2 order by id", [
+        row.request_id,
+        row.code,
+      ])
     : [];
   const documents = row.documents_required ? await requestDocuments(row.request_id) : [];
 
@@ -81,6 +92,8 @@ export default async function BookingReceiptPage({ params }: { params: Promise<{
           quantity: row.quantity,
           pickupDate: row.pickup_date,
           returnDate: row.return_date,
+          pickupTime: row.pickup_time,
+          returnTime: row.return_time,
           days: row.days,
           delivery: row.delivery,
           areaName: row.area_name,
@@ -96,7 +109,6 @@ export default async function BookingReceiptPage({ params }: { params: Promise<{
           customerPhone: visitor.whatsapp,
           customerEmail: visitor.email,
           sameRequest: siblings.map((s) => s.code),
-          feeOn: siblings.find((s) => s.delivery_fee > 0)?.code ?? null,
         }}
       >
         {row.documents_required && (
@@ -112,6 +124,17 @@ export default async function BookingReceiptPage({ params }: { params: Promise<{
             closed={["returned", "settled", "cancelled"].includes(row.status)}
           />
         )}
+        {row.status !== "cancelled" && (
+          <details className="rules acc-rules">
+            <summary>{rules.customer.title}</summary>
+            <ol>
+              {rules.customer.items.map((r) => (
+                <li key={r}>{r}</li>
+              ))}
+            </ol>
+          </details>
+        )}
+        {CANCELLABLE.has(row.status) && <CancelBooking code={row.code} />}
       </BookingReceipt>
     </main>
   );

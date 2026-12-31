@@ -1,6 +1,7 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
+import rules from "@/content/rules.json";
 import { api, inr, minutesLeft, shortDate } from "./api";
 import { DOC_LABELS_EN, DocumentChecks, type DocLabels } from "./DocumentChecks";
 import type { RequestDocument } from "./types";
@@ -47,6 +48,8 @@ type Offer = {
   quantity: number;
   pickup_date: string;
   return_date: string;
+  pickup_time: string;
+  return_time: string;
   days: number;
   delivery: "delivery" | "pickup";
   area_name: string;
@@ -63,6 +66,8 @@ type PBooking = {
   quantity: number;
   pickup_date: string;
   return_date: string;
+  pickup_time: string;
+  return_time: string;
   days: number;
   delivery: "delivery" | "pickup";
   area_name: string;
@@ -243,7 +248,7 @@ export default function PartnerApp({ initial }: { initial: PartnerData }) {
             {o.quantity} × {o.model_name}
           </b>
           <br />
-          {shortDate(o.pickup_date, loc)} – {shortDate(o.return_date, loc)} · {o.days} {t.day(o.days)}
+          {shortDate(o.pickup_date, loc)} {o.pickup_time} – {shortDate(o.return_date, loc)} {o.return_time} · {o.days} {t.day(o.days)}
           <br />
           {o.delivery === "delivery" ? `${t.deliver}: ${o.area_name}` : t.collect}
         </p>
@@ -291,7 +296,8 @@ export default function PartnerApp({ initial }: { initial: PartnerData }) {
         <span className={`o-chip ${b.status}`}>{b.overdue ? t.overdue : t.bst[b.status]}</span>
       </div>
       <div className="o-small">
-        {shortDate(b.pickup_date, loc)} – {shortDate(b.return_date, loc)} · {b.days} {t.day(b.days)} · {b.vehicles.join(", ")}
+        {shortDate(b.pickup_date, loc)} {b.pickup_time} – {shortDate(b.return_date, loc)} {b.return_time} · {b.days} {t.day(b.days)} ·{" "}
+        {b.vehicles.join(", ")}
       </div>
       <div className="o-small">{b.delivery === "delivery" ? `${t.deliver}: ${b.address ?? ""} ${b.area_name}` : t.collect}</div>
       {b.customer_name && (
@@ -318,6 +324,7 @@ export default function PartnerApp({ initial }: { initial: PartnerData }) {
         />
       )}
       {b.status === "accepted" && <p className="o-mut o-small" style={{ margin: 0 }}>{t.wait}</p>}
+      {b.status === "confirmed" && <p className="o-hint" style={{ margin: 0 }}>{rules.vendor.handoverCheck[lang]}</p>}
       {b.status === "confirmed" && (
         <button className="o-btn ok" disabled={busy === `b${b.id}`} onClick={() => act(`b${b.id}`, `/api/partner/bookings/${b.id}/handover`, "POST", {}, t.give)}>
           {t.give}
@@ -325,7 +332,7 @@ export default function PartnerApp({ initial }: { initial: PartnerData }) {
       )}
       {b.status === "handed_over" && (
         <button className="o-btn ok" disabled={busy === `b${b.id}`} onClick={() => act(`b${b.id}`, `/api/partner/bookings/${b.id}/return`, "POST", {}, t.back)}>
-          {t.back} · {t.due} {shortDate(b.return_date, loc)}
+          {t.back} · {t.due} {shortDate(b.return_date, loc)} {b.return_time}
         </button>
       )}
     </article>
@@ -535,6 +542,16 @@ export default function PartnerApp({ initial }: { initial: PartnerData }) {
 
       {tab === "prof" && (
         <section className="o-pane">
+          <details className="o-card o-rules" open>
+            <summary>
+              <h2>{rules.vendor[lang].title}</h2>
+            </summary>
+            <ol>
+              {rules.vendor[lang].items.map((r) => (
+                <li key={r}>{r}</li>
+              ))}
+            </ol>
+          </details>
           <div className="o-card">
             <h2 style={{ marginBottom: 6 }}>{data.partner.business_name}</h2>
             {(

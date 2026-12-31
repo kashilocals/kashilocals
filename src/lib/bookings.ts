@@ -53,11 +53,16 @@ export type BookingRow = {
   documents_required: boolean;
   documents_verified: number;
   documents_rejected: number;
+  pickup_time: string;
+  return_time: string;
 };
 
 const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 const dmy = (d: string) =>
   new Date(`${d}T00:00:00Z`).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "UTC" });
+// '18 Jan, 10:00 to 20 Jan, 10:00' for a booking line.
+const tripWhen = (b: { pickup_date: string; return_date: string; pickup_time: string; return_time: string }) =>
+  `${dmy(b.pickup_date)}, ${b.pickup_time} to ${dmy(b.return_date)}, ${b.return_time}`;
 
 // ---------------------------------------------------------------- new requests from the website
 
@@ -71,6 +76,8 @@ export async function createRequest(input: {
   lines: { model: string; quantity: number }[];
   from: string;
   to: string;
+  fromTime: string;
+  toTime: string;
   delivery: "delivery" | "pickup";
   area: string;
   address: string;
@@ -80,7 +87,7 @@ export async function createRequest(input: {
   email?: string;
   documents: { aadhaar: UploadedDocument; driving_licence: UploadedDocument };
 }) {
-  checkTripDates(input.from, input.to);
+  checkTripDates(input.from, input.to, input.fromTime, input.toTime);
   const created = await tx(async (c) => {
     await c.query("select release_expired_holds()");
     const models = await q<Model>(
@@ -142,8 +149,10 @@ export async function createRequest(input: {
     await saveDocument(c, request!.id, "aadhaar", input.documents.aadhaar);
     await saveDocument(c, request!.id, "driving_licence", input.documents.driving_licence);
 
-    // The visitor pays one delivery fee for the trip: it goes on the first line.
-    const deliveryFee = input.delivery === "delivery" ? area.delivery_fee : 0;
+    // "Bring it to me" is a round trip for every vehicle: dropped off at the start and collected at
+    // the end. areas.delivery_fee is the one-way fare for one vehicle, so a line pays 2 x fare x vehicles.
+    const lineFee = (quantity: number) => (input.delivery === "delivery" ? area.delivery_fee * 2 * quantity : 0);
+    const deliveryFee = input.lines.reduce((n, l) => n + lineFee(l.quantity), 0);
     const lines: {
       id: number;
       code: string;
@@ -155,7 +164,7 @@ export async function createRequest(input: {
       quantity: number;
       deposit: number;
     }[] = [];
-    for (const [i, line] of input.lines.entries()) {
+    for (const line of input.lines) {
       const model = modelById.get(line.model)!;
       // Requests for something nobody has free still come in: the team waitlists them and tells
       // the visitor on WhatsApp, and the request still counts as demand.
@@ -168,8 +177,9 @@ export async function createRequest(input: {
       const deposit = model.deposit * line.quantity;
       const b = await one<{ id: number; code: string; rental_amount: number; total_amount: number; days: number }>(
         `insert into bookings (customer_id, model_id, quantity, pickup_date, return_date, delivery, area_id, address,
-           notes, status, price_per_day, delivery_fee, deposit_amount, source, request_id, documents_required)
-         values ($1, $2, $3, $4, $5, $6, $7, nullif($8, ''), nullif($9, ''), $10, $11, $12, $13, 'website', $14, true)
+           notes, status, price_per_day, delivery_fee, deposit_amount, source, request_id, documents_required,
+           pickup_time, return_time)
+         values ($1, $2, $3, $4, $5, $6, $7, nullif($8, ''), nullif($9, ''), $10, $11, $12, $13, 'website', $14, true, $15, $16)
          returning id, code, rental_amount, total_amount, days`,
         [
           customer!.id,
@@ -183,9 +193,11 @@ export async function createRequest(input: {
           input.notes,
           status,
           model.price_per_day,
-          i === 0 ? deliveryFee : 0,
+          lineFee(line.quantity),
           deposit,
           request!.id,
+          input.fromTime,
+          input.toTime,
         ],
         c,
       );
@@ -220,6 +232,8 @@ export async function createRequest(input: {
     rideLabel,
     pickupDate: input.from,
     returnDate: input.to,
+    pickupTime: input.fromTime,
+    returnTime: input.toTime,
     days,
     delivery: input.delivery,
     areaName: created.area.name,
@@ -252,7 +266,7 @@ export async function createRequest(input: {
   const message = [
     `Hello Kashi Locals, I'd like to book (request ${codes}):`,
     ...created.lines.map((l) => `${l.quantity} × ${l.model.name}`),
-    `${dmy(input.from)} to ${dmy(input.to)} (${days} day${days > 1 ? "s" : ""})`,
+    `${dmy(input.from)}, ${input.fromTime} to ${dmy(input.to)}, ${input.toTime} (${days} day${days > 1 ? "s" : ""})`,
     input.delivery === "delivery"
       ? `Bring ${several ? "them" : "it"} to: ${input.address}, ${created.area.name}`
       : `I'll collect ${several ? "them" : "it"}, staying near ${created.area.name}`,
@@ -336,10 +350,10 @@ export function confirmationLink(b: BookingRow) {
   const name = (b.customer_name ?? "there").split(" ")[0];
   const lines = [
     `Namaste ${name}, your Kashi Locals ride is confirmed (${b.code}).`,
-    `${b.quantity} × ${b.model_name}, ${dmy(b.pickup_date)} to ${dmy(b.return_date)} (${b.days} day${b.days > 1 ? "s" : ""}).`,
+    `${b.quantity} × ${b.model_name}, ${tripWhen(b)} (${b.days} day${b.days > 1 ? "s" : ""}).`,
     b.delivery === "delivery" ? `We'll bring it to: ${b.address}.` : `Collect it near ${b.area_name}; we'll send the exact spot.`,
     `Total ${inr(b.total_amount)}, paid by UPI at handover. Refundable deposit ${inr(b.deposit_amount)}.`,
-    "Please carry your driving licence. Helmets are included.",
+    "Please bring your original Aadhaar card and driving licence to pick-up and drop-off. Helmets are included.",
   ];
   return `https://wa.me/${b.customer_whatsapp}?text=${encodeURIComponent(lines.join("\n"))}`;
 }
@@ -445,6 +459,8 @@ export async function moveBooking(
         quantity: b.quantity,
         pickupDate: b.pickup_date,
         returnDate: b.return_date,
+        pickupTime: b.pickup_time,
+        returnTime: b.return_time,
         days: b.days,
         delivery: b.delivery,
         areaName: b.area_name,
@@ -466,7 +482,7 @@ export async function moveBooking(
         code: b.code,
         customerName: (b.customer_name ?? "there").split(/\s+/)[0],
         modelName: `${b.quantity} × ${b.model_name}`,
-        dates: `${dmy(b.pickup_date)} to ${dmy(b.return_date)}`,
+        dates: tripWhen(b),
         total: inr(b.total_amount),
       });
     }
