@@ -1,8 +1,8 @@
 // Database setup, migrations and seeding.
 //   npm run db:setup    create the kashi_app login and the kashi_local database (needs the superuser)
 //   npm run db:migrate  apply any new files in db/migrations, in order
-//   npm run db:seed     empty every table and load db/seed/*.json
-//   npm run db:reset    drop the database and do all three again
+//   npm run db:seed     empty every table and load db/seed/*.json (keeps the dashboard's contact details)
+//   npm run db:reset    drop the database and do all three again (also keeps the contact details)
 import "./env";
 import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -105,9 +105,21 @@ const STAGES = ["requested", "offered", "accepted", "confirmed", "handed_over", 
 const reached = (status: string, stage: string) =>
   STAGES.indexOf(status) >= STAGES.indexOf(stage) && STAGES.indexOf(stage) >= 0;
 
-async function seed() {
+// The brand's contact details (WhatsApp, Instagram, Facebook, email) are typed in on the dashboard,
+// not kept in db/seed, so re-seeding or resetting keeps whatever is already saved.
+async function savedContact(c: Client): Promise<unknown> {
+  try {
+    const r = await c.query("select value from settings where key = 'contact'");
+    return r.rows[0]?.value ?? null;
+  } catch {
+    return null; // no database or no settings table yet
+  }
+}
+
+async function seed(kept?: unknown) {
   const c = await connect(appUrl);
   try {
+    const contact = kept !== undefined ? kept : await savedContact(c);
     await c.query("begin");
     await c.query(`truncate events, availability_searches, payments, partner_settlements, vehicle_blocks,
       offers, bookings, customer_sessions, login_codes, customers, sessions, app_users, vehicles, partner_delivery_areas, partners,
@@ -174,6 +186,10 @@ async function seed() {
     const { settings } = load<{ settings: Json }>("settings.json");
     for (const [key, value] of Object.entries(settings)) {
       await c.query("insert into settings (key, value) values ($1, $2)", [key, JSON.stringify(value)]);
+    }
+    if (contact) {
+      await c.query("update settings set value = $1 where key = 'contact'", [JSON.stringify(contact)]);
+      console.log("Kept the contact details already saved on the dashboard");
     }
 
     const { bookings } = load<{ bookings: Json[] }>("bookings.json");
@@ -286,6 +302,17 @@ async function seed() {
 // ---------------------------------------------------------------- reset
 
 async function reset() {
+  let contact: unknown = null;
+  try {
+    const c = await connect(appUrl);
+    try {
+      contact = await savedContact(c);
+    } finally {
+      await c.end();
+    }
+  } catch {
+    // the database doesn't exist yet
+  }
   const admin = await connect(adminUrl);
   try {
     await admin.query("select pg_terminate_backend(pid) from pg_stat_activity where datname = $1 and pid <> pg_backend_pid()", [APP_DB]);
@@ -296,7 +323,7 @@ async function reset() {
   }
   await setup();
   await migrate();
-  await seed();
+  await seed(contact);
 }
 
 const commands: Record<string, () => Promise<void>> = { setup, migrate, seed, reset };
