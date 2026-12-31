@@ -10,7 +10,7 @@ import { autoOffer, withdrawOffers } from "./offers";
 import { hashPin } from "./password";
 import type { newVendorInput, vehicleInput, vendorInput } from "./validate";
 
-// Vendors ("partners" in the database) are registered by the Kashi Local team. Each gets a login
+// Vendors ("partners" in the database) are registered by the Kashi Locals team. Each gets a login
 // (role 'partner') with a temporary PIN that is shown to the team once and must be changed at first login.
 
 export type VendorFields = z.infer<typeof vendorInput>;
@@ -210,7 +210,7 @@ export async function changeVendorStatus(id: number, status: "onboarding" | "liv
     const requeued = await tx(async (c) => {
       const p = await one<{ business_name: string }>(
         "update partners set status = $2, pause_reason = $3 where id = $1 returning business_name",
-        [id, status, status === "left" ? (reason ?? "Left Kashi Local") : (reason ?? null)],
+        [id, status, status === "left" ? (reason ?? "Left Kashi Locals") : (reason ?? null)],
         c,
       );
       if (!p) throw notFound("Vendor not found");

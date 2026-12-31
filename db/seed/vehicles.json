@@ -1,5 +1,5 @@
 {
-  "_about": "SAMPLE vehicles. Registration numbers use the made-up series 'SA' so they can't match real plates. net_rate_per_day is what the partner gets; Kashi Local keeps the difference from the model's price.",
+  "_about": "SAMPLE vehicles. Registration numbers use the made-up series 'SA' so they can't match real plates. net_rate_per_day is what the partner gets; Kashi Locals keeps the difference from the model's price.",
   "vehicles": [
     { "partner": "A", "model": "jupiter",  "registration_no": "UP65 SA 1001", "year": 2020, "colour": "Grey",   "condition": "good",      "net_rate_per_day": 340, "insurance_expiry": "+120d", "puc_expiry": "+75d",  "permit_expiry": "+240d" },
     { "partner": "A", "model": "dio",      "registration_no": "UP65 SA 1002", "year": 2022, "colour": "Red",    "condition": "very_good", "net_rate_per_day": 420, "insurance_expiry": "+120d", "puc_expiry": "+75d",  "permit_expiry": "+240d" },

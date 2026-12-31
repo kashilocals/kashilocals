@@ -51,7 +51,7 @@ export async function login(phone: string, pin: string, portal?: Portal): Promis
     throw new ApiError(401, "That phone number and PIN don't match.");
   }
   if (portal && (portal === "admin") !== (u.role === "admin")) {
-    throw new ApiError(403, portal === "admin" ? "This login is for the Kashi Local team. Vendors log in at /vendor/login." : "This login is for vendors. The team logs in at /admin/login.");
+    throw new ApiError(403, portal === "admin" ? "This login is for the Kashi Locals team. Vendors log in at /vendor/login." : "This login is for vendors. The team logs in at /admin/login.");
   }
   attempts.delete(phone);
   const token = randomBytes(32).toString("base64url");
@@ -107,7 +107,7 @@ export async function currentUser(): Promise<SessionUser | null> {
 export async function requireAdmin(): Promise<SessionUser> {
   const u = await currentUser();
   if (!u) throw new ApiError(401, "Please log in.");
-  if (u.role !== "admin") throw new ApiError(403, "Only the Kashi Local team can do this.");
+  if (u.role !== "admin") throw new ApiError(403, "Only the Kashi Locals team can do this.");
   return u;
 }
 

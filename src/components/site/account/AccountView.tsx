@@ -143,7 +143,7 @@ function ProfileEditor({
       }
       onSaved(body.customer);
     } catch {
-      setErr("Could not reach Kashi Local. Please try again.");
+      setErr("Could not reach Kashi Locals. Please try again.");
     } finally {
       setBusy(false);
     }
@@ -219,7 +219,7 @@ function BookingCard({ b, onCancelled }: { b: VisitorBooking; onCancelled: () =>
       setConfirmOpen(false);
       onCancelled();
     } catch {
-      setErr("Could not reach Kashi Local. Please try again.");
+      setErr("Could not reach Kashi Locals. Please try again.");
     } finally {
       setBusy(false);
     }

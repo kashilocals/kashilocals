@@ -1,4 +1,4 @@
-# Kashi Local: production image (website, /admin and /vendor in one server).
+# Kashi Locals: production image (website, /admin and /vendor in one server).
 # Build:  docker build -t kashi-local .
 # Run:    docker run -p 3000:3000 -e DATABASE_URL=postgres://... -e OTP_SENDER=... kashi-local
 # On start it applies any new database migrations, then serves on port 3000.

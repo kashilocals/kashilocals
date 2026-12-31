@@ -37,7 +37,7 @@ async function postForm(path: string, form: FormData, cookie?: string, origin?: 
 }
 
 // Tiny but real file starts: the server checks the bytes, not the name or the claimed type.
-const PDF = () => new Blob([new TextEncoder().encode("%PDF-1.4\n% Kashi Local test document\n%%EOF\n")], { type: "application/pdf" });
+const PDF = () => new Blob([new TextEncoder().encode("%PDF-1.4\n% Kashi Locals test document\n%%EOF\n")], { type: "application/pdf" });
 const JPEG = () => new Blob([new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 16, 0x4a, 0x46, 0x49, 0x46, 0, 1, 1, 0, 0xff, 0xd9])], { type: "image/jpeg" });
 
 // POST /api/bookings as the website sends it: the request as JSON plus the two ID documents.

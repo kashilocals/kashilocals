@@ -34,7 +34,7 @@ export default function ChangePinForm({ name, home }: { name: string; home: stri
     <main className="o-login">
       <form onSubmit={submit} noValidate>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/img/logo.png" alt="Kashi Local" />
+        <img src="/img/logo.png" alt="Kashi Locals" />
         <h1>Choose your PIN</h1>
         <p className="o-mut" style={{ margin: 0 }}>
           Welcome, {name}. Replace the temporary PIN you were given with your own 6-digit PIN. अपना नया 6 अंकों का PIN चुनें।

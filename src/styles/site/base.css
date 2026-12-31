@@ -1,5 +1,5 @@
-/* Kashi Local visitor site: shared tokens, header, footer and buttons.
-   Ported from the static site's "Kashi Local.html". Every rule is scoped under .kl (the (site) layout's
+/* Kashi Locals visitor site: shared tokens, header, footer and buttons.
+   Ported from the static site's "Kashi Locals.html". Every rule is scoped under .kl (the (site) layout's
    wrapper) so nothing leaks into the back office, which shares the root layout.
    Light only: the brand uses no dark colours. */
 

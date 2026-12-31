@@ -1,7 +1,7 @@
 {
   "_about": "LOCAL TESTING ONLY. These PINs are stored as scrypt hashes in the database, but they are written here in plain text so you can log in. Change every PIN before the app runs anywhere but this laptop.",
   "users": [
-    { "role": "admin",   "name": "Kashi Local admin", "phone": "9000000001", "pin": "246810" },
+    { "role": "admin",   "name": "Kashi Locals admin", "phone": "9000000001", "pin": "246810" },
     { "role": "partner", "name": "Owner A", "phone": "9000000101", "pin": "101101", "partner": "A" },
     { "role": "partner", "name": "Owner B", "phone": "9000000102", "pin": "202202", "partner": "B" },
     { "role": "partner", "name": "Owner C", "phone": "9000000103", "pin": "303303", "partner": "C" },

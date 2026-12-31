@@ -4,12 +4,12 @@ import { useState } from "react";
 const COPY = {
   admin: {
     title: "Team login",
-    lede: "For the Kashi Local team. Enter your mobile number and PIN.",
+    lede: "For the Kashi Locals team. Enter your mobile number and PIN.",
     test: "Test login on this laptop (from db/seed/users.json): admin 9000000001 / 246810.",
   },
   vendor: {
     title: "Vendor login",
-    lede: "Kashi Local vendors: enter your mobile number and PIN. आपका मोबाइल नंबर और PIN डालें।",
+    lede: "Kashi Locals vendors: enter your mobile number and PIN. आपका मोबाइल नंबर और PIN डालें।",
     test: "Test logins on this laptop (from db/seed/users.json): Partner A 9000000101 / 101101; Partner B 9000000102 / 202202; Partner C 9000000103 / 303303.",
   },
 } as const;
@@ -51,7 +51,7 @@ export default function LoginForm({
   return (
     <form onSubmit={submit} noValidate>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/img/logo.png" alt="Kashi Local" />
+      <img src="/img/logo.png" alt="Kashi Locals" />
       <h1>{t.title}</h1>
       <p className="o-mut" style={{ margin: 0 }}>
         {t.lede}
@@ -70,7 +70,7 @@ export default function LoginForm({
       <p className="o-err" role="alert">
         {err}
       </p>
-      {portal === "vendor" && <p className="o-hint">Forgot your PIN? Call the Kashi Local team and we will set a new temporary PIN.</p>}
+      {portal === "vendor" && <p className="o-hint">Forgot your PIN? Call the Kashi Locals team and we will set a new temporary PIN.</p>}
       {showTestLogins && <p className="o-hint">{t.test}</p>}
     </form>
   );

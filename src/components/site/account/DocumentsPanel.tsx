@@ -61,7 +61,7 @@ export function DocumentsPanel({ code, initial, closed }: { code: string; initia
         Your ID documents
       </h2>
       <p className="fine" style={{ marginTop: 4 }}>
-        We check your Aadhaar card and driving licence before confirming. Only the Kashi Local team and the shop handing over your
+        We check your Aadhaar card and driving licence before confirming. Only the Kashi Locals team and the shop handing over your
         vehicle can see them.
       </p>
       <dl className="acc-receipt-dl">

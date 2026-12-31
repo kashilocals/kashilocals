@@ -12,7 +12,7 @@ const bad = (m: string, fix: string) => {
 };
 
 async function main() {
-  console.log("Kashi Local setup check\n");
+  console.log("Kashi Locals setup check\n");
 
   const [major, minor] = process.versions.node.split(".").map(Number);
   // Next.js needs 20.9+; a few lint tools ask for 22.18+ but the site runs without them.
@@ -95,7 +95,7 @@ async function main() {
 }
 
 main()
-  .catch((e) => bad(`Unexpected error: ${(e as Error).message}`, "Send this message to the Kashi Local team"))
+  .catch((e) => bad(`Unexpected error: ${(e as Error).message}`, "Send this message to the Kashi Locals team"))
   .finally(() => {
     console.log(problems ? `\n${problems} thing(s) to fix.` : "\nAll good. Start the site with: npm run dev");
     process.exit(problems ? 1 : 0);

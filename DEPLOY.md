@@ -1,4 +1,4 @@
-# Putting Kashi Local online
+# Putting Kashi Locals online
 
 ## One address for everyone
 
@@ -8,7 +8,7 @@ The whole product is one server on one domain. Only the path after the domain ch
 |---|---|---|
 | `kashilocal.in/` | Visitors | Website: home, choose your ride, Ghats, Explore |
 | `kashilocal.in/account` | Visitors | Log in with a one-time code; their bookings |
-| `kashilocal.in/admin/login` → `/admin` | Kashi Local team | Dashboard, vendors, bookings, payouts |
+| `kashilocal.in/admin/login` → `/admin` | Kashi Locals team | Dashboard, vendors, bookings, payouts |
 | `kashilocal.in/vendor/login` → `/vendor` | Vendors | Today's requests, vehicles, bookings, earnings, profile |
 
 The website never links to `/admin` or `/vendor`; the team and vendors are given those addresses directly. Each login page only lets in its own kind of user, and the browser keeps visitor and staff logins separate.
@@ -40,10 +40,10 @@ The folder has a `render.yaml` blueprint: one web service plus one PostgreSQL da
 
 ## Option B: any server with Node 22 (AWS Lightsail, a VPS)
 
-Use the publish zip (`Kashi Local app (publish).zip`): it is the built, self-contained server. No `npm install` needed.
+Use the publish zip (`Kashi Locals app (publish).zip`): it is the built, self-contained server. No `npm install` needed.
 
 ```
-unzip "Kashi Local app (publish).zip" && cd kashi-local-server
+unzip "Kashi Locals app (publish).zip" && cd kashi-local-server
 export DATABASE_URL="postgres://USER:PASSWORD@HOST:5432/kashi_local?sslmode=require"
 export NODE_ENV=production PORT=3000 HOSTNAME=0.0.0.0
 node scripts/migrate.mjs
@@ -67,7 +67,7 @@ Keep it running with a process manager (`pm2 start server.js` or a systemd servi
 | `OTP_SENDER` | For phone login | The SMS/WhatsApp service that sends visitor phone login codes. Until one is set, phone login is switched off in production (visitors can still use email OTP when SMTP is set). |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE` | For email | Defaults to Gmail SMTP (`smtp.gmail.com`, `587`, `false`). |
 | `SMTP_USER`, `SMTP_PASS` | For email | Your Gmail address and a 16-character Google **App Password** (requires 2-Step Verification). Enables Email OTP login and booking emails. |
-| `SMTP_FROM` | Optional | Display sender, e.g. `"Kashi Local <you@gmail.com>"`. |
+| `SMTP_FROM` | Optional | Display sender, e.g. `"Kashi Locals <you@gmail.com>"`. |
 | `SMTP_REPLY_TO` | Optional | Reply-to address for emails. |
 | `ADMIN_NOTIFY_EMAIL` | Optional | Team email to notify on every new website booking. |
 | `APP_URL` | Optional | Public site origin for links inside emails (e.g. `https://kashilocal.in`). |

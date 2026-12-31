@@ -116,7 +116,7 @@ export default async function AdminInsightsPage() {
         >
           {[
             { label: "Booked value (excl. cancelled)", value: inr(summary?.gross_booked_value ?? 0) },
-            { label: "Kashi Local commission", value: inr(payouts?.commission_earned ?? 0) },
+            { label: "Kashi Locals commission", value: inr(payouts?.commission_earned ?? 0) },
             { label: "Partner payouts due", value: inr(payouts?.payouts_due ?? 0) },
             { label: "Partner payouts paid", value: inr(payouts?.payouts_paid ?? 0) },
             { label: "Total bookings", value: String(summary?.total_bookings ?? 0) },

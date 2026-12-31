@@ -71,7 +71,7 @@ export const GET = handle(async () => {
     status: 200,
     headers: {
       "content-type": "text/csv; charset=utf-8",
-      "content-disposition": `attachment; filename="kashi-local-bookings-${stamp}.csv"`,
+      "content-disposition": `attachment; filename="kashi-locals-bookings-${stamp}.csv"`,
       "cache-control": "no-store",
     },
   });

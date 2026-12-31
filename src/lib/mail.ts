@@ -7,7 +7,7 @@ import nodemailer, { type Transporter } from "nodemailer";
 //   SMTP_HOST          Optional, defaults to "smtp.gmail.com"
 //   SMTP_PORT          Optional, defaults to 587 (STARTTLS) or 465 (implicit TLS)
 //   SMTP_SECURE        Optional, "true" | "false" (defaults to port === 465)
-//   SMTP_FROM          Optional, defaults to "Kashi Local <SMTP_USER>"
+//   SMTP_FROM          Optional, defaults to "Kashi Locals <SMTP_USER>"
 //   SMTP_REPLY_TO      Optional reply-to email
 //   ADMIN_NOTIFY_EMAIL Optional address that receives alerts on new website bookings
 //   APP_URL            Optional site origin for email links (defaults to http://localhost:3000)
@@ -60,7 +60,7 @@ export function getSmtpConfig(): SmtpConfig | null {
   const port = Number.isInteger(rawPort) && rawPort > 0 ? rawPort : 587;
   const rawSecure = (process.env.SMTP_SECURE ?? "").trim().toLowerCase();
   const secure = rawSecure ? rawSecure === "true" || rawSecure === "1" : port === 465;
-  const from = (process.env.SMTP_FROM ?? "").trim() || `Kashi Local <${user}>`;
+  const from = (process.env.SMTP_FROM ?? "").trim() || `Kashi Locals <${user}>`;
   const replyTo = (process.env.SMTP_REPLY_TO ?? "").trim() || undefined;
 
   return { host, port, secure, user, pass, from, replyTo };

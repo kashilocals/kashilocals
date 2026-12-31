@@ -250,7 +250,7 @@ export async function createRequest(input: {
   const settings = await getSettings();
   const several = created.lines.length > 1 || created.lines[0].quantity > 1;
   const message = [
-    `Hello Kashi Local, I'd like to book (request ${codes}):`,
+    `Hello Kashi Locals, I'd like to book (request ${codes}):`,
     ...created.lines.map((l) => `${l.quantity} × ${l.model.name}`),
     `${dmy(input.from)} to ${dmy(input.to)} (${days} day${days > 1 ? "s" : ""})`,
     input.delivery === "delivery"
@@ -330,12 +330,12 @@ export async function bookingDetail(id: number) {
   };
 }
 
-// The visitor's confirmation comes from Kashi Local and never names the partner.
+// The visitor's confirmation comes from Kashi Locals and never names the partner.
 export function confirmationLink(b: BookingRow) {
   if (!b.customer_whatsapp) return null;
   const name = (b.customer_name ?? "there").split(" ")[0];
   const lines = [
-    `Namaste ${name}, your Kashi Local ride is confirmed (${b.code}).`,
+    `Namaste ${name}, your Kashi Locals ride is confirmed (${b.code}).`,
     `${b.quantity} × ${b.model_name}, ${dmy(b.pickup_date)} to ${dmy(b.return_date)} (${b.days} day${b.days > 1 ? "s" : ""}).`,
     b.delivery === "delivery" ? `We'll bring it to: ${b.address}.` : `Collect it near ${b.area_name}; we'll send the exact spot.`,
     `Total ${inr(b.total_amount)}, paid by UPI at handover. Refundable deposit ${inr(b.deposit_amount)}.`,

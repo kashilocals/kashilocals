@@ -49,7 +49,7 @@ export function BookingReceipt({ r, children }: { r: ReceiptData; children?: Rea
         <article className="acc-receipt">
           <header className="acc-receipt-head">
             <div>
-              <div className="acc-receipt-brand">Kashi Local</div>
+              <div className="acc-receipt-brand">Kashi Locals</div>
               <div className="fine">Varanasi · Scooter &amp; motorcycle rentals</div>
             </div>
             <div style={{ textAlign: "right" }}>

@@ -20,7 +20,7 @@ export default function AdminTop({
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/img/logo.png" alt="" />
         <span>
-          <b>Kashi Local</b>
+          <b>Kashi Locals</b>
           <small>{sub}</small>
         </span>
       </a>

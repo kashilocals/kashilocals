@@ -289,7 +289,7 @@ export default function BookingDrawer({
                 <h2>Handover</h2>
                 <label className="o-row" style={{ justifyContent: "flex-start", gap: 8 }}>
                   <input type="checkbox" checked={paid} onChange={(e) => setPaid(e.target.checked)} /> Visitor paid {inr(b.total_amount)} by UPI to
-                  Kashi Local&apos;s QR
+                  Kashi Locals&apos; QR
                 </label>
                 {paid && (
                   <label className="o-field">
@@ -323,7 +323,7 @@ export default function BookingDrawer({
                   <b>{inr(d.settlement.partner_share)}</b>
                 </div>
                 <div className="o-kv">
-                  <span>Kashi Local keeps</span>
+                  <span>Kashi Locals keeps</span>
                   <b>{inr(d.settlement.commission)}</b>
                 </div>
                 <div className="o-kv">

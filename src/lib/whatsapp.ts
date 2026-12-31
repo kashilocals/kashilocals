@@ -128,7 +128,7 @@ export async function sendWhatsAppOtp(toDigits: string, code: string): Promise<W
   }
   if (!cfg.otpTemplate) {
     // Fallback to plain text if testing with an open 24h Meta test number window.
-    return sendWhatsAppText(toDigits, `Your Kashi Local verification code is ${code}. It expires in 10 minutes.`);
+    return sendWhatsAppText(toDigits, `Your Kashi Locals verification code is ${code}. It expires in 10 minutes.`);
   }
   const messageId = await postGraph(cfg, {
     to: toDigits,

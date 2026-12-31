@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: { default: "Kashi Local · Scooter and motorcycle rental in Varanasi", template: "%s · Kashi Local" },
+  title: { default: "Kashi Locals · Scooter and motorcycle rental in Varanasi", template: "%s · Kashi Locals" },
   description: "Scooters and motorcycles in Varanasi, delivered to where you're staying or ready to collect, with local help on WhatsApp.",
   icons: { icon: "/img/logo.png" },
 };

@@ -24,8 +24,8 @@ export default function PinCard({
   }, []);
 
   const message =
-    `Namaste ${name}. ${isReset ? "Your Kashi Local vendor PIN has been reset." : "Welcome to Kashi Local!"}\n` +
-    `Your Kashi Local vendor login: ${origin}/vendor/login\n` +
+    `Namaste ${name}. ${isReset ? "Your Kashi Locals vendor PIN has been reset." : "Welcome to Kashi Locals!"}\n` +
+    `Your Kashi Locals vendor login: ${origin}/vendor/login\n` +
     `Mobile: ${phone}\n` +
     `Temporary PIN: ${pin}\n` +
     `You'll choose your own PIN at first login. Please don't share it with anyone.`;

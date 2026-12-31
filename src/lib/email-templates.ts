@@ -1,4 +1,4 @@
-// HTML + plain-text email templates for Kashi Local.
+// HTML + plain-text email templates for Kashi Locals.
 // Every dynamic value is HTML-escaped to avoid injection. Never include partner/vendor names
 // in visitor-facing emails.
 
@@ -32,7 +32,7 @@ function layout(opts: {
          <a href="${esc(opts.cta.url)}" style="display:inline-block;background:#f2a065;color:#1d1a16;text-decoration:none;font-weight:700;font-size:15px;padding:12px 24px;border-radius:999px;">${esc(opts.cta.label)}</a>
        </div>`
     : "";
-  const footerNote = opts.footerNote ?? "Kashi Local · Scooter & motorcycle rentals in Varanasi";
+  const footerNote = opts.footerNote ?? "Kashi Locals · Scooter & motorcycle rentals in Varanasi";
 
   return `<!doctype html>
 <html lang="en">
@@ -49,7 +49,7 @@ function layout(opts: {
         <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;background:#ffffff;border:1px solid #eadfd0;border-radius:20px;overflow:hidden;">
           <tr>
             <td style="padding:20px 28px;background:#ffe7d1;border-bottom:1px solid #f0d7bf;">
-              <div style="font-size:20px;font-weight:800;letter-spacing:-0.02em;color:#1d1a16;">Kashi Local</div>
+              <div style="font-size:20px;font-weight:800;letter-spacing:-0.02em;color:#1d1a16;">Kashi Locals</div>
               <div style="font-size:12px;color:#6e5a47;margin-top:2px;">Varanasi · Rides made easy</div>
             </td>
           </tr>
@@ -92,22 +92,22 @@ function detailsTable(rows: Array<{ label: string; value: string; bold?: boolean
 // ---------------------------------------------------------------- OTP verification email
 
 export function otpEmailTemplate(input: { code: string; minutes: number }) {
-  const subject = `${input.code} is your Kashi Local verification code`;
+  const subject = `${input.code} is your Kashi Locals verification code`;
   const text = [
     "Namaste,",
     "",
-    `Your Kashi Local 6-digit verification code is: ${input.code}`,
+    `Your Kashi Locals 6-digit verification code is: ${input.code}`,
     "",
     `This code expires in ${input.minutes} minutes. Please do not share it with anyone.`,
     "",
     "If you didn't request this code, you can safely ignore this email.",
     "",
-    "— Kashi Local, Varanasi",
+    "— Kashi Locals, Varanasi",
   ].join("\n");
 
   const bodyHtml = `
     <p style="margin:0 0 14px;">Namaste,</p>
-    <p style="margin:0 0 18px;">Use this 6-digit code to verify your email and continue with Kashi Local:</p>
+    <p style="margin:0 0 18px;">Use this 6-digit code to verify your email and continue with Kashi Locals:</p>
     <div style="margin:20px 0;padding:18px 20px;background:#fff8eb;border:2px dashed #e7c288;border-radius:14px;text-align:center;">
       <span style="font-size:34px;font-weight:800;letter-spacing:0.28em;color:#1d1a16;font-variant-numeric:tabular-nums;">${esc(input.code)}</span>
     </div>
@@ -123,7 +123,7 @@ export function otpEmailTemplate(input: { code: string; minutes: number }) {
       heading: "Your verification code",
       badge: "Login verification",
       bodyHtml,
-      footerNote: "Sent automatically by Kashi Local for email verification.",
+      footerNote: "Sent automatically by Kashi Locals for email verification.",
     }),
   };
 }
@@ -159,8 +159,8 @@ export function bookingReceivedEmailTemplate(b: BookingEmailData) {
   const ride = rideOf(b);
   const firstName = b.customerName.trim().split(/\s+/)[0] || "there";
   const subject = waitlisted
-    ? `Request waitlisted (${b.code}) · Kashi Local`
-    : `Request received (${b.code}) · Kashi Local`;
+    ? `Request waitlisted (${b.code}) · Kashi Locals`
+    : `Request received (${b.code}) · Kashi Locals`;
   const where = b.delivery === "delivery" ? `Delivery to ${b.address}, ${b.areaName}` : `Self pickup near ${b.areaName}`;
   const dayLabel = `${b.days} day${b.days > 1 ? "s" : ""}`;
 
@@ -184,7 +184,7 @@ export function bookingReceivedEmailTemplate(b: BookingEmailData) {
     "We check your Aadhaar card and driving licence before confirming. If one needs a clearer copy, you can upload it again from your bookings page.",
     `Track your booking: ${b.accountUrl}`,
     "",
-    "— Kashi Local, Varanasi",
+    "— Kashi Locals, Varanasi",
   ]
     .filter((line, idx, arr) => !(line === "" && arr[idx - 1] === ""))
     .join("\n");
@@ -272,7 +272,7 @@ export function adminNewBookingEmailTemplate(b: BookingEmailData & { customerPho
       badge: b.status === "waitlisted" ? "Waitlisted" : "Needs partner",
       bodyHtml: `<p style="margin:0 0 12px;">A new request arrived from the website.</p>${detailsTable(rows)}`,
       cta: { label: "Open admin dashboard", url: b.adminUrl },
-      footerNote: "Internal Kashi Local booking alert.",
+      footerNote: "Internal Kashi Locals booking alert.",
     }),
   };
 }
@@ -298,14 +298,14 @@ export type BookingUpdateEmailData = {
 
 export function bookingConfirmedEmailTemplate(b: BookingUpdateEmailData) {
   const firstName = b.customerName.trim().split(/\s+/)[0] || "there";
-  const subject = `Your Kashi Local ride is confirmed (${b.code})`;
+  const subject = `Your Kashi Locals ride is confirmed (${b.code})`;
   const where = b.delivery === "delivery" ? `We'll deliver it to: ${b.address}, ${b.areaName}` : `Pickup near ${b.areaName} — we'll share the exact spot shortly.`;
   const dayLabel = `${b.days} day${b.days > 1 ? "s" : ""}`;
 
   const text = [
     `Namaste ${firstName},`,
     "",
-    `Your Kashi Local ride is confirmed (${b.code})!`,
+    `Your Kashi Locals ride is confirmed (${b.code})!`,
     "",
     `Ride: ${b.quantity} × ${b.modelName}`,
     `Dates: ${dmy(b.pickupDate)} to ${dmy(b.returnDate)} (${dayLabel})`,
@@ -316,7 +316,7 @@ export function bookingConfirmedEmailTemplate(b: BookingUpdateEmailData) {
     "Please carry your valid driving licence. Helmets are included.",
     `View booking details: ${b.accountUrl}`,
     "",
-    "— Kashi Local, Varanasi",
+    "— Kashi Locals, Varanasi",
   ].join("\n");
 
   const rows = [
@@ -359,25 +359,25 @@ export function bookingStatusEmailTemplate(
     waitlisted: {
       badge: "Waitlisted",
       heading: "Update on your request",
-      subject: `Waitlist update for ${b.code} · Kashi Local`,
+      subject: `Waitlist update for ${b.code} · Kashi Locals`,
       line: `Your request ${b.code} is currently on our waitlist while we check for a vehicle for your dates. We'll reach out as soon as one opens up.`,
     },
     handed_over: {
       badge: "On your ride",
       heading: "Enjoy your ride in Kashi!",
-      subject: `Ride started (${b.code}) · Kashi Local`,
+      subject: `Ride started (${b.code}) · Kashi Locals`,
       line: `Your ${b.quantity} × ${b.modelName} (${b.code}) has been handed over. Ride safe, and enjoy Varanasi! Return is scheduled for ${dmy(b.returnDate)}.`,
     },
     returned: {
       badge: "Completed",
-      heading: "Thanks for riding with Kashi Local",
-      subject: `Ride completed (${b.code}) · Kashi Local`,
-      line: `We've received your ${b.quantity} × ${b.modelName} back (${b.code}). Thank you for choosing Kashi Local — we hope you had a wonderful trip in Varanasi!`,
+      heading: "Thanks for riding with Kashi Locals",
+      subject: `Ride completed (${b.code}) · Kashi Locals`,
+      line: `We've received your ${b.quantity} × ${b.modelName} back (${b.code}). Thank you for choosing Kashi Locals — we hope you had a wonderful trip in Varanasi!`,
     },
     cancelled: {
       badge: "Cancelled",
       heading: "Your booking was cancelled",
-      subject: `Booking cancelled (${b.code}) · Kashi Local`,
+      subject: `Booking cancelled (${b.code}) · Kashi Locals`,
       line: `Your booking ${b.code} (${b.quantity} × ${b.modelName}, ${dmy(b.pickupDate)} to ${dmy(b.returnDate)}) has been cancelled.${b.reason ? ` Reason: ${b.reason}` : ""}`,
     },
   }[status];
@@ -389,7 +389,7 @@ export function bookingStatusEmailTemplate(
     "",
     `View your bookings: ${b.accountUrl}`,
     "",
-    "— Kashi Local, Varanasi",
+    "— Kashi Locals, Varanasi",
   ].join("\n");
 
   const bodyHtml = `

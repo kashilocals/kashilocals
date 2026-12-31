@@ -162,7 +162,7 @@ export default function AdminDashboard({ initial, adminName }: { initial: Overvi
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/img/logo.png" alt="" />
           <span>
-            <b>Kashi Local</b>
+            <b>Kashi Locals</b>
             <small>Dashboard · {dayName(data.today)}</small>
           </span>
         </a>

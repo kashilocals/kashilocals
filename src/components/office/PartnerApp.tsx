@@ -20,7 +20,7 @@ const DOC_LABELS_HI: DocLabels = {
   cancel: "रहने दें",
   verified: "सही माना",
   rejected: "वापस किया। ग्राहक नया अपलोड कर सकता है",
-  allVerified: "दोनों सही हैं: Kashi Local अब बुकिंग पक्की कर सकता है।",
+  allVerified: "दोनों सही हैं: Kashi Locals अब बुकिंग पक्की कर सकता है।",
   needed: "बुकिंग पक्की होने से पहले दोनों जाँचें।",
   uploaded: "अपलोड",
 };
@@ -112,46 +112,46 @@ const T = {
     freeOf: (m: number) => `free of ${m}`, newr: "New request", left: "left", deliver: "Deliver to", collect: "Customer collects from your shop",
     share: "Your share", pick: (n: number) => `Choose ${n} vehicle${n > 1 ? "s" : ""}`, acc: "Accept", dec: "Decline",
     none: "No new requests right now", jobs: "Today's work", hand: "Hand over", give: "Handed over", back: "Returned", due: "Due back",
-    wait: "Waiting for Kashi Local to confirm", nojobs: "Nothing else today", day: (n: number) => (n > 1 ? "days" : "day"),
+    wait: "Waiting for Kashi Locals to confirm", nojobs: "Nothing else today", day: (n: number) => (n > 1 ? "days" : "day"),
     st: { free: "Free", held: "Held for a request", booked: "Booked", on_ride: "On ride", busy: "Not available", repair: "In repair", partner_paused: "Paused" } as Record<string, string>,
     canBook: "Can be booked", unavail: "Not available on some dates", kinds: { shop_rental: "Rented at shop", repair: "Repair", personal: "Personal use" } as Record<string, string>,
     from: "From", to: "To", save: "Save", remove: "Remove", until: (d: string) => `till ${d}`,
     bst: { accepted: "Awaiting confirmation", confirmed: "Confirmed", handed_over: "On ride" } as Record<string, string>,
     noBk: "No bookings yet", visitor: "Visitor", overdue: "Overdue",
-    week: "This week", rides: "Rentals", got: "Visitors paid", yours: "Your share", payout: "To receive from Kashi Local", paidTotal: "Received so far", lastPaid: "Last payout",
+    week: "This week", rides: "Rentals", got: "Visitors paid", yours: "Your share", payout: "To receive from Kashi Locals", paidTotal: "Received so far", lastPaid: "Last payout",
     papers: "Papers", licence: "Rental licence", insurance: "Insurance", puc: "PUC", permit: "Permit", valid: "Valid till", pend: "Pending",
-    paused: (r: string) => `Your account is paused: ${r}. Kashi Local isn't sending you requests for now.`, logout: "Log out", lang: "हिंदी",
-    accepted: "Accepted. Kashi Local will confirm with the visitor", declined: "Declined", saved: "Saved",
+    paused: (r: string) => `Your account is paused: ${r}. Kashi Locals isn't sending you requests for now.`, logout: "Log out", lang: "हिंदी",
+    accepted: "Accepted. Kashi Locals will confirm with the visitor", declined: "Declined", saved: "Saved",
     prof: "Profile", business: "Business", owner: "Owner", mobile: "Mobile (login)", wa: "WhatsApp", email: "Email", address: "Address",
     baseArea: "Base area", delivers: "Delivers to", noDelivery: "No delivery: customers collect from your shop",
-    licenceNo: "Rental licence no.", upi: "UPI for payouts", docs: "Papers checked by Kashi Local", notYet: "Not yet", joined: "With Kashi Local since",
-    callTeam: "To change these details or add a vehicle, call the Kashi Local team.", msgTeam: "WhatsApp the team",
+    licenceNo: "Rental licence no.", upi: "UPI for payouts", docs: "Papers checked by Kashi Locals", notYet: "Not yet", joined: "With Kashi Locals since",
+    callTeam: "To change these details or add a vehicle, call the Kashi Locals team.", msgTeam: "WhatsApp the team",
     pinH: "Change PIN", curPin: "Current PIN", newPin: "New PIN (6 digits)", pinAgain: "New PIN again",
     pin6: "Your new PIN must be 6 digits.", pinMismatch: "The two new PINs don't match.", pinSaved: "PIN changed",
-    onboarding: "You're registered with Kashi Local. Requests start once the team has checked your vehicles and papers and switches you on.",
+    onboarding: "You're registered with Kashi Locals. Requests start once the team has checked your vehicles and papers and switches you on.",
   },
   hi: {
     today: "आज", veh: "गाड़ियाँ", bk: "बुकिंग", earn: "कमाई", sc: "स्कूटर", mc: "बाइक",
     freeOf: (m: number) => `खाली (${m} में से)`, newr: "नई रिक्वेस्ट", left: "बाकी", deliver: "पहुँचाना है", collect: "ग्राहक दुकान से लेगा",
     share: "आपका हिस्सा", pick: (n: number) => `${n} गाड़ी चुनें`, acc: "स्वीकार करें", dec: "मना करें",
     none: "अभी कोई नई रिक्वेस्ट नहीं", jobs: "आज का काम", hand: "गाड़ी देनी है", give: "गाड़ी दे दी", back: "गाड़ी वापस आई", due: "वापसी",
-    wait: "Kashi Local की पुष्टि का इंतज़ार", nojobs: "आज और कुछ नहीं", day: () => "दिन",
+    wait: "Kashi Locals की पुष्टि का इंतज़ार", nojobs: "आज और कुछ नहीं", day: () => "दिन",
     st: { free: "खाली", held: "रिक्वेस्ट के लिए रुकी", booked: "बुक", on_ride: "चल रही", busy: "अभी नहीं", repair: "मरम्मत में", partner_paused: "रुका हुआ" } as Record<string, string>,
     canBook: "बुक हो सकती है", unavail: "कुछ तारीखों पर नहीं मिलेगी", kinds: { shop_rental: "दुकान से दी", repair: "मरम्मत", personal: "अपने काम में" } as Record<string, string>,
     from: "से", to: "तक", save: "सेव करें", remove: "हटाएँ", until: (d: string) => `${d} तक`,
     bst: { accepted: "पुष्टि बाकी", confirmed: "पक्की", handed_over: "चल रही" } as Record<string, string>,
     noBk: "अभी कोई बुकिंग नहीं", visitor: "ग्राहक", overdue: "देर हो गई",
-    week: "इस हफ़्ते", rides: "बुकिंग", got: "ग्राहकों ने दिया", yours: "आपका हिस्सा", payout: "Kashi Local से मिलना बाकी", paidTotal: "अब तक मिला", lastPaid: "पिछला भुगतान",
+    week: "इस हफ़्ते", rides: "बुकिंग", got: "ग्राहकों ने दिया", yours: "आपका हिस्सा", payout: "Kashi Locals से मिलना बाकी", paidTotal: "अब तक मिला", lastPaid: "पिछला भुगतान",
     papers: "कागज़ात", licence: "किराया लाइसेंस", insurance: "बीमा", puc: "PUC", permit: "परमिट", valid: "वैध", pend: "बाकी",
     paused: (r: string) => `आपका खाता अभी रुका हुआ है: ${r}। अभी नई रिक्वेस्ट नहीं आएँगी।`, logout: "लॉग आउट", lang: "English",
-    accepted: "स्वीकार हो गया। Kashi Local ग्राहक से पक्का करेगा", declined: "मना कर दिया", saved: "सेव हो गया",
+    accepted: "स्वीकार हो गया। Kashi Locals ग्राहक से पक्का करेगा", declined: "मना कर दिया", saved: "सेव हो गया",
     prof: "प्रोफ़ाइल", business: "दुकान", owner: "मालिक", mobile: "मोबाइल (लॉगिन)", wa: "WhatsApp", email: "ईमेल", address: "पता",
     baseArea: "मुख्य इलाका", delivers: "डिलीवरी के इलाके", noDelivery: "डिलीवरी नहीं: ग्राहक दुकान से लेंगे",
-    licenceNo: "किराया लाइसेंस नंबर", upi: "भुगतान के लिए UPI", docs: "Kashi Local ने कागज़ात जाँचे", notYet: "अभी नहीं", joined: "Kashi Local से जुड़े",
-    callTeam: "ये जानकारी बदलने या नई गाड़ी जोड़ने के लिए Kashi Local टीम को फ़ोन करें।", msgTeam: "टीम को WhatsApp करें",
+    licenceNo: "किराया लाइसेंस नंबर", upi: "भुगतान के लिए UPI", docs: "Kashi Locals ने कागज़ात जाँचे", notYet: "अभी नहीं", joined: "Kashi Locals से जुड़े",
+    callTeam: "ये जानकारी बदलने या नई गाड़ी जोड़ने के लिए Kashi Locals टीम को फ़ोन करें।", msgTeam: "टीम को WhatsApp करें",
     pinH: "PIN बदलें", curPin: "अभी का PIN", newPin: "नया PIN (6 अंक)", pinAgain: "नया PIN दोबारा",
     pin6: "नया PIN 6 अंकों का होना चाहिए।", pinMismatch: "दोनों नए PIN एक जैसे नहीं हैं।", pinSaved: "PIN बदल गया",
-    onboarding: "आप Kashi Local में रजिस्टर हो गए हैं। टीम आपकी गाड़ियाँ और कागज़ात जाँचकर आपको चालू करेगी, तब से रिक्वेस्ट आएँगी।",
+    onboarding: "आप Kashi Locals में रजिस्टर हो गए हैं। टीम आपकी गाड़ियाँ और कागज़ात जाँचकर आपको चालू करेगी, तब से रिक्वेस्ट आएँगी।",
   },
 };
 
@@ -339,7 +339,7 @@ export default function PartnerApp({ initial }: { initial: PartnerData }) {
     <div className="o-app" lang={lang}>
       <header className="o-top">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/img/logo.png" alt="Kashi Local" style={{ height: 30, width: "auto" }} />
+        <img src="/img/logo.png" alt="Kashi Locals" style={{ height: 30, width: "auto" }} />
         <div style={{ flex: 1, minWidth: 0 }}>
           <b style={{ display: "block", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{data.partner.business_name}</b>
           <span className="o-mut o-small">{data.user.name}</span>

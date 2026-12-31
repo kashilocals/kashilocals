@@ -1,13 +1,13 @@
 <<<<<<< HEAD
-# Kashi Local
+# Kashi Locals
 
-The Kashi Local website, admin dashboard and partner app in one Next.js project, backed by PostgreSQL on this laptop. Sample data is loaded from JSON files in `db/seed`.
+The Kashi Locals website, admin dashboard and partner app in one Next.js project, backed by PostgreSQL on this laptop. Sample data is loaded from JSON files in `db/seed`.
 
 | Part | Address (dev) | Who uses it |
 |---|---|---|
 | Website: home, choose your ride, Ghats, Explore | http://localhost:3000/ | Visitors |
 | My bookings (log in with a one-time code) | http://localhost:3000/account | Visitors |
-| Team login → dashboard, Vendors | http://localhost:3000/admin/login → /admin, /admin/vendors | Kashi Local team |
+| Team login → dashboard, Vendors | http://localhost:3000/admin/login → /admin, /admin/vendors | Kashi Locals team |
 | Vendor login → vendor portal (Hindi by default, English switch) | http://localhost:3000/vendor/login → /vendor | Vendors (rental partners) |
 
 Online it is the same: one domain, only the path changes (`kashilocal.in/`, `/account`, `/admin`, `/vendor`). See [DEPLOY.md](DEPLOY.md) for putting it online.
@@ -91,8 +91,8 @@ Before sending a ride request, a visitor logs in with their mobile / WhatsApp nu
 4. **Partner accepts or declines** in the partner app. A decline or a timeout frees the hold and the request goes back to the admin (or to the next partner, with auto-offer on).
 5. **The documents are checked.** The team (booking drawer) or the partner who accepted a line (partner app) opens each file and marks it verified, or rejected with a reason. The visitor sees the reason on their booking page and can upload a new copy. Files live in `request_documents` and are only served to the team and to that partner, never on a public URL.
 6. **Admin confirms** and sends the visitor the WhatsApp confirmation. A booking that came with documents can't be confirmed until both are verified. The confirmation never names the partner.
-7. **Partner hands over and takes back** the vehicle. The visitor pays Kashi Local at handover (UPI to Kashi Local's QR).
-8. **Return creates a payout** (`partner_settlements`): what Kashi Local owes the partner. Admin marks it paid and the booking becomes `settled`.
+7. **Partner hands over and takes back** the vehicle. The visitor pays Kashi Locals at handover (UPI to Kashi Locals' QR).
+8. **Return creates a payout** (`partner_settlements`): what Kashi Locals owes the partner. Admin marks it paid and the booking becomes `settled`.
 
 A partner can switch a vehicle off, or block dates (repair, rented at the shop), at any time. The website's free counts change at once.
 
@@ -205,7 +205,7 @@ Schema: `db/migrations/001_schema.sql` (tables) and `002_functions.sql` (availab
 | `customers`, `bookings` | Visitor and request. Days and amounts are computed by the database |
 | `offers` | Each time a request is offered to a partner, and the answer |
 | `payments` | Rent, deposit and refunds taken from visitors |
-| `partner_settlements` | What Kashi Local owes each partner per booking |
+| `partner_settlements` | What Kashi Locals owes each partner per booking |
 | `app_users`, `sessions` | Team and vendor logins (PINs are hashed; `must_change_pin` after a temporary PIN) |
 | `customers`, `customer_sessions`, `login_codes` | Visitor logins by one-time code (codes are hashed) |
 | `settings` | Auto-offer, ranking rule, answer window, contact details |

@@ -1,5 +1,5 @@
 {
-  "_about": "The public catalogue, from the website's fleet.js. One Kashi Local price per model, ending in 99. Deposits follow the plan's suggestion: Rs 1,000 for scooters, Rs 2,000 for motorcycles.",
+  "_about": "The public catalogue, from the website's fleet.js. One Kashi Locals price per model, ending in 99. Deposits follow the plan's suggestion: Rs 1,000 for scooters, Rs 2,000 for motorcycles.",
   "models": [
     { "id": "jupiter",  "type": "scooter",    "name": "TVS Jupiter",               "engine_cc": 110, "transmission": "gearless", "spec": "110 cc · gearless",        "model_year": 2020, "condition": "good",      "price_per_day": 399, "deposit": 1000, "image": "v-jupiter",  "sort_order": 1 },
     { "id": "dio",      "type": "scooter",    "name": "Honda Dio",                 "engine_cc": 110, "transmission": "gearless", "spec": "110 cc · gearless, light", "model_year": 2022, "condition": "very_good", "price_per_day": 499, "deposit": 1000, "image": "v-dio",      "sort_order": 2 },

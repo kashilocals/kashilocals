@@ -1,5 +1,5 @@
 {
-  "brand": { "name": "Kashi Local", "place": "Varanasi", "homeLabel": "Kashi Local home" },
+  "brand": { "name": "Kashi Locals", "place": "Varanasi", "homeLabel": "Kashi Locals home" },
   "nav": {
     "label": "Sections",
     "links": [
@@ -46,7 +46,7 @@
   },
   "account": {
     "metaTitle": "My bookings",
-    "metaDescription": "Your Kashi Local ride requests and where each one stands.",
+    "metaDescription": "Your Kashi Locals ride requests and where each one stands.",
     "title": "My bookings",
     "lede": "Your ride requests and where each one stands. We confirm every booking on WhatsApp.",
     "loading": "Checking your login…",
@@ -103,7 +103,7 @@
         "phone": "Please enter your mobile number: 10 digits, or with your country code.",
         "email": "Please enter a valid email address.",
         "code": "Please enter the 6-digit code.",
-        "network": "We couldn't reach Kashi Local. Check your connection and try again."
+        "network": "We couldn't reach Kashi Locals. Check your connection and try again."
       }
     }
   }

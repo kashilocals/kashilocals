@@ -139,12 +139,12 @@ export default function VehicleForm({
           <input inputMode="numeric" maxLength={6} value={f.net_rate_per_day} onChange={(e) => set("net_rate_per_day", e.target.value.replace(/\D/g, ""))} />
           <span className="o-small o-mut" style={{ fontWeight: 400 }}>
             {model ? `Visitor price ${inr(model.price_per_day)}/day` : "Choose a model to see the visitor price"}
-            {model && net !== null && net < model.price_per_day ? ` · Kashi Local keeps ${inr(model.price_per_day - net)}/day` : ""}
+            {model && net !== null && net < model.price_per_day ? ` · Kashi Locals keeps ${inr(model.price_per_day - net)}/day` : ""}
           </span>
         </label>
         {model && net !== null && net >= model.price_per_day && (
           <p className="o-hint bad full" style={{ margin: 0 }}>
-            The net rate is not below the visitor price of {inr(model.price_per_day)}, so Kashi Local earns nothing on this vehicle.
+            The net rate is not below the visitor price of {inr(model.price_per_day)}, so Kashi Locals earns nothing on this vehicle.
           </p>
         )}
         <label className="o-field">
