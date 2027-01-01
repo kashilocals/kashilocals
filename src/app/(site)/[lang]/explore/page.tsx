@@ -18,7 +18,18 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/explore">)
 // The short local guide. Everything comes from content/explore.json; the parts that depend on
 // the month in Varanasi (today's timings, what's in season, the outlined month) are worked out
 // per request and stream into the prerendered page.
-export default async function ExplorePage({ params }: PageProps<"/[lang]/explore">) {
+// The language comes from the address (/hi/...), which the proxy fills in, so it is read inside
+// Suspense: the layout's header and footer show at once on a client-side navigation, and the
+// prerendered page for each language streams in.
+export default function ExplorePage({ params }: PageProps<"/[lang]/explore">) {
+  return (
+    <Suspense fallback={<main className="p-explore" />}>
+      <Explore params={params} />
+    </Suspense>
+  );
+}
+
+async function Explore({ params }: { params: PageProps<"/[lang]/explore">["params"] }) {
   const { explore } = getContent(asLang((await params).lang));
   const { intro, temples, experiences, food, trips, plan, cta } = explore;
   return (

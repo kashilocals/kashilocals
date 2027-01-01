@@ -16,7 +16,18 @@ import Link from "next/link";
 // Landing page, in the static site's order: hero slideshow with the booking card, three steps with
 // the WhatsApp strip, What riders say, More of Kashi, Follow Kashi on two wheels, Good to know.
 // The shell is prerendered; the areas and contact details stream in from the database per request.
-export default async function HomePage({ params }: PageProps<"/[lang]">) {
+// The language comes from the address (/hi/...), which the proxy fills in, so it is read inside
+// Suspense: the layout's header and footer show at once on a client-side navigation, and the
+// prerendered page for each language streams in.
+export default function HomePage({ params }: PageProps<"/[lang]">) {
+  return (
+    <Suspense fallback={<main className="p-home" />}>
+      <Home params={params} />
+    </Suspense>
+  );
+}
+
+async function Home({ params }: { params: PageProps<"/[lang]">["params"] }) {
   const { home, site } = getContent(asLang((await params).lang));
   return (
     <main className="p-home">

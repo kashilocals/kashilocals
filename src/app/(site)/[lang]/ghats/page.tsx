@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-img-element -- plain <img> by choice: the photos in public/img are already sized for the web */
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { asLang, getContent } from "@/i18n/content";
 import { PhotoCredit } from "@/components/site/Credits";
 import { img } from "@/components/site/format";
@@ -13,7 +14,18 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/ghats">): 
 
 // A rider's field guide to the riverfront: one plate per ghat, south to north. All content comes
 // from content/ghats.json; the page is fully prerendered.
-export default async function GhatsPage({ params }: PageProps<"/[lang]/ghats">) {
+// The language comes from the address (/hi/...), which the proxy fills in, so it is read inside
+// Suspense: the layout's header and footer show at once on a client-side navigation, and the
+// prerendered page for each language streams in.
+export default function GhatsPage({ params }: PageProps<"/[lang]/ghats">) {
+  return (
+    <Suspense fallback={<main className="p-ghats" />}>
+      <Ghats params={params} />
+    </Suspense>
+  );
+}
+
+async function Ghats({ params }: { params: PageProps<"/[lang]/ghats">["params"] }) {
   const { ghats } = getContent(asLang((await params).lang));
   const list = ghats.ghats;
   const h = ghats.headings;

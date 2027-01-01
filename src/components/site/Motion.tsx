@@ -2,6 +2,14 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef } from "react";
+import { isLang } from "@/i18n/langs";
+
+// The address without a language prefix. The proxy serves /rides from /en/rides, so the pathname can
+// read '/en' during hydration and '/' just after: that is the same page, not a navigation.
+function bare(pathname: string) {
+  const [, first, ...rest] = pathname.split("/");
+  return isLang(first) ? `/${rest.join("/")}` : pathname;
+}
 
 const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -17,8 +25,8 @@ const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches
 // Nothing is hidden until this has run, so without JavaScript (or with reduced motion) every
 // section is simply visible.
 export function Motion() {
-  const pathname = usePathname();
-  const first = useRef(true);
+  const page = bare(usePathname());
+  const last = useRef<string | null>(null);
 
   useEffect(() => {
     const root = document.querySelector<HTMLElement>(".kl");
@@ -69,17 +77,17 @@ export function Motion() {
 
   // Before paint, so the new page never shows for a frame before fading in.
   useLayoutEffect(() => {
-    if (first.current) {
-      first.current = false;
-      return;
-    }
-    if (calm()) return;
+    // Only a real change of page animates. On the first load the page may still be hydrating, and
+    // adding a class to it then makes React report a mismatch.
+    const previous = last.current;
+    last.current = page;
+    if (previous === null || previous === page || calm()) return;
     for (const main of document.querySelectorAll<HTMLElement>(".kl main")) {
       main.classList.remove("enter");
       void main.offsetWidth; // restart the animation
       main.classList.add("enter");
     }
-  }, [pathname]);
+  }, [page]);
 
   return null;
 }
