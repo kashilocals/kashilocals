@@ -6,6 +6,7 @@ import { asLang, getContent } from "@/i18n/content";
 import { monthIST } from "@/components/site/data";
 import { img } from "@/components/site/format";
 import { JumpNav } from "@/components/site/guide/JumpNav";
+import { PageReady } from "@/components/site/Motion";
 import { ThingsToDo } from "@/components/site/guide/ThingsToDo";
 
 type Explore = ReturnType<typeof getContent>["explore"];
@@ -204,6 +205,7 @@ async function Explore({ params }: { params: PageProps<"/[lang]/explore">["param
       <section className="band srcnote" aria-label={explore.sourceNoteLabel}>
         <p className="wrap fine">{explore.sourceNote}</p>
       </section>
+      <PageReady />
     </main>
   );
 }

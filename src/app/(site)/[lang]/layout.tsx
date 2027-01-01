@@ -7,7 +7,7 @@ import "@/styles/site/account.css";
 import "@/styles/site/trip.css";
 import "@/styles/site/motion.css";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
+import { Suspense, type ReactNode } from "react";
 import { DbStatus } from "@/components/site/DbStatus";
 import { LangProvider } from "@/components/site/LangProvider";
 import { Motion } from "@/components/site/Motion";
@@ -26,7 +26,19 @@ export function generateStaticParams() {
 // The public website: header, page, footer. All site styles are scoped under .kl, so they never
 // reach the back office in app/(office), which shares the root layout. lang and dir sit on .kl so
 // screen readers and right-to-left languages (Hebrew) get the page right.
-export default async function SiteLayout({ children, params }: LayoutProps<"/[lang]">) {
+//
+// The language comes from the address, which the proxy fills in, so it is read inside Suspense.
+// Every language is prerendered (generateStaticParams), so a full page load still arrives complete;
+// moving between pages in the same language keeps this layout as it is.
+export default function SiteLayout({ children, params }: LayoutProps<"/[lang]">) {
+  return (
+    <Suspense fallback={null}>
+      <SiteShell params={params}>{children}</SiteShell>
+    </Suspense>
+  );
+}
+
+async function SiteShell({ children, params }: { children: ReactNode; params: LayoutProps<"/[lang]">["params"] }) {
   const { lang } = await params;
   if (!isLang(lang)) notFound();
   const info = langInfo(lang);

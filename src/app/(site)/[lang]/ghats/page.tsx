@@ -5,6 +5,7 @@ import { asLang, getContent } from "@/i18n/content";
 import { PhotoCredit } from "@/components/site/Credits";
 import { img } from "@/components/site/format";
 import { JumpNav } from "@/components/site/guide/JumpNav";
+import { PageReady } from "@/components/site/Motion";
 import { PhotoViewer } from "@/components/site/guide/PhotoViewer";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/ghats">): Promise<Metadata> {
@@ -123,6 +124,7 @@ async function Ghats({ params }: { params: PageProps<"/[lang]/ghats">["params"] 
       </div>
       <p className="fine srcnote">{ghats.sourceNote}</p>
       <PhotoViewer photos={list.map((g) => ({ image: g.image, title: g.name }))} copy={ghats.viewer} />
+      <PageReady />
     </main>
   );
 }

@@ -24,6 +24,24 @@ const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches
 //
 // Nothing is hidden until this has run, so without JavaScript (or with reduced motion) every
 // section is simply visible.
+//
+// Nothing is marked until the page itself has hydrated (PageReady, below, says so). The page streams
+// in inside Suspense, and a class added to it before React has hydrated it makes React report a
+// mismatch.
+const READY = "kl:page-ready";
+let pageReady = false;
+
+// Put at the end of a page that uses data-reveal. Its effect runs once the page around it has
+// hydrated (or, after a client-side navigation, rendered).
+export function PageReady() {
+  useEffect(() => {
+    if (pageReady) return;
+    pageReady = true;
+    window.dispatchEvent(new Event(READY));
+  }, []);
+  return null;
+}
+
 export function Motion() {
   const page = bare(usePathname());
   const last = useRef<string | null>(null);
@@ -57,17 +75,23 @@ export function Motion() {
       }
     };
 
-    scan();
-    root.classList.add("motion");
+    const start = () => {
+      scan();
+      root.classList.add("motion");
+    };
+    if (pageReady) start();
+    else window.addEventListener(READY, start, { once: true });
 
     let frame = 0;
     const mo = new MutationObserver(() => {
+      if (!pageReady) return;
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(scan);
     });
     mo.observe(root, { childList: true, subtree: true });
 
     return () => {
+      window.removeEventListener(READY, start);
       cancelAnimationFrame(frame);
       mo.disconnect();
       io.disconnect();

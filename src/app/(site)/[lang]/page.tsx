@@ -9,6 +9,7 @@ import { GuideTiles } from "@/components/site/home/GuideTiles";
 import { HelpStrip } from "@/components/site/home/HelpStrip";
 import { HeroSlides } from "@/components/site/home/HeroSlides";
 import { PhoneBar } from "@/components/site/home/PhoneBar";
+import { PageReady } from "@/components/site/Motion";
 import { Reviews } from "@/components/site/home/Reviews";
 import { SocialCards } from "@/components/site/Social";
 import Link from "next/link";
@@ -116,6 +117,7 @@ async function Home({ params }: { params: PageProps<"/[lang]">["params"] }) {
       </section>
 
       <PhoneBar label={home.phoneBar} />
+      <PageReady />
     </main>
   );
 }
