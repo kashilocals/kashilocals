@@ -19,7 +19,6 @@ function usedCredits() {
     ...home.slides.map((s) => s.image),
     ...home.explore.tiles.map((t) => t.image),
     ...home.follow.mosaic,
-    explore.intro.banner.image,
     ...ghats.ghats.map((g) => g.image),
   ]);
   return Object.entries(allCredits())

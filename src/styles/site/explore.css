@@ -22,8 +22,16 @@
   .wrap {
     max-width: 1200px;
   }
+  /* One even rhythm: every section has the same space above and below. Two white sections in a row
+     share one gap; after the coloured intro the next section gets its full space again. */
+  .band {
+    padding-block: clamp(44px, 5.5vw, 72px);
+  }
   .band + .band {
     padding-top: 0;
+  }
+  .intro + .band {
+    padding-top: clamp(44px, 5.5vw, 72px);
   }
   .lede {
     max-width: 62ch;
@@ -42,22 +50,6 @@
   /* intro + today */
   .intro {
     background: var(--peach);
-  }
-  .banner {
-    margin: 0 0 clamp(20px, 3vw, 32px);
-    border-radius: 24px;
-    overflow: hidden;
-    aspect-ratio: 21 / 8;
-    background: #e9dccb;
-  }
-  .banner img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: transform 0.8s;
-  }
-  .banner:hover img {
-    transform: scale(1.04);
   }
   .today {
     display: grid;
@@ -291,9 +283,12 @@
     background: var(--acc);
     margin-right: 6px;
   }
+  .board > div:first-child {
+    margin-bottom: 8px;
+  }
   .tbl {
     overflow-x: auto;
-    margin-top: 16px;
+    margin-top: 24px;
     border: 1px solid var(--line);
     border-radius: 18px;
     background: var(--card);
@@ -473,10 +468,6 @@
 
 @media (max-width: 600px) {
   .kl .p-explore {
-    .banner {
-      aspect-ratio: 16 / 9;
-      border-radius: 18px;
-    }
     .grid4,
     .grid3,
     .fest,

@@ -4,7 +4,6 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { asLang, getContent } from "@/i18n/content";
 import { monthIST } from "@/components/site/data";
-import { img } from "@/components/site/format";
 import { JumpNav } from "@/components/site/guide/JumpNav";
 import { PageReady } from "@/components/site/Motion";
 import { ThingsToDo } from "@/components/site/guide/ThingsToDo";
@@ -39,9 +38,6 @@ async function Explore({ params }: { params: PageProps<"/[lang]/explore">["param
 
       <section className="band intro" id="today" aria-labelledby="explore-h1">
         <div className="wrap">
-          <figure className="banner">
-            <img src={img(intro.banner.image)} alt={intro.banner.alt} />
-          </figure>
           <h1 id="explore-h1">{intro.title}</h1>
           <p className="lede">{intro.lede}</p>
           <Suspense fallback={<Today explore={explore} month={null} />}>

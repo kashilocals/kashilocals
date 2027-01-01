@@ -88,7 +88,6 @@
     .kl .p-home .hero .stage,
     .kl .p-home .hero .hin,
     .kl .p-home .mosaic figure,
-    .kl .p-explore .banner img,
     .kl .p-ghats .plate figure img {
       animation-timing-function: linear;
       animation-fill-mode: both;
@@ -116,8 +115,7 @@
       animation-name: kl-drift-back;
     }
 
-    /* a slow pan inside the Explore banner and each ghat photo */
-    .kl .p-explore .banner img,
+    /* a slow pan inside each ghat photo */
     .kl .p-ghats .plate figure img {
       scale: 1.12;
       animation-name: kl-pan;

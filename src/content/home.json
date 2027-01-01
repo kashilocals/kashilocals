@@ -68,9 +68,15 @@
     "sampleNote": "Sample reviews, shown only while developing. Add real ones to home.json (reviews.items) and these go away.",
     "items": [],
     "samples": [
-      { "name": "Sample rider", "from": "Germany", "ride": "Honda Activa · 3 days", "when": "Jan 2027", "rating": 5, "text": "The scooter was brought to our guest house at Assi on time, with two helmets. Riding to Sarnath at sunrise was the best morning of the trip." },
+      { "name": "Sample rider", "from": "Germany", "ride": "Honda Activa · 3 days", "when": "Dec 2026", "rating": 5, "text": "The scooter was brought to our guest house at Assi on time, with two helmets. Riding to Sarnath at sunrise was the best morning of the trip." },
       { "name": "Sample rider", "from": "Bengaluru", "ride": "Royal Enfield Classic · 2 days", "when": "Dec 2026", "rating": 5, "text": "Clear price, quick WhatsApp replies and a bike in great shape. The handover took five minutes." },
-      { "name": "Sample rider", "from": "Japan", "ride": "TVS Jupiter · 4 days", "when": "Nov 2026", "rating": 4, "text": "Easy booking in English, and the team helped with the route to the old city lanes. Would rent again." }
+      { "name": "Sample rider", "from": "Japan", "ride": "TVS Jupiter · 4 days", "when": "Nov 2026", "rating": 4, "text": "Easy booking in my own language, and the team helped with the route into the old city lanes. Would rent again." },
+      { "name": "Sample rider", "from": "Israel", "ride": "Bajaj Pulsar · 5 days", "when": "Nov 2026", "rating": 5, "text": "We took the bike to Chunar fort and the Rajdari falls. No surprises on the price, and the deposit came back the same day." },
+      { "name": "Sample rider", "from": "Kolkata", "ride": "2 × Honda Dio · 2 days", "when": "Dec 2026", "rating": 5, "text": "Booked two scooters for the family in one go. Both were dropped at Godowlia and collected from our hotel. Very smooth." },
+      { "name": "Sample rider", "from": "France", "ride": "Honda Activa · 1 day", "when": "Oct 2026", "rating": 4, "text": "Great way to reach the ghats before the crowds. We recorded a quick video of the scooter with the vendor, which made the return easy." },
+      { "name": "Sample rider", "from": "South Korea", "ride": "TVS Jupiter · 3 days", "when": "Nov 2026", "rating": 5, "text": "Picked it up at 8 in the morning and returned it at 8 three days later, exactly as booked. Helmets were clean." },
+      { "name": "Sample rider", "from": "Spain", "ride": "Royal Enfield Classic · 4 days", "when": "Oct 2026", "rating": 5, "text": "The Enfield was a dream on the road to Vindhyachal. They even told us where to stop for chai and kachori." },
+      { "name": "Sample rider", "from": "Thailand", "ride": "Hero Splendor · 2 days", "when": "Dec 2026", "rating": 4, "text": "Rode to Sarnath for the stupa and back the same evening. Fair price, and they checked our licence and Aadhaar copy quickly." }
     ]
   },
   "explore": {
