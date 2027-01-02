@@ -67,9 +67,9 @@ export const requestInput = z
     lines: z.array(requestLine).min(1, "Choose at least one vehicle").max(10, "Choose at most 10 models"),
     name: z.string().trim().min(2, "Enter your name").max(80),
     // When logged in via phone, the verified phone is always used.
-    // When logged in via email only, WhatsApp is required here.
+    // The visitor's WhatsApp number (a contact detail, not a login). Required unless saved before.
     whatsapp: z.union([z.literal(""), whatsapp]).optional().default(""),
-    // When logged in via email, the verified email is always used.
+    // Ignored: the booking always uses the visitor's verified login email.
     email: z.union([z.literal(""), emailAddress]).optional().default(""),
     address: z.string().trim().max(300).optional().default(""),
     notes: z.string().trim().max(500).optional().default(""),
@@ -95,29 +95,23 @@ export const documentReviewInput = z.object({
   reason: z.string().trim().max(200).optional(),
 });
 
-// Visitor login by one-time code: phone/WhatsApp or email (accepts legacy {phone} too).
-const phoneCodeRequest = z
-  .object({ channel: z.literal("phone").optional(), phone: whatsapp })
-  .transform((v) => ({ channel: "phone" as const, target: v.phone }));
+// Visitor login by one-time code, sent to their email address.
 const emailCodeRequest = z
   .object({ channel: z.literal("email").optional(), email: emailAddress })
   .transform((v) => ({ channel: "email" as const, target: v.email }));
 
-export const codeRequestInput = z.union([emailCodeRequest, phoneCodeRequest]);
+export const codeRequestInput = emailCodeRequest;
 
 const otpCode = z
   .string()
   .transform((s) => s.replace(/\s/g, ""))
   .pipe(z.string().regex(/^\d{6}$/, "Enter the 6-digit code"));
 
-const phoneCodeVerify = z
-  .object({ channel: z.literal("phone").optional(), phone: whatsapp, code: otpCode })
-  .transform((v) => ({ channel: "phone" as const, target: v.phone, code: v.code }));
 const emailCodeVerify = z
   .object({ channel: z.literal("email").optional(), email: emailAddress, code: otpCode })
   .transform((v) => ({ channel: "email" as const, target: v.email, code: v.code }));
 
-export const codeVerifyInput = z.union([emailCodeVerify, phoneCodeVerify]);
+export const codeVerifyInput = emailCodeVerify;
 
 export const loginInput = z.object({
   phone: phone10,

@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # Kashi Locals
 
 The Kashi Locals website, admin dashboard and partner app in one Next.js project, backed by PostgreSQL on this laptop. Sample data is loaded from JSON files in `db/seed`.
@@ -6,7 +5,7 @@ The Kashi Locals website, admin dashboard and partner app in one Next.js project
 | Part | Address (dev) | Who uses it |
 |---|---|---|
 | Website: home, choose your ride, Ghats, Explore | http://localhost:3000/ | Visitors |
-| My bookings (log in with a one-time code) | http://localhost:3000/account | Visitors |
+| My bookings (log in with a code sent to your email) | http://localhost:3000/account | Visitors |
 | Team login → dashboard, Vendors | http://localhost:3000/admin/login → /admin, /admin/vendors | Kashi Locals team |
 | Vendor login → vendor portal (Hindi by default, English switch) | http://localhost:3000/vendor/login → /vendor | Vendors (rental partners) |
 
@@ -16,7 +15,7 @@ Visitors never see partners. The website only shows how many of each model are f
 
 ## Run it
 
-PostgreSQL 18 is installed without admin rights in `C:\Users\akumara\tools\postgres` and only listens on localhost. Connection strings are in `.env.local` (not committed; it holds passwords).
+PostgreSQL 18 runs on this laptop (installed without admin rights) and only listens on localhost. Connection strings are in `.env.local` (not committed; it holds passwords).
 
 ```powershell
 npm run db:start      # start PostgreSQL (needed after every restart of the laptop)
@@ -29,7 +28,7 @@ First time, or to start again from the sample data:
 ```powershell
 npm run db:setup      # create the kashi_local database and its login (once)
 npm run db:migrate    # create or update tables from db/migrations
-npm run db:seed       # wipe the data and load db/seed/*.json
+npm run db:seed       # wipe the data and load db/seed/*.json (only runs against a database on this computer)
 npm run db:reset      # drop everything, migrate, seed
 ```
 
@@ -79,9 +78,13 @@ From `db/seed/users.json`, for this laptop only. A real database never gets the 
 | Vendor C (at /vendor/login) | 9000000103 | 303303 |
 | Vendor D (paused, at /vendor/login) | 9000000104 | 404404 |
 
-### Visitor login (one-time code)
+### Visitor login (email code)
 
-Before sending a ride request, a visitor logs in with their mobile / WhatsApp number and a 6-digit code (`/api/account/code`, then `/api/account/verify`; cookie `kl_visitor`, 30 days). Their requests are listed at http://localhost:3000/account. While developing, the code is printed in the `npm run dev` log and shown on the page as "Test code". In production the page never shows it, and codes are refused until a real sender is set: add the SMS / WhatsApp provider (MSG91, Twilio or a Meta WhatsApp authentication template) in `deliverCode` in `src/lib/visitor-auth.ts` and set `OTP_SENDER` to it. Limits: one code per number per 30 seconds, five an hour, five wrong tries per code, codes last 10 minutes.
+Visitors log in with their email address and a 6-digit code sent to it (`/api/account/code`, then `/api/account/verify`; cookie `kl_visitor`, 30 days). That proves the email is theirs, and only a logged-in visitor can send a ride request. There is no login by phone: the WhatsApp number is a contact detail typed in with each booking (and can be changed on My bookings). Their requests are listed at http://localhost:3000/account. While developing without SMTP settings, the code is printed in the `npm run dev` log and shown on the page as "Test code"; in production codes are emailed through SMTP and never shown. Limits: one code per email per 30 seconds, five an hour, 300 an hour for everyone (`OTP_MAX_PER_HOUR`), five wrong tries per code, codes last 10 minutes.
+
+### ID documents
+
+The Aadhaar card and driving licence uploaded with a request are kept in the database and only served to the team and to the vendor delivering it (while the booking is theirs). 30 days after every line of the request has ended (returned, settled or cancelled), the server deletes the files automatically (`purgeOldDocuments` in `src/lib/documents.ts`, started from `src/instrumentation.ts`: a minute after start, then every 6 hours). The record stays, marked "deleted", so the team still sees that the documents were checked.
 
 ## How a booking moves
 
@@ -246,21 +249,3 @@ public/img         website photos
 ```
 
 Built with Next.js 16 (App Router), React 19, TypeScript, PostgreSQL 18 (`pg`), and zod for input checks.
-=======
-## Hi there 👋
-
-<!--
-**kashilocals/kashilocals** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
-
-Here are some ideas to get you started:
-
-- 🔭 I’m currently working on ...
-- 🌱 I’m currently learning ...
-- 👯 I’m looking to collaborate on ...
-- 🤔 I’m looking for help with ...
-- 💬 Ask me about ...
-- 📫 How to reach me: ...
-- 😄 Pronouns: ...
-- ⚡ Fun fact: ...
--->
->>>>>>> origin/main

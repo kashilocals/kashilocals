@@ -39,11 +39,12 @@
   },
   "documents": {
     "title": "Your ID documents",
-    "intro": "We check your Aadhaar card and driving licence before confirming. Only the Kashi Locals team and the shop handing over your vehicle can see them.",
+    "intro": "We check your Aadhaar card and driving licence before confirming. Only the Kashi Locals team and the shop handing over your vehicle can see them. We delete them 30 days after your ride ends.",
     "originals": "Bring the original Aadhaar card and driving licence with you at pick-up and at drop-off.",
     "kinds": { "aadhaar": "Aadhaar card", "driving_licence": "Driving licence" },
     "status": { "pending": "Being checked", "verified": "Verified", "rejected": "Please upload it again" },
     "missing": "Not uploaded",
+    "deleted": "Deleted 30 days after your ride",
     "upload": "Upload",
     "replace": "Replace",
     "uploading": "Uploading…",

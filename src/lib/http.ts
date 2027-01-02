@@ -33,7 +33,59 @@ export function sameOrigin(req: Request) {
   const origin = req.headers.get("origin");
   if (!origin) return;
   const host = req.headers.get("x-forwarded-host") ?? req.headers.get("host");
-  if (!host || new URL(origin).host !== host) throw new ApiError(403, "Cross-site request refused.");
+  let originHost = "";
+  try {
+    originHost = new URL(origin).host;
+  } catch {
+    // "null" (sandboxed pages, some redirects) isn't a URL: treated as foreign below
+  }
+  if (!host || originHost !== host) throw new ApiError(403, "Cross-site request refused.");
+}
+
+// The visitor's address, for rate limits. The hosting's edge proxy (Cloudflare on Render) sets
+// cf-connecting-ip / true-client-ip itself and overwrites anything the visitor sends; without it,
+// fall back to the first x-forwarded-for entry.
+export function clientIp(req: Request): string {
+  const h = req.headers;
+  const direct = h.get("cf-connecting-ip") ?? h.get("true-client-ip");
+  if (direct?.trim()) return direct.trim();
+  return h.get("x-forwarded-for")?.split(",")[0].trim() || "local";
+}
+
+// A small in-memory "N per hour per key" limiter. Old keys are swept so the map can't grow forever.
+export function hourlyLimiter(max: number, message: string) {
+  const log = new Map<string, number[]>();
+  let swept = Date.now();
+  return (key: string) => {
+    const now = Date.now();
+    if (now - swept > 600_000) {
+      for (const [k, list] of log) if (!list.some((t) => now - t < 3600_000)) log.delete(k);
+      swept = now;
+    }
+    const list = (log.get(key) ?? []).filter((t) => now - t < 3600_000);
+    if (list.length >= max) throw new ApiError(429, message);
+    list.push(now);
+    log.set(key, list);
+  };
+}
+
+// API answers carry sessions and personal details: never let a browser or proxy keep them,
+// unless the route chose its own caching.
+function noStore(res: Response) {
+  try {
+    if (!res.headers.has("cache-control")) res.headers.set("cache-control", "private, no-store");
+  } catch {
+    // some responses (redirects) have read-only headers
+  }
+  return res;
+}
+
+// The error for the server log: its code and message, without pg's "detail" (which can quote
+// a visitor's phone number or email from the row that failed).
+function logLine(err: unknown) {
+  if (!(err instanceof Error)) return err;
+  const code = (err as { code?: string }).code;
+  return `${code ? `[${code}] ` : ""}${err.stack ?? err.message}`;
 }
 
 type Handler<C> = (req: Request, ctx: C) => Promise<Response>;
@@ -45,7 +97,7 @@ export function handle<C>(fn: Handler<C>): Handler<C> {
     await connection();
     try {
       sameOrigin(req);
-      return await fn(req, ctx);
+      return noStore(await fn(req, ctx));
     } catch (err) {
       if (err instanceof ApiError) return Response.json({ error: err.message }, { status: err.status });
       if (err instanceof ZodError) {
@@ -60,9 +112,9 @@ export function handle<C>(fn: Handler<C>): Handler<C> {
       // Missing table, column or type: the code is newer than the database (a migration hasn't run).
       // Say so in the server log only; visitors get the usual message.
       if (code === "42P01" || code === "42703" || code === "42704") {
-        console.error("Database is missing a migration. Run: npm run db:migrate", err);
+        console.error("Database is missing a migration. Run: npm run db:migrate", logLine(err));
       } else {
-        console.error(err);
+        console.error(logLine(err));
       }
       return Response.json({ error: "Something went wrong on our side." }, { status: 500 });
     }

@@ -65,6 +65,7 @@ export type RequestDocument = {
   reviewed_at?: string | null;
   reviewed_by_name?: string | null;
   uploaded_at: string;
+  purged_at?: string | null;
 };
 
 export type Todo = {

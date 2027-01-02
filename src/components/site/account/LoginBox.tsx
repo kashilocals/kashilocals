@@ -2,10 +2,8 @@
 
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { useLang } from "../LangProvider";
-import { displayPhone, fill } from "../format";
+import { fill } from "../format";
 import type { VisitorCustomer } from "./useVisitor";
-
-type Channel = "phone" | "email";
 
 async function post(path: string, body: unknown) {
   const res = await fetch(path, {
@@ -17,8 +15,8 @@ async function post(path: string, body: unknown) {
   return { ok: res.ok, data };
 }
 
-// Log in with either a mobile / WhatsApp number or an email address and a 6-digit one-time code.
-// Used before sending a ride request and on My bookings.
+// Log in with an email address and a 6-digit one-time code sent to it, which proves the email is
+// the visitor's. Used before sending a ride request (only a verified email can book) and on My bookings.
 export function LoginBox({
   title,
   intro,
@@ -33,10 +31,8 @@ export function LoginBox({
   const uid = useId();
   const H = level === 2 ? "h2" : "h3";
   const T = useLang().site.account.login;
-  const [channel, setChannel] = useState<Channel>("phone");
-  const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
-  const [sent, setSent] = useState<{ channel: Channel; target: string; devCode?: string } | null>(null);
+  const [sent, setSent] = useState<{ target: string; devCode?: string } | null>(null);
   const [code, setCode] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -60,26 +56,16 @@ export function LoginBox({
     if (sent) codeRef.current?.focus();
   }, [sent]);
 
-  const sendCode = async (ch: Channel, rawValue: string) => {
-    if (ch === "phone") {
-      const digits = rawValue.replace(/\D/g, "");
-      if (digits.length < 10 || digits.length > 15) {
-        setError(T.errors.phone);
-        return;
-      }
-    } else {
-      const trimmed = rawValue.trim();
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
-        setError(T.errors.email);
-        return;
-      }
+  const sendCode = async (rawValue: string) => {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rawValue.trim())) {
+      setError(T.errors.email);
+      return;
     }
 
     setBusy(true);
     setError("");
     try {
-      const payload = ch === "email" ? { channel: "email", email: rawValue.trim() } : { channel: "phone", phone: rawValue };
-      const { ok, data } = await post("/api/account/code", payload);
+      const { ok, data } = await post("/api/account/code", { channel: "email", email: rawValue.trim() });
       if (!ok) {
         setError(typeof data.error === "string" ? data.error : T.errors.network);
         return;
@@ -88,9 +74,8 @@ export function LoginBox({
       setNow(n);
       setResendAt(n + (Number(data.resendIn) || 30) * 1000);
       setCode("");
-      const target = String(data.target ?? (ch === "email" ? data.email : data.phone));
+      const target = String(data.target ?? data.email);
       setSent({
-        channel: ch,
         target,
         devCode: typeof data.devCode === "string" ? data.devCode : undefined,
       });
@@ -103,7 +88,7 @@ export function LoginBox({
 
   const onSend = (e: FormEvent) => {
     e.preventDefault();
-    void sendCode(channel, channel === "email" ? email : phone);
+    void sendCode(email);
   };
 
   const onVerify = async (e: FormEvent) => {
@@ -116,11 +101,7 @@ export function LoginBox({
     setBusy(true);
     setError("");
     try {
-      const payload =
-        sent.channel === "email"
-          ? { channel: "email", email: sent.target, code }
-          : { channel: "phone", phone: sent.target, code };
-      const { ok, data } = await post("/api/account/verify", payload);
+      const { ok, data } = await post("/api/account/verify", { channel: "email", email: sent.target, code });
       if (!ok) {
         setError(typeof data.error === "string" ? data.error : T.errors.network);
         return;
@@ -140,13 +121,7 @@ export function LoginBox({
     setResendAt(0);
   };
 
-  const switchChannel = (ch: Channel) => {
-    if (ch === channel) return;
-    setChannel(ch);
-    reset();
-  };
-
-  const sentDisplay = sent ? (sent.channel === "email" ? sent.target : displayPhone(sent.target)) : "";
+  const sentDisplay = sent?.target ?? "";
 
   return (
     <div className="vlogin">
@@ -154,63 +129,21 @@ export function LoginBox({
       {intro && <p className="fine">{intro}</p>}
       {!sent ? (
         <form className="vl-form" noValidate aria-labelledby={`${uid}-h`} onSubmit={onSend}>
-          <div className="vl-tabs" role="radiogroup" aria-label={T.channelLabel}>
-            <button
-              type="button"
-              role="radio"
-              aria-checked={channel === "phone"}
-              className={`vl-tab${channel === "phone" ? " active" : ""}`}
-              onClick={() => switchChannel("phone")}
-            >
-              {T.tabPhone}
-            </button>
-            <button
-              type="button"
-              role="radio"
-              aria-checked={channel === "email"}
-              className={`vl-tab${channel === "email" ? " active" : ""}`}
-              onClick={() => switchChannel("email")}
-            >
-              {T.tabEmail}
-            </button>
-          </div>
-          {channel === "phone" ? (
-            <>
-              <label>
-                {T.phone}
-                <input
-                  type="tel"
-                  inputMode="tel"
-                  autoComplete="tel"
-                  placeholder={T.phonePlaceholder}
-                  value={phone}
-                  aria-describedby={`${uid}-hint`}
-                  onChange={(e) => setPhone(e.target.value)}
-                />
-              </label>
-              <p className="fine" id={`${uid}-hint`}>
-                {T.phoneHint}
-              </p>
-            </>
-          ) : (
-            <>
-              <label>
-                {T.email}
-                <input
-                  type="email"
-                  inputMode="email"
-                  autoComplete="email"
-                  placeholder={T.emailPlaceholder}
-                  value={email}
-                  aria-describedby={`${uid}-hint`}
-                  onChange={(e) => setEmail(e.target.value)}
-                />
-              </label>
-              <p className="fine" id={`${uid}-hint`}>
-                {T.emailHint}
-              </p>
-            </>
-          )}
+          <label>
+            {T.email}
+            <input
+              type="email"
+              inputMode="email"
+              autoComplete="email"
+              placeholder={T.emailPlaceholder}
+              value={email}
+              aria-describedby={`${uid}-hint`}
+              onChange={(e) => setEmail(e.target.value)}
+            />
+          </label>
+          <p className="fine" id={`${uid}-hint`}>
+            {T.emailHint}
+          </p>
           <p className="err" role="alert">
             {error}
           </p>
@@ -223,7 +156,7 @@ export function LoginBox({
           <p className="vl-sent">
             {fill(T.sentTo, { target: sentDisplay })}{" "}
             <button type="button" className="linkbtn" onClick={reset}>
-              {sent.channel === "email" ? T.changeEmail : T.changeNumber}
+              {T.changeEmail}
             </button>
           </p>
           {sent.devCode && <p className="vl-dev">{fill(T.devCode, { code: sent.devCode })}</p>}
@@ -245,7 +178,7 @@ export function LoginBox({
           <button className="btn wide" type="submit" disabled={busy}>
             {busy ? T.verifying : T.verify}
           </button>
-          <button type="button" className="linkbtn" disabled={busy || wait > 0} onClick={() => void sendCode(sent.channel, sent.target)}>
+          <button type="button" className="linkbtn" disabled={busy || wait > 0} onClick={() => void sendCode(sent.target)}>
             {wait > 0 ? fill(T.resendIn, { s: wait }) : T.resend}
           </button>
         </form>

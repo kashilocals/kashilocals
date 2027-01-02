@@ -62,6 +62,7 @@ async function postGraph(cfg: WhatsAppConfig, payload: Record<string, unknown>):
       recipient_type: "individual",
       ...payload,
     }),
+    signal: AbortSignal.timeout(15_000),
   });
   const body = (await res.json().catch(() => ({}))) as {
     messages?: Array<{ id?: string }>;

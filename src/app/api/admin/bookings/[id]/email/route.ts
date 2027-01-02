@@ -54,7 +54,8 @@ export const POST = handle<IdParams>(async (_req, { params }) => {
   try {
     res = await sendMail({ to: b.customer_email, ...tpl });
   } catch (err) {
-    throw new ApiError(502, `Could not send email: ${(err as Error).message}`);
+    console.error(`[mail:error] resending booking ${id} email failed:`, (err as Error).message);
+    throw new ApiError(502, "Could not send the email. Check the SMTP settings and the server log.");
   }
   await logEvent(pool, { type: "admin", userId: user.id }, "booking", id, "email_resent", {
     to: b.customer_email,

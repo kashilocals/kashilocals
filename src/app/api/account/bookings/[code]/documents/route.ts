@@ -6,6 +6,19 @@ import { currentVisitor } from "@/lib/visitor-auth";
 
 type CodeParams = { params: Promise<{ code: string }> };
 
+// What the visitor may see about a document: never who reviewed it (that can be the vendor).
+const forVisitor = (docs: Awaited<ReturnType<typeof requestDocuments>>) =>
+  docs.map((d) => ({
+    kind: d.kind,
+    file_name: d.file_name,
+    mime_type: d.mime_type,
+    size_bytes: d.size_bytes,
+    status: d.status,
+    reject_reason: d.reject_reason,
+    uploaded_at: d.uploaded_at,
+    purged_at: d.purged_at,
+  }));
+
 async function ownRequest(code: string) {
   const visitor = await currentVisitor();
   if (!visitor) throw new ApiError(401, "Please log in first.");
@@ -21,7 +34,7 @@ async function ownRequest(code: string) {
 // (names and review status only).
 export const GET = handle<CodeParams>(async (_req, { params }) => {
   const b = await ownRequest((await params).code);
-  return Response.json({ documents: await requestDocuments(b.request_id) });
+  return Response.json({ documents: forVisitor(await requestDocuments(b.request_id)) });
 });
 
 // POST /api/account/bookings/:code/documents (multipart: kind = aadhaar | driving_licence, file):
@@ -34,5 +47,6 @@ export const POST = handle<CodeParams>(async (req, { params }) => {
   const kind = String(form.get("kind") ?? "");
   if (!isDocumentKind(kind)) throw bad("Choose which document you're uploading.");
   const doc = await readUpload(form.get("file"), kind);
-  return Response.json(await replaceDocument(b.request_id, kind, doc, VISITOR));
+  const { documents } = await replaceDocument(b.request_id, kind, doc, VISITOR);
+  return Response.json({ documents: forVisitor(documents) });
 });

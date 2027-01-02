@@ -9,17 +9,35 @@ const globalForPg = globalThis as unknown as { kashiPool?: Pool };
 
 function makePool() {
   if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is not set. Copy it into .env.local.");
-  return new Pool({
+  const p = new Pool({
     connectionString: process.env.DATABASE_URL,
     max: 10,
+    // Fail fast (instead of hanging) when the database is down or every connection is busy.
+    connectionTimeoutMillis: 10_000,
+    idleTimeoutMillis: 30_000,
     // Varanasi time, so "today" means the same thing on this laptop and on a hosted database.
-    options: "-c TimeZone=Asia/Kolkata",
+    // No single query may run longer than 30 seconds.
+    options: "-c TimeZone=Asia/Kolkata -c statement_timeout=30000",
   });
+  // A database restart drops idle connections; log it instead of crashing the server.
+  p.on("error", (err) => console.error("Database connection dropped:", err.message));
+  return p;
 }
 
-// One pool for the whole app; reused across hot reloads in development.
-export const pool: Pool = globalForPg.kashiPool ?? makePool();
-if (process.env.NODE_ENV !== "production") globalForPg.kashiPool = pool;
+// One pool for the whole app, made on first use (so `next build` can load this file without a
+// database) and reused across hot reloads in development.
+function getPool(): Pool {
+  if (!globalForPg.kashiPool) globalForPg.kashiPool = makePool();
+  return globalForPg.kashiPool;
+}
+
+export const pool: Pool = new Proxy({} as Pool, {
+  get(_target, prop) {
+    const real = getPool();
+    const value = Reflect.get(real, prop, real);
+    return typeof value === "function" ? value.bind(real) : value;
+  },
+});
 
 export type Db = Pool | PoolClient;
 

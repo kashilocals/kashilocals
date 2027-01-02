@@ -11,9 +11,12 @@ const MIGRATIONS = join(ROOT, "db", "migrations");
 
 export async function migrate(url = process.env.DATABASE_URL) {
   if (!url) throw new Error("DATABASE_URL is not set");
-  const c = new pg.Client({ connectionString: url, options: "-c TimeZone=Asia/Kolkata" });
+  const c = new pg.Client({ connectionString: url, options: "-c TimeZone=Asia/Kolkata", connectionTimeoutMillis: 15_000 });
   await c.connect();
   try {
+    // Two servers starting together wait for each other instead of applying the same file twice.
+    // Released when the connection closes.
+    await c.query("select pg_advisory_lock(727001)");
     await c.query(`create table if not exists schema_migrations (
       name text primary key, applied_at timestamptz not null default now())`);
     const done = new Set((await c.query("select name from schema_migrations")).rows.map((r) => r.name));

@@ -21,6 +21,7 @@ const ACTION_LABEL: Record<string, string> = {
   document_verified: "Document verified",
   document_rejected: "Document rejected",
   document_uploaded: "Visitor uploaded a document",
+  documents_deleted: "ID files deleted (30 days after the ride)",
 };
 
 // One booking: what was asked for, who can take it, what to do next, and everything that happened.

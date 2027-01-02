@@ -85,6 +85,10 @@ function getTransporter(cfg: SmtpConfig): Transporter {
       user: cfg.user,
       pass: cfg.pass,
     },
+    // Give up on a stalled mail server instead of holding the visitor's request for minutes.
+    connectionTimeout: 10_000,
+    greetingTimeout: 10_000,
+    socketTimeout: 20_000,
   });
   cachedKey = key;
   return cachedTransporter;
@@ -127,17 +131,20 @@ export async function sendMail(msg: MailMessage): Promise<MailResult> {
   return { sent: true, mode: "smtp", messageId: info.messageId };
 }
 
+// For the live server log: "ra***@gmail.com", not the visitor's full address.
+const masked = (to: string) => (isProd() ? to.replace(/^(.{0,2})[^@]*/, "$1***") : to);
+
 // Best-effort send for booking notifications: never breaks the booking request/status change.
 export async function sendMailSafe(msg: MailMessage): Promise<MailResult> {
   const cfg = getSmtpConfig();
   if (!cfg && isProd()) {
-    console.warn(`[mail:skipped] SMTP not configured; skipped email "${msg.subject}" to ${msg.to}`);
+    console.warn(`[mail:skipped] SMTP not configured; skipped email "${msg.subject}" to ${masked(msg.to)}`);
     return { sent: false, mode: "skipped" };
   }
   try {
     return await sendMail(msg);
   } catch (err) {
-    console.error(`[mail:error] failed sending "${msg.subject}" to ${msg.to}`, err);
+    console.error(`[mail:error] failed sending "${msg.subject}" to ${masked(msg.to)}:`, (err as Error).message);
     return { sent: false, mode: cfg ? "smtp" : "console" };
   }
 }

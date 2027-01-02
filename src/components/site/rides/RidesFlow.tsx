@@ -202,7 +202,8 @@ export function RidesFlow({
   const [files, setFiles] = useState<Record<DocKind, File | null>>({ aadhaar: null, driving_licence: null });
   const [fileKey, setFileKey] = useState(0); // remounts the file inputs after a request is sent
   const name = form.name ?? customer?.name ?? "";
-  const whatsappVal = customer?.phone ?? form.whatsapp ?? "";
+  // The WhatsApp number is a contact detail: filled in from last time, and the visitor can change it.
+  const whatsappVal = form.whatsapp ?? (customer?.phone ? displayPhone(customer.phone) : "");
   const emailVal = customer?.email ?? form.email ?? "";
   const [formError, setFormError] = useState("");
   const [sending, setSending] = useState(false);
@@ -269,7 +270,7 @@ export function RidesFlow({
     else if (!customer) err = D.errors.login;
     else if (!ok) err = tripError || D.errors.dates;
     else if (name.trim().length < 2) err = D.errors.name;
-    else if (!customer.phone && (waDigits.length < 10 || waDigits.length > 15)) err = D.errors.whatsapp;
+    else if (waDigits.length < 10 || waDigits.length > 15) err = D.errors.whatsapp;
     else if (!customer.email && emailTrim && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailTrim)) err = D.errors.email;
     else if (delivery && form.address.trim().length < 5) err = D.errors.address;
     else if (!files.aadhaar) err = D.errors.aadhaar;
@@ -293,7 +294,7 @@ export function RidesFlow({
           address: delivery ? form.address.trim() : "",
           notes: form.notes.trim(),
           name: name.trim(),
-          whatsapp: customer.phone ? "" : whatsappVal.trim(),
+          whatsapp: whatsappVal.trim(),
           email: customer.email ? "" : emailTrim,
           website: form.website,
         }),
@@ -311,7 +312,7 @@ export function RidesFlow({
       visitor.setCustomer({
         ...customer,
         name: name.trim(),
-        phone: customer.phone ?? (waDigits.length === 10 && /^[6-9]/.test(waDigits) ? `91${waDigits}` : waDigits || null),
+        phone: waDigits.length === 10 && /^[6-9]/.test(waDigits) ? `91${waDigits}` : waDigits || null,
         email: customer.email ?? (emailTrim || null),
       });
       store(STORE_KEY, { ...trip, type: filter === "all" ? "" : filter });
@@ -588,7 +589,7 @@ export function RidesFlow({
                   <h2>{D.title}</h2>
                   <p className="who">
                     <span>{D.login.loggedInAs}</span>
-                    <b>{customer.phone ? displayPhone(customer.phone) : customer.email}</b>
+                    <b>{customer.email ?? (customer.phone ? displayPhone(customer.phone) : "")}</b>
                     <span aria-hidden="true">·</span>
                     <button type="button" className="linkbtn" onClick={() => void visitor.logout()}>
                       {D.login.notYou}
@@ -601,29 +602,18 @@ export function RidesFlow({
                     </label>
                     <label>
                       {D.whatsapp}
-                      {customer.phone ? (
-                        <>
-                          <input type="tel" readOnly value={displayPhone(customer.phone)} aria-describedby={`${uid}-wa`} />
-                          <span className="fine" id={`${uid}-wa`} style={{ fontWeight: 400 }}>
-                            {D.login.verified}
-                          </span>
-                        </>
-                      ) : (
-                        <>
-                          <input
-                            type="tel"
-                            inputMode="tel"
-                            autoComplete="tel"
-                            placeholder={D.whatsappPlaceholder}
-                            value={whatsappVal}
-                            aria-describedby={`${uid}-wa`}
-                            onChange={(e) => setForm({ ...form, whatsapp: e.target.value })}
-                          />
-                          <span className="fine" id={`${uid}-wa`} style={{ fontWeight: 400 }}>
-                            {D.whatsappHint}
-                          </span>
-                        </>
-                      )}
+                      <input
+                        type="tel"
+                        inputMode="tel"
+                        autoComplete="tel"
+                        placeholder={D.whatsappPlaceholder}
+                        value={whatsappVal}
+                        aria-describedby={`${uid}-wa`}
+                        onChange={(e) => setForm({ ...form, whatsapp: e.target.value })}
+                      />
+                      <span className="fine" id={`${uid}-wa`} style={{ fontWeight: 400 }}>
+                        {D.whatsappHint}
+                      </span>
                     </label>
                     <label className="full">
                       {customer.email ? D.emailVerifiedLabel : D.email}

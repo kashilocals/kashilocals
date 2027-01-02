@@ -72,7 +72,7 @@ type Model = { id: string; name: string; price_per_day: number; deposit: number 
 // their Aadhaar card and driving licence. Every model becomes its own booking line, so each line is
 // offered, accepted and paid out as before, and different partners can take different lines.
 export async function createRequest(input: {
-  visitorId?: number;
+  visitorId: number;
   lines: { model: string; quantity: number }[];
   from: string;
   to: string;
@@ -104,45 +104,22 @@ export async function createRequest(input: {
     );
     if (!area) throw bad("Choose where you're staying from the list.");
 
-    let customer: { id: number; whatsapp: string | null; email: string | null } | null = null;
-    if (input.visitorId) {
-      const existing = await one<{ id: number; whatsapp: string | null; email: string | null }>(
-        "select id, whatsapp, email::text as email from customers where id = $1 for update",
-        [input.visitorId],
-        c,
-      );
-      if (!existing) throw new ApiError(401, "Please log in to send your request.");
-      const finalWhatsapp = existing.whatsapp ?? (input.whatsapp || null);
-      const finalEmail = existing.email ?? (input.email || null);
-      if (!finalWhatsapp) throw bad("Enter your WhatsApp number so we can confirm your ride.");
-      try {
-        customer = await one<{ id: number; whatsapp: string | null; email: string | null }>(
-          `update customers
-              set name = $2, whatsapp = $3, email = nullif($4, '')
-            where id = $1
-            returning id, whatsapp, email::text as email`,
-          [existing.id, input.name, finalWhatsapp, finalEmail ?? ""],
-          c,
-        );
-      } catch (err) {
-        if ((err as { code?: string }).code === "23505") {
-          const detail = (err as { detail?: string }).detail ?? "";
-          if (/email/i.test(detail)) {
-            throw conflict("That email address is already linked to another account. Log in with that email instead.");
-          }
-          throw conflict("That WhatsApp number is already linked to another account. Log in with that number instead.");
-        }
-        throw err;
-      }
-    } else {
-      customer = await one<{ id: number; whatsapp: string | null; email: string | null }>(
-        `insert into customers (name, whatsapp, email) values ($1, $2, nullif($3, ''))
-         on conflict (whatsapp) do update set name = excluded.name, email = coalesce(excluded.email, customers.email)
-         returning id, whatsapp, email::text as email`,
-        [input.name, input.whatsapp, input.email ?? ""],
-        c,
-      );
-    }
+    // Only a logged-in visitor books, and their login is a verified email. The WhatsApp number is a
+    // contact detail: the one typed in now replaces any saved earlier.
+    const existing = await one<{ id: number; whatsapp: string | null; email: string | null }>(
+      "select id, whatsapp, email::text as email from customers where id = $1 for update",
+      [input.visitorId],
+      c,
+    );
+    if (!existing?.email) throw new ApiError(401, "Please verify your email to send your request.");
+    const finalWhatsapp = input.whatsapp || existing.whatsapp;
+    if (!finalWhatsapp) throw bad("Enter your WhatsApp number so we can confirm your ride.");
+    const customer = await one<{ id: number; whatsapp: string | null; email: string | null }>(
+      `update customers set name = $2, whatsapp = $3 where id = $1
+       returning id, whatsapp, email::text as email`,
+      [existing.id, input.name, finalWhatsapp],
+      c,
+    );
 
     // The documents belong to the whole request: one Aadhaar and one licence, whatever the lines.
     const request = await one<{ id: number }>("insert into requests (customer_id) values ($1) returning id", [customer!.id], c);
@@ -514,6 +491,6 @@ export function describeCondition(c: keyof typeof CONDITION_LABEL) {
 }
 
 export function assertStep(step: string): Step {
-  if (step in FROM) return step as Step;
+  if (Object.hasOwn(FROM, step)) return step as Step;
   throw new ApiError(404, "Unknown action");
 }

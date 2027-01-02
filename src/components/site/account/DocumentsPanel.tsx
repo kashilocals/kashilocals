@@ -11,6 +11,7 @@ export type VisitorDocument = {
   status: "pending" | "verified" | "rejected";
   reject_reason: string | null;
   uploaded_at: string;
+  purged_at?: string | null;
 };
 
 const KINDS: Kind[] = ["aadhaar", "driving_licence"];
@@ -76,6 +77,7 @@ export function DocumentsPanel({ code, initial, closed }: { code: string; initia
                 <b style={{ color: d?.status === "verified" ? "#2f6b3f" : d?.status === "rejected" ? "#b4372a" : undefined }}>
                   {d ? STATUS[d.status] : T.missing}
                 </b>
+                {d?.purged_at && <span className="fine">{T.deleted}</span>}
                 {d?.status === "rejected" && d.reject_reason && <span className="fine">“{d.reject_reason}”</span>}
                 {canUpload && (
                   <label className="btn ghost" style={{ position: "relative", cursor: busy ? "wait" : "pointer", minHeight: 40 }}>

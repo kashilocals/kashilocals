@@ -7,7 +7,8 @@ services:
     runtime: node
     region: singapore
     plan: starter
-    buildCommand: npm ci && npm run build
+    # --include=dev: NODE_ENV=production would otherwise skip TypeScript, which next build needs.
+    buildCommand: npm ci --include=dev && npm run build
     startCommand: npm run start:prod
     healthCheckPath: /api/health
     envVars:
@@ -21,10 +22,7 @@ services:
         fromDatabase:
           name: kashi-local-db
           property: connectionString
-      # Visitor phone/WhatsApp login codes: set to the SMS/WhatsApp provider once it is chosen.
-      - key: OTP_SENDER
-        sync: false
-      # Gmail SMTP for Email OTP login and booking notification emails.
+      # Gmail SMTP: visitors log in with a code sent by email (required), and booking emails.
       - key: SMTP_HOST
         value: smtp.gmail.com
       - key: SMTP_PORT
@@ -41,7 +39,7 @@ services:
         sync: false
       - key: APP_URL
         sync: false
-      # Meta WhatsApp Cloud API (optional, for automated phone OTP & confirmations).
+      # Meta WhatsApp Cloud API (optional, for automated booking confirmations).
       - key: WHATSAPP_TOKEN
         sync: false
       - key: WHATSAPP_PHONE_NUMBER_ID

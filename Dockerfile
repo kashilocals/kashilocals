@@ -23,4 +23,6 @@ RUN addgroup -S app && adduser -S app -G app
 COPY --from=build --chown=app:app /app/.next/standalone ./
 USER app
 EXPOSE 3000
-CMD ["sh", "-c", "node scripts/migrate.mjs && node server.js"]
+HEALTHCHECK --interval=30s --timeout=5s --start-period=30s CMD wget -qO- http://127.0.0.1:3000/api/health || exit 1
+# exec: the server replaces the shell, so `docker stop` reaches it and it shuts down cleanly.
+CMD ["sh", "-c", "node scripts/migrate.mjs && exec node server.js"]

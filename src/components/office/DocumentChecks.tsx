@@ -20,6 +20,7 @@ export type DocLabels = {
   allVerified: string;
   needed: string;
   uploaded: string;
+  deleted?: string;
 };
 
 export const DOC_LABELS_EN: DocLabels = {
@@ -39,6 +40,7 @@ export const DOC_LABELS_EN: DocLabels = {
   allVerified: "Both verified: this booking can be confirmed.",
   needed: "Check both before the booking is confirmed.",
   uploaded: "uploaded",
+  deleted: "File deleted 30 days after the ride.",
 };
 
 const CHIP: Record<RequestDocument["status"], string> = { pending: "offered", verified: "confirmed", rejected: "requested" };
@@ -101,7 +103,9 @@ export function DocumentChecks({
                   {d.reviewed_by_name ? ` · ${labels.status[d.status]}: ${d.reviewed_by_name}` : ""}
                 </div>
                 {d.status === "rejected" && d.reject_reason && <div className="o-small">“{d.reject_reason}”</div>}
-                {rejecting === kind ? (
+                {d.purged_at ? (
+                  <div className="o-small o-mut">{labels.deleted ?? DOC_LABELS_EN.deleted}</div>
+                ) : rejecting === kind ? (
                   <div style={{ display: "grid", gap: 6 }}>
                     <label className="o-field">
                       {labels.reasonLabel}

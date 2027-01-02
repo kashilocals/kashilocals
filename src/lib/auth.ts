@@ -25,6 +25,8 @@ const sha256 = (s: string) => createHash("sha256").update(s).digest("hex");
 // Five wrong PINs for one phone number locks it for 15 minutes (kept in memory; fine for one server).
 const attempts = new Map<string, { n: number; until: number }>();
 function throttle(phone: string) {
+  const now = Date.now();
+  if (attempts.size > 1000) for (const [k, a] of attempts) if (a.until < now) attempts.delete(k);
   const a = attempts.get(phone);
   if (a && a.n >= 5 && a.until > Date.now()) {
     throw new ApiError(429, "Too many wrong PINs. Try again in 15 minutes.");
@@ -40,13 +42,20 @@ function failed(phone: string) {
   attempts.set(phone, { n: fresh ? 1 : a.n + 1, until: Date.now() + 15 * 60_000 });
 }
 
+let dummy: Promise<string> | null = null;
+const dummyHash = () => (dummy ??= hashPin(randomBytes(8).toString("hex")));
+
 export async function login(phone: string, pin: string, portal?: Portal): Promise<SessionUser> {
   throttle(phone);
   const u = await one<SessionUser & { pin_hash: string; is_active: boolean }>(
     "select id, role, name, phone, partner_id, must_change_pin, pin_hash, is_active from app_users where phone = $1",
     [phone],
   );
-  if (!u || !u.is_active || !(await verifyPin(pin, u.pin_hash))) {
+  // An unknown number still costs one PIN check, so the answer time doesn't reveal which numbers have a login.
+  let ok = false;
+  if (u) ok = await verifyPin(pin, u.pin_hash);
+  else await verifyPin(pin, await dummyHash());
+  if (!u || !u.is_active || !ok) {
     failed(phone);
     throw new ApiError(401, "That phone number and PIN don't match.");
   }
@@ -108,6 +117,7 @@ export async function requireAdmin(): Promise<SessionUser> {
   const u = await currentUser();
   if (!u) throw new ApiError(401, "Please log in.");
   if (u.role !== "admin") throw new ApiError(403, "Only the Kashi Locals team can do this.");
+  if (u.must_change_pin) throw new ApiError(403, "Set your own PIN first.");
   return u;
 }
 
@@ -115,5 +125,6 @@ export async function requirePartner(): Promise<SessionUser & { partner_id: numb
   const u = await currentUser();
   if (!u) throw new ApiError(401, "Please log in.");
   if (u.role !== "partner" || !u.partner_id) throw new ApiError(403, "This is for partners only.");
+  if (u.must_change_pin) throw new ApiError(403, "Set your own PIN first.");
   return u as SessionUser & { partner_id: number };
 }

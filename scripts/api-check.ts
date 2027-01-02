@@ -87,30 +87,33 @@ async function main() {
   const past = await call("POST", "/api/availability", { ...trip, from: day(-2) });
   check(past.status === 400, "a past pick-up date is refused", past.body);
 
-  // The WhatsApp number in the body is ignored: a booking goes to the logged-in visitor's number.
-  const visitor = { name: "Test Visitor", whatsapp: "91111 22222", address: "Room 4, guest house on Assi Ghat Road", notes: "Test booking" };
+  // The visitor logs in with their email; the WhatsApp number is a contact detail sent with the booking.
+  const visitor = { name: "Test Visitor", whatsapp: "98765 43210", address: "Room 4, guest house on Assi Ghat Road", notes: "Test booking" };
+  const EMAIL = "test.visitor@example.com";
   const anonBooking = await book({ ...trip, model: "activa", ...visitor });
   check(anonBooking.status === 401 && /log in/i.test(anonBooking.body.error), "a request without logging in is refused", anonBooking);
 
   // ---------------------------------------------------------------- visitor login by one-time code
   const anonMe = await call("GET", "/api/account/me");
   check(anonMe.status === 200 && anonMe.body.customer === null, "not logged in: /api/account/me has no customer", anonMe.body);
-  const badPhone = await call("POST", "/api/account/code", { phone: "12345" });
-  check(badPhone.status === 400, "a too-short number is refused", badPhone.body);
-  const sent = await call("POST", "/api/account/code", { phone: "98765 43210" });
-  check(sent.status === 200 && sent.body.phone === "919876543210" && /^\d{6}$/.test(sent.body.devCode ?? ""), "a login code is sent (devCode while developing)", sent.body);
-  const tooSoon = await call("POST", "/api/account/code", { phone: "9876543210" });
+  const byPhone = await call("POST", "/api/account/code", { phone: "98765 43210" });
+  check(byPhone.status === 400, "logging in by phone number is switched off (email only)", byPhone.body);
+  const badEmail = await call("POST", "/api/account/code", { email: "not-an-email" });
+  check(badEmail.status === 400, "a malformed email is refused", badEmail.body);
+  const sent = await call("POST", "/api/account/code", { email: EMAIL });
+  check(sent.status === 200 && sent.body.email === EMAIL && /^\d{6}$/.test(sent.body.devCode ?? ""), "a login code is emailed (devCode while developing)", sent.body);
+  const tooSoon = await call("POST", "/api/account/code", { email: EMAIL });
   check(tooSoon.status === 429, "a second code within 30 seconds is refused", tooSoon.body);
   const otp: string = sent.body.devCode;
   const wrongOtp = otp === "000000" ? "111111" : "000000";
-  const w1 = await call("POST", "/api/account/verify", { phone: "9876543210", code: wrongOtp });
+  const w1 = await call("POST", "/api/account/verify", { email: EMAIL, code: wrongOtp });
   check([400, 401].includes(w1.status) && /4 tries left/.test(w1.body.error) && !w1.cookie, "a wrong code is refused", w1.body);
-  const w2 = await call("POST", "/api/account/verify", { phone: "9876543210", code: wrongOtp });
+  const w2 = await call("POST", "/api/account/verify", { email: EMAIL, code: wrongOtp });
   check([400, 401].includes(w2.status) && /3 tries left/.test(w2.body.error), "wrong tries are counted", w2.body);
-  const ok = await call("POST", "/api/account/verify", { phone: "9876543210", code: otp });
-  check(ok.status === 200 && !!ok.cookie?.startsWith("kl_visitor=") && ok.body.customer?.phone === "919876543210", "the right code logs the visitor in", ok.body);
+  const ok = await call("POST", "/api/account/verify", { email: EMAIL, code: otp });
+  check(ok.status === 200 && !!ok.cookie?.startsWith("kl_visitor=") && ok.body.customer?.email === EMAIL, "the right code logs the visitor in with a verified email", ok.body);
   const me = ok.cookie!;
-  const reuse = await call("POST", "/api/account/verify", { phone: "9876543210", code: otp });
+  const reuse = await call("POST", "/api/account/verify", { email: EMAIL, code: otp });
   check(reuse.status === 400 && !reuse.cookie, "a code can't be used twice", reuse.body);
   const office = await call("GET", "/api/admin/overview", undefined, me);
   check(office.status === 401, "a visitor login doesn't open the dashboard", office.status);
@@ -127,7 +130,7 @@ async function main() {
   const listed = mine.body.bookings?.find((b: any) => b.code === code);
   check(mine.status === 200 && mine.body.customer?.name === "Test Visitor", "the visitor's name is saved from the form", mine.body.customer);
   check(!!listed && !!listed.model_name && !!listed.area_name && listed.total === 599 * 2 + 99 * 2 && typeof listed.status === "string", "My bookings lists the request with model, area and status", listed);
-  check(noPartner(mine.body) && !JSON.stringify(mine.body).includes("91111"), "My bookings never mentions partners and uses the verified number", mine.body);
+  check(noPartner(mine.body) && mine.body.customer?.email === EMAIL && mine.body.customer?.phone === "919876543210", "My bookings never mentions partners, and keeps the verified email and the WhatsApp number from the form", mine.body);
 
   const evil = await book({ ...trip, model: "activa", ...visitor }, me, "https://evil.example");
   check(evil.status === 403, "a request from another website is refused", evil.status);

@@ -1,6 +1,6 @@
 import type { PoolClient } from "pg";
 import { one, pool, q, tx, type Db } from "./db";
-import { logEvent, type Actor } from "./events";
+import { logEvent, SYSTEM, type Actor } from "./events";
 import { ApiError, bad, conflict, notFound } from "./http";
 
 // The visitor's ID documents for a website request: Aadhaar card and driving licence, each a PDF
@@ -31,6 +31,7 @@ export type DocumentInfo = {
   reviewed_at: string | null;
   reviewed_by_name: string | null;
   uploaded_at: string;
+  purged_at: string | null; // when the file was deleted (30 days after the ride); the record stays
 };
 
 export function isDocumentKind(s: string): s is DocumentKind {
@@ -90,11 +91,40 @@ export function checkBodySize(req: Request) {
   if (length > MAX_REQUEST_BYTES) throw new ApiError(413, "Those files are too large. Each one can be up to 5 MB.");
 }
 
+// A body sent without Content-Length (chunked) is read with a running count and cut off at the limit.
+async function readCapped(req: Request, max: number): Promise<Uint8Array<ArrayBuffer>> {
+  const reader = req.body?.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  if (reader) {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > max) {
+        await reader.cancel().catch(() => {});
+        throw new ApiError(413, "Those files are too large. Each one can be up to 5 MB.");
+      }
+      chunks.push(value);
+    }
+  }
+  const out = new Uint8Array(total);
+  let at = 0;
+  for (const c of chunks) {
+    out.set(c, at);
+    at += c.byteLength;
+  }
+  return out;
+}
+
 export async function readForm(req: Request) {
   checkBodySize(req);
   try {
-    return await req.formData();
-  } catch {
+    if (req.headers.get("content-length")) return await req.formData();
+    const body = await readCapped(req, MAX_REQUEST_BYTES);
+    return await new Response(body, { headers: { "content-type": req.headers.get("content-type") ?? "" } }).formData();
+  } catch (err) {
+    if (err instanceof ApiError) throw err;
     throw bad("We couldn't read the upload. Please try again.");
   }
 }
@@ -112,7 +142,7 @@ export async function requestDocuments(requestId: number | null, db: Db = pool):
   if (!requestId) return [];
   return q<DocumentInfo>(
     `select d.kind, d.file_name, d.mime_type, d.size_bytes, d.status, d.reject_reason, d.reviewed_at,
-            u.name as reviewed_by_name, d.uploaded_at
+            u.name as reviewed_by_name, d.uploaded_at, d.purged_at
        from request_documents d left join app_users u on u.id = d.reviewed_by
       where d.request_id = $1
       order by d.kind`,
@@ -132,14 +162,17 @@ export async function documentsVerified(requestId: number | null, db: Db = pool)
   return (r?.verified ?? 0) === DOCUMENT_KINDS.length;
 }
 
-// A partner sees a request's documents only once they have accepted a line of it.
+// A partner sees a request's documents only once they have accepted a line of it, and only while
+// that line is still theirs to deliver (not after it is cancelled or the ride is over).
 async function assertAccess(requestId: number, actor: Actor & { partnerId?: number }, db: Db = pool) {
   const exists = await one<{ id: number }>("select id from requests where id = $1", [requestId], db);
   if (!exists) throw notFound("Request not found");
   if (actor.type === "admin") return;
   if (actor.type === "partner" && actor.partnerId) {
     const mine = await one<{ id: number }>(
-      "select id from bookings where request_id = $1 and partner_id = $2 limit 1",
+      `select id from bookings
+        where request_id = $1 and partner_id = $2 and status in ('accepted', 'confirmed', 'handed_over')
+        limit 1`,
       [requestId, actor.partnerId],
       db,
     );
@@ -150,11 +183,12 @@ async function assertAccess(requestId: number, actor: Actor & { partnerId?: numb
 
 export async function documentFile(requestId: number, kind: DocumentKind, actor: Actor & { partnerId?: number }) {
   await assertAccess(requestId, actor);
-  const d = await one<{ file_name: string; mime_type: string; content: Buffer }>(
-    "select file_name, mime_type, content from request_documents where request_id = $1 and kind = $2",
+  const d = await one<{ file_name: string; mime_type: string; content: Buffer; purged: boolean }>(
+    "select file_name, mime_type, content, purged_at is not null as purged from request_documents where request_id = $1 and kind = $2",
     [requestId, kind],
   );
   if (!d) throw notFound(`No ${DOCUMENT_LABEL[kind]} uploaded`);
+  if (d.purged) throw new ApiError(410, `The ${DOCUMENT_LABEL[kind]} file was deleted 30 days after the ride.`);
   return d;
 }
 
@@ -168,6 +202,8 @@ export function documentResponse(d: { file_name: string; mime_type: string; cont
       "cache-control": "private, no-store",
       // The type comes from the file's own bytes (PDF or a photo), and the browser may not guess another.
       "x-content-type-options": "nosniff",
+      // Other sites can't embed or fetch the file, even with the viewer's login.
+      "cross-origin-resource-policy": "same-origin",
     },
   });
 }
@@ -226,5 +262,39 @@ export async function replaceDocument(requestId: number, kind: DocumentKind, doc
     );
     await logOnLines(c, requestId, actor, "document_uploaded", { document: DOCUMENT_LABEL[kind] });
     return { documents: await requestDocuments(requestId, c) };
+  });
+}
+
+// ---------------------------------------------------------------- deleting old ID files
+
+export const KEEP_DOCUMENT_DAYS = 30;
+
+// Empties the Aadhaar and licence files of every request whose lines have all ended (returned,
+// settled or cancelled) more than 30 days ago. A line ends when it was returned or cancelled, or
+// else at its booked return time. The records stay, so the team still sees that a document was
+// uploaded and verified, and when the file was deleted. Safe to run any number of times.
+export async function purgeOldDocuments(): Promise<number> {
+  return tx(async (c) => {
+    const rows = await q<{ request_id: number }>(
+      `with ended as (
+         select b.request_id
+           from bookings b
+          where b.request_id is not null
+          group by b.request_id
+         having bool_and(b.status in ('returned', 'settled', 'cancelled'))
+            and max(coalesce(b.returned_at, b.cancelled_at, (b.return_date + b.return_time)::timestamptz))
+                < now() - make_interval(days => $1)
+       )
+       update request_documents d
+          set content = ''::bytea, purged_at = now()
+         from ended
+        where d.request_id = ended.request_id and d.purged_at is null
+       returning d.request_id`,
+      [KEEP_DOCUMENT_DAYS],
+      c,
+    );
+    const requests = [...new Set(rows.map((r) => r.request_id))];
+    for (const id of requests) await logOnLines(c, id, SYSTEM, "documents_deleted", { after_days: KEEP_DOCUMENT_DAYS });
+    return rows.length;
   });
 }

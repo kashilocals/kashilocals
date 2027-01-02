@@ -120,6 +120,7 @@ export default async function BookingReceiptPage({ params }: PageProps<"/[lang]/
               status: d.status,
               reject_reason: d.reject_reason,
               uploaded_at: String(d.uploaded_at),
+              purged_at: d.purged_at ? String(d.purged_at) : null,
             }))}
             closed={["returned", "settled", "cancelled"].includes(row.status)}
           />

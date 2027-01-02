@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import LoginForm from "@/components/office/LoginForm";
 import { currentUser, portalHome } from "@/lib/auth";
+import { testLoginHint } from "@/lib/test-logins";
 
 export const metadata: Metadata = { title: "Vendor login" };
 
@@ -15,7 +16,7 @@ export default async function VendorLoginPage({ searchParams }: PageProps<"/vend
   const safeNext = typeof next === "string" && /^\/vendor(\/|$)/.test(next) ? next : null;
   return (
     <main className="o-login">
-      <LoginForm portal="vendor" next={safeNext} showTestLogins={process.env.NODE_ENV !== "production"} />
+      <LoginForm portal="vendor" next={safeNext} testHint={testLoginHint("vendor")} />
     </main>
   );
 }

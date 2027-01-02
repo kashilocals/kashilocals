@@ -3,12 +3,12 @@ import { cookies } from "next/headers";
 import site from "@/content/site.json";
 import { one, pool, q, tx } from "./db";
 import { otpEmailTemplate } from "./email-templates";
-import { ApiError } from "./http";
+import { ApiError, hourlyLimiter } from "./http";
 import { isSmtpConfigured, sendMail } from "./mail";
-import { isWhatsAppConfigured, sendWhatsAppOtp } from "./whatsapp";
 
-// Visitor logins: a 6-digit one-time code sent to the visitor's mobile / WhatsApp number OR email
-// address (Gmail SMTP via nodemailer), needed before the final booking step.
+// Visitor logins: a 6-digit one-time code sent to the visitor's email address (Gmail SMTP via
+// nodemailer). Logging in is how a visitor proves the email is theirs, and only a logged-in visitor
+// can book. Their WhatsApp number is a contact detail they type in with the booking, not a login.
 // Separate from the team and vendor logins in auth.ts (cookie kl_session).
 
 export const VISITOR_COOKIE = "kl_visitor";
@@ -16,10 +16,14 @@ const SESSION_DAYS = 30;
 const CODE_MINUTES = 10;
 const MAX_ATTEMPTS = 5; // wrong tries per code
 const RESEND_SECONDS = 30; // one code per target per 30 seconds
-const CODES_PER_HOUR = 5; // per phone/email
+const CODES_PER_HOUR = 5; // per email
 const CODES_PER_HOUR_PER_IP = 20;
+// Across all visitors: a ceiling on codes sent per hour, so a flood of requests (from many
+// addresses) can't get the Gmail account blocked for sending too much. Set
+// OTP_MAX_PER_HOUR on the host to change it.
+const CODES_PER_HOUR_TOTAL = Number(process.env.OTP_MAX_PER_HOUR) || 300;
 
-export type OtpChannel = "phone" | "email";
+export type OtpChannel = "email";
 export type Visitor = { id: number; name: string | null; whatsapp: string | null; email: string | null };
 
 const isProd = () => process.env.NODE_ENV === "production";
@@ -27,31 +31,6 @@ const sha256 = (s: string) => createHash("sha256").update(s).digest("hex");
 const codeDigest = (channel: OtpChannel, target: string, code: string) => sha256(`${channel}:${target}:${code}`);
 
 // ---------------------------------------------------------------- sending the code
-
-// Phone/WhatsApp senders:
-// - "whatsapp": real Meta WhatsApp Business Cloud API (requires WHATSAPP_TOKEN + WHATSAPP_PHONE_NUMBER_ID)
-// - "console":  only prints the code in the server log (dev only; refused in production)
-type PhoneSender = "console" | "whatsapp";
-
-function phoneOtpSender(): PhoneSender {
-  const raw = (process.env.OTP_SENDER ?? "").trim().toLowerCase();
-  if (raw === "whatsapp") {
-    if (!isWhatsAppConfigured()) throw new ApiError(503, "WhatsApp login is not configured yet. Please use email.");
-    return "whatsapp";
-  }
-  if (raw === "console") {
-    if (isProd()) throw new ApiError(503, "Login by mobile code is not set up yet. Please use email.");
-    return "console";
-  }
-  if (raw) {
-    console.error(`visitor login: OTP_SENDER "${raw}" is not supported yet`);
-    throw new ApiError(503, "Login by mobile code is not set up yet. Please use email.");
-  }
-  // Auto-detect: use WhatsApp Cloud API if configured, else console only in dev.
-  if (isWhatsAppConfigured()) return "whatsapp";
-  if (isProd()) throw new ApiError(503, "Login by mobile code is not set up yet. Please use email.");
-  return "console";
-}
 
 type EmailSender = "smtp" | "console";
 
@@ -75,22 +54,6 @@ function emailOtpSender(): EmailSender {
   return "console";
 }
 
-// The one place a phone login code leaves the server. To go live for SMS/WhatsApp, add a provider
-// case here (MSG91 OTP, Twilio Verify, or Meta WhatsApp authentication template), add its name to
-// PHONE_SENDERS, put its keys in the environment and set OTP_SENDER to it.
-// `phone` is digits with the country code, e.g. '919876543210'.
-async function deliverPhoneCode(sender: PhoneSender, phone: string, code: string): Promise<"whatsapp" | "console"> {
-  switch (sender) {
-    case "whatsapp": {
-      const res = await sendWhatsAppOtp(phone, code);
-      return res.mode === "whatsapp" ? "whatsapp" : "console";
-    }
-    case "console":
-      console.log(`[visitor login] phone code for +${phone}: ${code} (valid ${CODE_MINUTES} minutes)`);
-      return "console";
-  }
-}
-
 async function deliverEmailCode(sender: EmailSender, email: string, code: string): Promise<"smtp" | "console"> {
   if (sender === "console") {
     console.log(`[visitor login] email code for ${email}: ${code} (valid ${CODE_MINUTES} minutes)`);
@@ -103,20 +66,11 @@ async function deliverEmailCode(sender: EmailSender, email: string, code: string
 
 // ---------------------------------------------------------------- asking for a code
 
-const ipLog = new Map<string, number[]>();
-function limitIp(ip: string) {
-  const now = Date.now();
-  const list = (ipLog.get(ip) ?? []).filter((t) => now - t < 3600_000);
-  if (list.length >= CODES_PER_HOUR_PER_IP) throw new ApiError(429, "Too many codes asked for. Try again in an hour.");
-  list.push(now);
-  ipLog.set(ip, list);
-}
+const limitIp = hourlyLimiter(CODES_PER_HOUR_PER_IP, "Too many codes asked for. Try again in an hour.");
 
-// `target` is already normalised by validate.ts:
-// - phone: digits with country code (e.g. '919876543210')
-// - email: lowercase trimmed email
+// `target` is the email, already lowercased and trimmed by validate.ts.
 export async function requestCode(channel: OtpChannel, target: string, ip: string) {
-  const sender = channel === "email" ? emailOtpSender() : phoneOtpSender();
+  const sender = emailOtpSender();
   limitIp(ip);
   const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
   const id = await tx(async (c) => {
@@ -132,26 +86,32 @@ export async function requestCode(channel: OtpChannel, target: string, ip: strin
     );
     if ((recent?.last_30s ?? 0) > 0) throw new ApiError(429, `Please wait ${RESEND_SECONDS} seconds before asking for another code.`);
     if ((recent?.last_hour ?? 0) >= CODES_PER_HOUR) {
-      throw new ApiError(429, `Too many codes for this ${channel === "email" ? "email" : "number"}. Try again in an hour.`);
+      throw new ApiError(429, "Too many codes for this email. Try again in an hour.");
+    }
+    const everyone = await one<{ n: number }>(
+      "select count(*)::int as n from login_codes where created_at > now() - interval '1 hour'",
+      [],
+      c,
+    );
+    if ((everyone?.n ?? 0) >= CODES_PER_HOUR_TOTAL) {
+      console.error(`visitor login: ${CODES_PER_HOUR_TOTAL} codes sent in the last hour; refusing more (OTP_MAX_PER_HOUR).`);
+      throw new ApiError(429, "We're getting a lot of login requests. Try again in a few minutes, or message us on WhatsApp.");
     }
     await c.query("delete from login_codes where created_at < now() - interval '1 day'");
     const row = await one<{ id: number }>(
       `insert into login_codes (channel, target, phone, code_hash, expires_at)
        values ($1, $2, $3, $4, now() + make_interval(mins => $5)) returning id`,
-      [channel, target, channel === "phone" ? target : null, codeDigest(channel, target, code), CODE_MINUTES],
+      [channel, target, null, codeDigest(channel, target, code), CODE_MINUTES],
       c,
     );
     return row!.id;
   });
 
-  let deliveredMode: "smtp" | "whatsapp" | "console";
+  let deliveredMode: "smtp" | "console";
   try {
-    deliveredMode =
-      channel === "email"
-        ? await deliverEmailCode(sender as EmailSender, target, code)
-        : await deliverPhoneCode(sender as PhoneSender, target, code);
+    deliveredMode = await deliverEmailCode(sender, target, code);
   } catch (err) {
-    console.error(`visitor login: sending ${channel} code failed`, err);
+    console.error("visitor login: sending the email code failed:", (err as Error).message);
     await pool.query("delete from login_codes where id = $1", [id]);
     throw new ApiError(502, "We couldn't send the code just now. Try again in a minute.");
   }
@@ -159,7 +119,7 @@ export async function requestCode(channel: OtpChannel, target: string, ip: strin
   return {
     channel,
     target,
-    ...(channel === "phone" ? { phone: target } : { email: target }),
+    email: target,
     resendIn: RESEND_SECONDS,
     // Only while developing AND not actually delivered via SMTP, so real Gmail OTP delivery is testable in dev.
     ...(!isProd() && deliveredMode === "console" ? { devCode: code } : {}),
@@ -199,22 +159,13 @@ export async function verifyCode(channel: OtpChannel, target: string, code: stri
     }
 
     await c.query("update login_codes set used_at = now(), attempts = attempts + 1 where id = $1", [row.id]);
-    const visitor =
-      channel === "email"
-        ? await one<Visitor>(
-            `insert into customers (email, last_login_at) values ($1, now())
-             on conflict (email) where email is not null do update set last_login_at = now()
-             returning id, name, whatsapp, email::text as email`,
-            [target],
-            c,
-          )
-        : await one<Visitor>(
-            `insert into customers (whatsapp, last_login_at) values ($1, now())
-             on conflict (whatsapp) do update set last_login_at = now()
-             returning id, name, whatsapp, email::text as email`,
-            [target],
-            c,
-          );
+    const visitor = await one<Visitor>(
+      `insert into customers (email, last_login_at) values ($1, now())
+       on conflict (email) where email is not null do update set last_login_at = now()
+       returning id, name, whatsapp, email::text as email`,
+      [target],
+      c,
+    );
     const token = randomBytes(32).toString("base64url");
     await c.query("delete from customer_sessions where expires_at < now()");
     await c.query(
@@ -245,7 +196,7 @@ export async function currentVisitor(): Promise<Visitor | null> {
   return one<Visitor>(
     `select c.id, c.name, c.whatsapp, c.email::text as email
        from customer_sessions s join customers c on c.id = s.customer_id
-      where s.token_hash = $1 and s.expires_at > now()`,
+      where s.token_hash = $1 and s.expires_at > now() and c.email is not null`,
     [sha256(token)],
   );
 }

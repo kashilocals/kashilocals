@@ -198,9 +198,11 @@ async function seed(kept?: unknown) {
     for (const b of bookings) {
       const status = String(b.status);
       const cust = b.customer as Json;
-      const customer = await c.query(
-        `insert into customers (name, whatsapp) values ($1, $2)
-         on conflict (whatsapp) do update set name = excluded.name returning id`, [cust.name, cust.whatsapp]);
+      // One sample customer per number (several bookings share one).
+      const known = await c.query("select id from customers where whatsapp = $1 limit 1", [cust.whatsapp]);
+      const customer = known.rows.length
+        ? await c.query("update customers set name = $2 where id = $1 returning id", [known.rows[0].id, cust.name])
+        : await c.query("insert into customers (name, whatsapp) values ($1, $2) returning id", [cust.name, cust.whatsapp]);
       const model = modelById.get(String(b.model));
       if (!model) throw new Error(`Unknown model "${b.model}"`);
       const area = areaById.get(String(b.area));
@@ -331,6 +333,20 @@ const cmd = process.argv[2];
 if (!cmd || !commands[cmd]) {
   console.error("Use: tsx scripts/db.ts setup | migrate | seed | reset");
   process.exit(1);
+}
+
+// seed and reset wipe every table and load the sample logins (whose PINs are in the README), so
+// they only run against a database on this computer. ALLOW_SEED=1 overrides, for a throwaway
+// test database elsewhere. Never point this at the live database.
+if ((cmd === "seed" || cmd === "reset") && process.env.ALLOW_SEED !== "1") {
+  const local = ["localhost", "127.0.0.1", "::1", "[::1]"].includes(appUrl.hostname);
+  if (!local || process.env.NODE_ENV === "production") {
+    console.error(
+      `Refusing to ${cmd}: DATABASE_URL points at ${appUrl.hostname}, not a database on this computer.\n` +
+        "This would wipe it and add the sample logins. For a throwaway test database, set ALLOW_SEED=1.",
+    );
+    process.exit(1);
+  }
 }
 commands[cmd]().catch((err) => {
   console.error(err instanceof Error ? err.message : err);

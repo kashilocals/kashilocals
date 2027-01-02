@@ -56,12 +56,8 @@ export function AccountView() {
             <>
               <div className="acc-who">
                 <span>
-                  {fill(A.loggedInAs, {
-                    who: visitor.customer.phone
-                      ? displayPhone(visitor.customer.phone)
-                      : (visitor.customer.email ?? ""),
-                  })}
-                  {visitor.customer.phone && visitor.customer.email ? ` · ${visitor.customer.email}` : ""}
+                  {fill(A.loggedInAs, { who: visitor.customer.email ?? "" })}
+                  {visitor.customer.phone ? ` · ${displayPhone(visitor.customer.phone)}` : ""}
                   {visitor.customer.name ? ` · ${visitor.customer.name}` : ""}
                 </span>
                 <div className="acc-actions">
@@ -115,8 +111,7 @@ function ProfileEditor({
 }) {
   const P = useLang().ui.profile;
   const [name, setName] = useState(customer.name ?? "");
-  const [phone, setPhone] = useState(customer.phone ?? "");
-  const [email, setEmail] = useState(customer.email ?? "");
+  const [phone, setPhone] = useState(customer.phone ? displayPhone(customer.phone) : "");
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -134,8 +129,8 @@ function ProfileEditor({
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
           name: name.trim(),
-          ...(customer.phone ? {} : { whatsapp: phone.trim() }),
-          ...(customer.email ? {} : { email: email.trim() }),
+          // The WhatsApp number can be changed; the email is the login and can't.
+          ...(phone.trim() ? { whatsapp: phone.trim() } : {}),
         }),
       });
       const body = (await res.json().catch(() => ({}))) as { customer?: VisitorCustomer; error?: string };
@@ -159,31 +154,11 @@ function ProfileEditor({
       </label>
       <label>
         {P.whatsapp}
-        {customer.phone ? (
-          <input type="tel" readOnly value={displayPhone(customer.phone)} />
-        ) : (
-          <input
-            type="tel"
-            inputMode="tel"
-            placeholder="98765 43210"
-            value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-          />
-        )}
+        <input type="tel" inputMode="tel" placeholder="98765 43210" value={phone} onChange={(e) => setPhone(e.target.value)} />
       </label>
       <label>
         {P.email}
-        {customer.email ? (
-          <input type="email" readOnly value={customer.email} />
-        ) : (
-          <input
-            type="email"
-            inputMode="email"
-            placeholder="you@example.com"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-          />
-        )}
+        <input type="email" readOnly value={customer.email ?? ""} />
       </label>
       <div className="acc-profile-foot">
         <p className="err" role="alert">

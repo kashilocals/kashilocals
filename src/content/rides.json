@@ -121,7 +121,7 @@
     "notePlaceholder": "Arrival time, a second helmet size, anything we should know",
     "docs": {
       "title": "Your ID documents",
-      "intro": "Upload a clear photo or PDF of each. We check them before confirming your ride. Only the Kashi Locals team and the shop handing over your vehicle can see them.",
+      "intro": "Upload a clear photo or PDF of each. We check them before confirming your ride. Only the Kashi Locals team and the shop handing over your vehicle can see them. We delete them 30 days after your ride ends.",
       "aadhaar": "Aadhaar card",
       "driving_licence": "Driving licence",
       "physical": "Bring your original Aadhaar card and driving licence with you at pick-up and at drop-off. We can't hand over the vehicle without them.",
@@ -147,7 +147,7 @@
       "fileSize": "{doc} is over 5 MB. Please upload a smaller photo or PDF.",
       "licence": "Please confirm you have a valid licence for these vehicles.",
       "network": "We couldn't send your request. Check your connection and try again.",
-      "login": "Please log in with your mobile number or email first."
+      "login": "Please verify your email address first."
     },
     "licenceKinds": {
       "scooter": "gearless",
@@ -156,8 +156,8 @@
     },
     "honeypot": "Leave this empty",
     "login": {
-      "title": "Log in to send your request",
-      "intro": "Verify with your mobile / WhatsApp number or email address. We'll send you a 6-digit code.",
+      "title": "Verify your email to send your request",
+      "intro": "Enter your email address and we'll send you a 6-digit code. Only a verified email can book.",
       "checking": "Checking your login…",
       "loggedInAs": "Logged in as",
       "notYou": "Not you?",

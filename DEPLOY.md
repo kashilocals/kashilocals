@@ -56,7 +56,7 @@ Keep it running with a process manager (`pm2 start server.js` or a systemd servi
 
 ## Option C: Docker
 
-`docker build -t kashi-local .` then `docker run -p 3000:3000 -e DATABASE_URL=... -e OTP_SENDER=... kashi-local`. The container applies migrations on start.
+`docker build -t kashi-local .` then `docker run -p 3000:3000 -e DATABASE_URL=... -e SMTP_USER=... -e SMTP_PASS=... kashi-local`. The container applies migrations on start.
 
 ## Settings (environment variables)
 
@@ -64,23 +64,23 @@ Keep it running with a process manager (`pm2 start server.js` or a systemd servi
 |---|---|---|
 | `DATABASE_URL` | Yes | PostgreSQL connection. Hosted databases outside the host's private network usually need `?sslmode=require` at the end. |
 | `NODE_ENV` | Yes | `production` |
-| `OTP_SENDER` | For phone login | The SMS/WhatsApp service that sends visitor phone login codes. Until one is set, phone login is switched off in production (visitors can still use email OTP when SMTP is set). |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE` | For email | Defaults to Gmail SMTP (`smtp.gmail.com`, `587`, `false`). |
-| `SMTP_USER`, `SMTP_PASS` | For email | Your Gmail address and a 16-character Google **App Password** (requires 2-Step Verification). Enables Email OTP login and booking emails. |
+| `SMTP_USER`, `SMTP_PASS` | Yes | Your Gmail address and a 16-character Google **App Password** (requires 2-Step Verification). Visitors log in with a code sent by email, so without these nobody can book. Also sends booking emails. |
 | `SMTP_FROM` | Optional | Display sender, e.g. `"Kashi Locals <you@gmail.com>"`. |
 | `SMTP_REPLY_TO` | Optional | Reply-to address for emails. |
 | `ADMIN_NOTIFY_EMAIL` | Optional | Team email to notify on every new website booking. |
 | `APP_URL` | Optional | Public site origin for links inside emails (e.g. `https://kashilocal.in`). |
 | `EMAIL_OTP_SENDER` | Optional | Defaults to `smtp` automatically when `SMTP_USER` and `SMTP_PASS` are set. |
-| `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID` | For WhatsApp API | Meta WhatsApp Business Cloud API credentials (auto-enables `OTP_SENDER=whatsapp`). |
-| `WHATSAPP_OTP_TEMPLATE`, `WHATSAPP_BOOKING_TEMPLATE`, `WHATSAPP_TEMPLATE_LANG` | Optional | Approved Meta template names for initiating OTPs and booking confirmations outside the 24h window. |
+| `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID` | For WhatsApp API | Meta WhatsApp Business Cloud API credentials, for automated booking confirmations. |
+| `WHATSAPP_BOOKING_TEMPLATE`, `WHATSAPP_TEMPLATE_LANG` | Optional | Approved Meta template name for booking confirmations outside the 24h window. |
+| `OTP_MAX_PER_HOUR` | Optional | Most login codes sent per hour across all visitors (default 300), so a flood of requests can't run up SMS costs or get the Gmail account blocked. |
 | `PORT`, `HOSTNAME` | Depends on host | Render and Docker set these. |
 
 Passwords go only in the host's environment settings, never in files in the zip or repository.
 
 ## Before the first real visitor
 
-- [ ] Choose and connect the login-code provider (`OTP_SENDER`). India: SMS needs DLT registration (takes days); WhatsApp authentication messages need a WhatsApp Business account.
+- [ ] Set `SMTP_USER` and `SMTP_PASS` (Gmail App Password): visitors log in with an emailed code, so this is needed before anyone can book. Check with `npm run mail:test`.
 - [ ] Put the business WhatsApp number, Instagram, Facebook and email in the settings so the site's buttons work.
 - [ ] Create the team logins with `prod-setup.mjs admin`; never load `db/seed/users.json` or the sample bookings (`npm run db:seed`) on the real database.
 - [ ] Register real vendors and vehicles in `/admin` → Vendors.

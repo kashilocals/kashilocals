@@ -5,23 +5,22 @@ const COPY = {
   admin: {
     title: "Team login",
     lede: "For the Kashi Locals team. Enter your mobile number and PIN.",
-    test: "Test login on this laptop (from db/seed/users.json): admin 9000000001 / 246810.",
   },
   vendor: {
     title: "Vendor login",
     lede: "Kashi Locals vendors: enter your mobile number and PIN. आपका मोबाइल नंबर और PIN डालें।",
-    test: "Test logins on this laptop (from db/seed/users.json): Partner A 9000000101 / 101101; Partner B 9000000102 / 202202; Partner C 9000000103 / 303303.",
   },
 } as const;
 
 export default function LoginForm({
   portal,
   next,
-  showTestLogins,
+  testHint,
 }: {
   portal: "admin" | "vendor";
   next: string | null;
-  showTestLogins: boolean;
+  // The local seed logins, passed in by the page only while developing.
+  testHint?: string;
 }) {
   const t = COPY[portal];
   const [phone, setPhone] = useState("");
@@ -71,7 +70,7 @@ export default function LoginForm({
         {err}
       </p>
       {portal === "vendor" && <p className="o-hint">Forgot your PIN? Call the Kashi Locals team and we will set a new temporary PIN.</p>}
-      {showTestLogins && <p className="o-hint">{t.test}</p>}
+      {testHint && <p className="o-hint">{testHint}</p>}
     </form>
   );
 }
